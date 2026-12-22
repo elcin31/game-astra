@@ -1,0 +1,142 @@
+extends SceneTree
+# Test in a separate XDG_DATA_HOME to protect player saves.
+var g
+var errors:=0
+var checks:=0
+func expect(value:bool,what:String):
+	checks+=1
+	if not value:
+		printerr("FAIL: ",what)
+		errors+=1
+
+func _initialize():
+	if not OS.has_environment("ROMA_TEST_HOME") or OS.get_environment("ROMA_TEST_HOME")!=OS.get_environment("XDG_DATA_HOME") or OS.get_environment("ROMA_TEST_HOME")=="":
+		printerr("Set ROMA_TEST_HOME=XDG_DATA_HOME to a disposable directory")
+		quit(2)
+		return
+	run.call_deferred()
+
+func run():
+	g=preload("res://game/main.tscn").instantiate()
+	root.add_child(g)
+	await process_frame
+	g.set_physics_process(false)
+	var m=g.mission
+	for lang in [true,false]:
+		g.options.english=lang
+		for view in ["pause","journal","brief","parley","guide","settings","end","save","slots","lost","title"]:
+			g.page(view)
+			await process_frame
+			await process_frame
+			var rect:Rect2=g.hud.panel.get_rect()
+			expect(Rect2(Vector2.ZERO,g.hud.size).encloses(rect),"panel "+view+" "+str(rect))
+	for preset in range(5):
+		g.options.profile=preset
+		g.options.configure(g.world)
+		expect(g.options.scale>=.6 and g.options.scale<=1.,"scale")
+	g.options.profile=0
+	g.options.configure(g.world)
+	for j in range(170):g.options.sample(.06,g.world)
+	expect(g.options.scale<.7,"Auto sustained pressure")
+	g.launch()
+	await physics_frame
+	expect(m.story.read_slot(0,11).stage==0,"fresh checkpoint")
+	g.options.touch=true
+	var touch:=InputEventScreenTouch.new()
+	touch.index=3
+	touch.pressed=true
+	touch.position=Vector2(144,g.hud.size.y-184)
+	g.hud.touch(touch)
+	expect(g.hud.stick.y<-.5,"touch stick")
+	touch.index=4
+	touch.position=Vector2(g.hud.size.x-227,g.hud.size.y-86)
+	g.hud.touch(touch)
+	expect(g.hud.held and g.hud.stick.y<-.5,"touch shield while moving")
+	g.hud.clear_input()
+	g.options.touch=false
+	for i in range(82):
+		await physics_frame
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	expect(m.hero.position.z<2,"motion "+str(m.hero.position))
+	expect(absf(m.hero.motion.body.rotation.x)<.17,"upright")
+	g.act("use")
+	expect(g.hud.page=="brief","centurion interaction")
+	g.act("pay")
+	expect(m.story.coins==16 and m.story.stage==1,"enlisted")
+	for j in range(362):
+		await physics_frame
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	print("Crossed at ",m.hero.position)
+	print(m.roster.map(func(u):return u.position)," ",m.hero.velocity," ",m.hero.get_last_slide_collision().get_normal() if m.hero.get_slide_collision_count() else "none")
+	expect(m.hero.position.z< -21.9,"bridge")
+	g.act("use")
+	expect(g.hud.page=="parley","Sextus")
+	expect(g.hud.page=="parley","valid parley")
+	g.act("peace")
+	expect(m.story.coins==4 and m.story.stage==3 and m.story.peace,"settlement")
+	m.hero.position=m.SUPPLY
+	g.act("use")
+	expect(m.story.herbs and m.story.bandages==2,"collected once")
+	g.act("use")
+	expect(m.story.bandages==2,"no duplicate")
+	expect(m.save(2),"write manual slot")
+	m.hero.position=m.SIGNAL
+	g.act("use")
+	expect(m.story.stage==4 and m.story.coins==12,"signal reward")
+	expect(m.save(2),"rotate slot")
+	var f:=FileAccess.open(m.story.path+"2",FileAccess.WRITE)
+	f.store_string("broken")
+	f.close()
+	expect(m.story.read_slot(2,11).stage==3,"fallback after corruption")
+	g.act("load2")
+	expect(m.story.coins==4 and m.hero.position==m.SUPPLY,"manual restore")
+	g.launch()
+	await physics_frame
+	m.hero.position=Vector3(0,0,1.3)
+	g.act("use")
+	g.act("men")
+	expect(g.hud.page=="play","recruit")
+	g.act("o3")
+	expect(m.story.escort and m.ai.order==3,"squad")
+	for i in range(348):
+		await physics_frame
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	print("Escorted ",m.hero.position," units ",m.friends[1].position,m.friends[2].position)
+	expect(m.hero.position.z< -22.4 and m.friends[1].position.z< -14 and m.friends[2].position.z< -14,"escort through gate")
+	g.act("use")
+	expect(g.hud.page=="parley","valid parley")
+	g.act("peace")
+	expect(m.story.stage==1,"cannot overspend")
+	g.act("fight")
+	expect(m.story.stage==2,"fight starts")
+	var foe=m.enemies[0]
+	m.hero.defend(true)
+	m.hero.hit(foe,13)
+	expect(foe.stun>.8 and m.hero.hp==100,"parry")
+	m.hero.defend(false)
+	m.hero.dodge(Vector3.LEFT)
+	m.hero.hit(foe,13)
+	expect(m.hero.hp==100 and m.hero.stamina<100,"evade")
+	for j in range(2100):
+		await physics_frame
+		var target=m.ai.nearest(m.hero,m.enemies,100.)
+		if not target or m.hero.hp<=0:break
+		var d:Vector3=target.position-m.hero.position
+		if d.length()<1.87 and m.hero.cooldown<=0:g.act("hit")
+		if m.hero.hp<48:g.act("heal")
+		m.simulate(1./60,d.normalized() if d.length()>1.4 else Vector3.ZERO,false,g.cam)
+	print("After battle: ",m.hero.hp," allies ",m.friends[1].position," ",m.friends[2].position," foes ",m.enemies.map(func(u):return u.hp))
+	expect(m.story.stage==3,"actual victory")
+	m.hero.position=Vector3(4,0,-9)
+	for i in range(120):m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	expect(m.hero.position.z>-10.4,"palisade collision")
+	g._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	expect(g.paused and g.hud.page=="pause","focus loss")
+	g._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_IN)
+	g.act("play")
+	expect(not g.paused and g.hud.page=="play","resumed")
+	g.music._exit_tree()
+	OS.delay_msec(150)
+	for i in range(12):await process_frame
+	print("CHECKS ",checks," FAILED ",errors)
+	quit(1 if errors else 0)

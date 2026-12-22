@@ -1,0 +1,105 @@
+extends RefCounted
+enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END }
+const VERSION:=1
+var stage:=Stage.CAMP
+var escort:=false
+var coins:=4
+var loyalty:=0
+var people:=0
+var herbs:=false
+var peace:=false
+var bandages:=1
+var path:="user://roma_"
+
+func enlist(with_men:bool):
+	if stage!=Stage.CAMP:return
+	escort=with_men
+	if escort:loyalty+=1
+	else:coins+=12
+	stage=Stage.BRIDGE
+
+func bargain(pay:bool)->bool:
+	if stage!=Stage.BRIDGE:return false
+	if pay and coins<12:return false
+	if pay:
+		coins-=12
+		people+=2
+		peace=true
+		stage=Stage.ROAD
+	else:stage=Stage.BATTLE
+	return true
+
+func complete():
+	if stage==Stage.ROAD:
+		coins+=8
+		loyalty+=1
+		stage=Stage.END
+
+func capture(roster:Array,order:int,anchor:Vector3)->Dictionary:
+	var army:=[]
+	for unit in roster:
+		army.append([unit.position,unit.rotation.y,unit.hp,unit.stamina])
+	return {"version":VERSION,"stage":stage,"escort":escort,"coins":coins,"loyalty":loyalty,
+			"people":people,"herbs":herbs,"peace":peace,"bandages":bandages,
+			"army":army,"order":order,"anchor":anchor}
+
+func restore(data:Dictionary,roster:Array):
+	for k in ["stage","escort","coins","loyalty","people","herbs","peace","bandages"]:
+		set(k,data[k])
+	for i in range(roster.size()):
+		var u=roster[i]
+		var row=data.army[i]
+		u.position=row[0]
+		u.rotation.y=row[1]
+		u.hp=row[2]
+		u.stamina=row[3]
+		if u.hp<=0:
+			u.collision_mask=0
+			u.collision_layer=0
+
+func valid(data:Variant,count:int)->bool:
+	if not data is Dictionary or data.get("version")!=VERSION:return false
+	for k in ["stage","coins","loyalty","people","bandages","order"]:
+		if not data.get(k) is int or data[k]<0 or data[k]>999:return false
+	for k in ["escort","herbs","peace"]:
+		if not data.get(k) is bool:return false
+	if data.stage>Stage.END or data.order>3 or not data.get("anchor") is Vector3:return false
+	if not data.get("army") is Array or data.army.size()!=count:return false
+	for row in data.army:
+		if not row is Array or row.size()!=4 or not row[0] is Vector3 or not row[0].is_finite():return false
+		if not row[1] is float or not is_finite(row[1]) or not row[2] is int or row[2] not in range(101):return false
+		if not row[3] is float or not is_finite(row[3]) or row[3]<0 or row[3]>100:return false
+	return count>0 and data.army[0][2]>0
+
+func read_one(file:String,count:int)->Dictionary:
+	if not FileAccess.file_exists(file):return {}
+	var f:=FileAccess.open(file,FileAccess.READ)
+	if not f or f.get_length()<65 or f.get_length()>65536:return {}
+	var checksum:=f.get_buffer(64).get_string_from_ascii()
+	var payload:=f.get_buffer(f.get_length()-64)
+	if payload.hex_encode().sha256_text()!=checksum:return {}
+	var data=bytes_to_var(payload)
+	return data if valid(data,count) else {}
+
+func read_slot(slot:int,count:int)->Dictionary:
+	var file:=path+str(slot)
+	var data:=read_one(file,count)
+	return data if data else read_one(file+".bak",count)
+
+func save(slot:int,data:Dictionary)->bool:
+	var count:int=data.army.size()
+	if not valid(data,count):return false
+	var file:=ProjectSettings.globalize_path(path+str(slot))
+	var tmp:=file+".new"
+	var f:=FileAccess.open(tmp,FileAccess.WRITE)
+	if not f:return false
+	var payload:=var_to_bytes(data)
+	f.store_buffer(payload.hex_encode().sha256_text().to_ascii_buffer())
+	f.store_buffer(payload)
+	f.close()
+	if not read_one(tmp,count):return false
+	if read_one(file,count):
+		if DirAccess.rename_absolute(file,file+".bak")!=OK:return false
+	elif FileAccess.file_exists(file):
+		if DirAccess.remove_absolute(file)!=OK:return false
+	return DirAccess.rename_absolute(tmp,file)==OK

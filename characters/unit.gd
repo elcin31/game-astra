@@ -30,6 +30,7 @@ var start:Vector3
 var picture:Node3D
 var parts:Array[Node]
 var flash:=0.0
+var surface:ShaderMaterial
 
 func setup(kind:String,p:Vector3,mat:ShaderMaterial,index:int):
 	slot=index
@@ -40,8 +41,8 @@ func setup(kind:String,p:Vector3,mat:ShaderMaterial,index:int):
 	if kind=="guard": hp=80
 	max_hp=hp
 	motion_mode=MOTION_MODE_FLOATING
-	collision_layer=2
-	collision_mask=3
+	collision_layer=2 if slot==0 else (4 if side==1 else 8)
+	collision_mask=9 if slot==0 else (13 if side==1 else 15)
 	var shape := CollisionShape3D.new()
 	shape.position.y=.9
 	shape.shape=CapsuleShape3D.new()
@@ -51,8 +52,9 @@ func setup(kind:String,p:Vector3,mat:ShaderMaterial,index:int):
 	picture=MODELS[kind].instantiate()
 	add_child(picture)
 	parts=picture.find_children("*","MeshInstance3D")
+	surface=mat.duplicate()
 	for item in parts:
-		item.material_override=mat
+		item.material_override=surface
 	if kind!="lucius":
 		picture.scale=Vector3(1.+.045*sin(index),.98+.04*cos(index),1)
 	motion.setup(picture)
@@ -125,7 +127,7 @@ func tick(dt:float,opponents:Array,dist:float):
 	evade-=dt
 	if flash>0:
 		flash-=dt
-		for m in parts:m.set_instance_shader_parameter("hurt",maxf(0,flash*5))
+		surface.set_shader_parameter("hurt",maxf(0,flash*5))
 	if block:guard_time+=dt
 	elif cooldown<.16:stamina=minf(100,stamina+dt*21)
 	swing=move_toward(swing,0,dt*3)

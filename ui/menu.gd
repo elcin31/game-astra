@@ -1,0 +1,95 @@
+extends RefCounted
+var parent:="title"
+var ui
+var opts
+var data
+var count:int
+func text(id)->String:return ui.word(id)
+func heading(key):ui.label(key,34,true,ui.GOLD)
+func show(id:String,view,config,story,num:int):
+	ui=view
+	opts=config
+	data=story
+	count=num
+	if ui.page in ["title","pause","lost","end"]:parent=ui.page
+	ui.start(id)
+	match id:
+		"title":
+			if data.read_slot(0,count):ui.button("continue")
+			ui.button("start")
+			ui.button("slots")
+			ui.button("settings")
+			ui.button("guide")
+		"pause":
+			heading("pause")
+			ui.button("play","continue")
+			for key in ["journal","save","slots","settings","guide","leave"]:ui.button(key)
+		"confirm":
+			ui.label(id)
+			ui.button("fresh","new")
+			ui.button("back")
+		"settings":
+			heading(id)
+			ui.button("language")
+			ui.button("quality",text("quality")+"   ·   "+opts.PRESETS[opts.profile])
+			ui.button("camera",text("camera")+"   ·   "+str(opts.sensitivity))
+			ui.button("audio",text("audio")+"   ·   "+str(roundi(opts.volume*100))+"%")
+			ui.button("buttons",text("buttons")+"   ·   "+str(roundi(opts.size*100))+"%")
+			ui.button("touch",text("touch")+"   ·   "+text("yes" if opts.touch else "no"))
+			ui.button("back")
+		"guide":
+			heading(id)
+			ui.label("help",19)
+			ui.button("back")
+		"journal":
+			heading(id)
+			ui.label("q"+str(data.stage))
+			ui.label("found" if data.herbs else "optional",18,false,ui.GOLD)
+			ui.label("%s  %d     •     %s  %d" % [text("coins"),data.coins,text("aid"),data.bandages],18)
+			ui.label("%s  %d     •     %s  %d"%[text("loyalty"),data.loyalty,text("people"),data.people],18)
+			ui.label("history",23,true,ui.GOLD)
+			ui.label("fact",18)
+			ui.button("back")
+		"slots","save":
+			heading(id)
+			for i in range(0 if id=="slots" else 1,4):
+				var s:Dictionary=data.read_slot(i,count)
+				var title:=text("checkpoint") if i==0 else text("slot")+" "+str(i)
+				ui.button(("load" if id=="slots" else "write")+str(i),title+"    •    "+(text("q"+str(s.stage)) if s else text("empty")),id=="save" or not s.is_empty())
+			ui.button("back")
+		"brief":
+			ui.label("captain",24,true,ui.GOLD)
+			ui.label("intro",20)
+			ui.button("men")
+			ui.button("pay")
+		"parley":
+			ui.label("deserter",24,true,ui.GOLD)
+			ui.label("stand",20)
+			ui.button("peace","peace" if data.coins>=12 else "poor",data.coins>=12)
+			ui.button("fight")
+		"lost":
+			heading(id)
+			if data.read_slot(0,count):ui.button("continue","retry")
+			ui.button("fresh","new")
+			ui.button("leave")
+		"end":
+			heading("march")
+			ui.label("win")
+			ui.label("truce" if data.peace else "blood",20)
+			ui.label("ending",20,true,ui.GOLD)
+			ui.button("journal")
+			ui.button("fresh","new")
+			ui.button("leave")
+	ui.finish()
+
+func option(key:String,world):
+	match key:
+		"language":opts.english=not opts.english
+		"quality":
+			opts.profile=(opts.profile+1)%5
+			opts.configure(world)
+		"camera":opts.sensitivity=.5 if opts.sensitivity>=2 else opts.sensitivity+.25
+		"buttons":opts.size=.8 if opts.size>=1.39 else snappedf(opts.size+.1,.1)
+		"audio":opts.volume=0. if opts.volume>=.99 else minf(1,opts.volume+.2)
+		"touch":opts.touch=not opts.touch
+	opts.store()

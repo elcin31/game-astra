@@ -1,0 +1,144 @@
+extends Node3D
+var world=preload("res://world/valley.gd").new()
+var mission=preload("res://game/mission.gd").new()
+var options=preload("res://game/quality.gd").new()
+var cam=preload("res://game/orbit.gd").new()
+var hud=preload("res://ui/overlay.gd").new()
+var menu=preload("res://ui/menu.gd").new()
+var controller=preload("res://game/controls.gd").new()
+var music=preload("res://game/audio.gd").new()
+var intro_time:=0.
+var paused:=false
+var ready_for_input:=false
+
+func _ready():
+	options.load_options()
+	add_child(world)
+	add_child(mission)
+	add_child(cam)
+	add_child(music)
+	var layer:=CanvasLayer.new()
+	add_child(layer)
+	hud.options=options
+	layer.add_child(hud)
+	controller.view=hud
+	controller.cam=cam
+	controller.opts=options
+	cam.fov=55
+	cam.near=.066
+	mission.transition.connect(page)
+	mission.message.connect(hud.toast)
+	mission.cue.connect(music.play)
+	hud.action.connect(act)
+	hud.look.connect(func(delta):cam.turn(delta*options.sensitivity))
+	options.configure(world)
+	mission.prepare(world)
+	page("title")
+	get_viewport().size_changed.connect(resized)
+	ready_for_input=true
+
+func resized():
+	if hud.page!="play":hud.finish()
+
+func page(id:String):
+	menu.show(id,hud,options,mission.story,mission.ROSTER_SIZE)
+	if id=="play":
+		cam.fov=55
+		cam.follow(mission.hero,.1)
+		mission.hud(hud,cam)
+	elif id=="title":
+		intro_time=0.
+		title_camera()
+	elif id in ["brief","parley"]:
+		mission.hero.picture.hide()
+		var other=mission.leader if id=="brief" else mission.enemies[0]
+		other.rotation.y=PI
+		cam.position=other.position+Vector3(-.72,1.58,2.4)
+		cam.fov=46
+		cam.look_at(other.position+Vector3.UP*.96)
+	elif id=="end":
+		cam.position=Vector3(-4,3.8,-18)
+		cam.look_at(Vector3(3,1.3,-36))
+
+func title_camera():
+	cam.position=Vector3(1.34+.12*sin(intro_time*.18),1.32,9.25)
+	cam.fov=47
+	cam.look_at(Vector3(-.68,1.28,7))
+
+func launch(data:Dictionary={}):
+	mission.prepare(world,data)
+	cam.reset(mission.hero.rotation.y)
+	if not data:mission.checkpoint()
+	page("end" if mission.story.stage==4 else "play")
+
+func act(id:String):
+	if id=="escape":
+		match hud.page:
+			"play":page("pause")
+			"pause","brief","parley":page("play")
+			"lost","end","title":return
+			_:page(menu.parent)
+		return
+	if id.begins_with("load") or id=="continue":
+		var data:Dictionary=mission.story.read_slot(0 if id=="continue" else int(id.right(1)),mission.ROSTER_SIZE)
+		if data:launch(data)
+		return
+	if id.begins_with("write"):
+		var ok:bool=mission.save(int(id.right(1)))
+		page("play")
+		hud.toast("saved" if ok else "failed")
+		return
+	match id:
+		"start":
+			if mission.story.read_slot(0,mission.ROSTER_SIZE):page("confirm")
+			else:launch()
+		"fresh":launch()
+		"leave":
+			if hud.page=="pause":mission.checkpoint()
+			mission.prepare(world)
+			page("title")
+		"back":page(menu.parent)
+		"settings","guide","save","slots","pause","journal","play":
+			if hud.page=="play" and id=="journal":
+				page("pause")
+			page(id)
+		"language","quality","camera","audio","buttons","touch":
+			menu.option(id,world)
+			page("settings")
+			for b in hud.panel.get_children():
+				if b is Button and b.text.begins_with(hud.word(id)):b.grab_focus()
+		_:mission.act(id,controller.move,cam)
+
+func _input(event):
+	if not ready_for_input:return
+	var action:String=controller.handle(event)
+	if action!="":
+		get_viewport().set_input_as_handled()
+		act(action)
+
+func _notification(what):
+	if not ready_for_input:return
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST:act("escape")
+	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST]:
+		if hud.page=="play":
+			if mission.hero.hp>0:mission.checkpoint()
+			page("pause")
+		paused=true
+	if what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]:paused=false
+
+func _process(dt):
+	if paused:return
+	music.mix(dt,mission.hero.position.z,mission.story.stage==2 and hud.page=="play",options.volume)
+	if hud.page=="title":
+		intro_time+=dt
+		title_camera()
+		mission.hero.motion.animate(mission.hero,dt,0.)
+	elif hud.page=="play":
+		options.sample(dt,world)
+		mission.hud(hud,cam)
+
+func _physics_process(dt):
+	if paused or hud.page!="play":return
+	controller.poll(dt)
+	mission.simulate(dt,controller.move,controller.guarding(),cam)
+	if hud.page=="play":cam.follow(mission.hero,dt)

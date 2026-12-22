@@ -78,7 +78,7 @@ func animate(unit,dt:float,dist:float):
 	shield.rotation.x = lerpf(shield.rotation.x,.16*gait+.1+guard*.48,factor)
 	shield.rotation.z = guard*.36
 	body.rotation.y -= thrust*.58
-	body.rotation.x += minf(.32,unit.stun*.95)
+	body.rotation.x += clampf(unit.stun*.95,0,.32)
 	if unit.evade>0: body.position.y-=.14
 	if cape:
 		cape.rotation.x = -.07-.52*pace+.045*sin(timer*4.8)

@@ -3,7 +3,7 @@ render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform bool grass = false;
 uniform bool actor = false;
-instance uniform float hurt = 0.0;
+uniform float hurt = 0.0;
 varying vec3 pos;
 void vertex(){
     pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;

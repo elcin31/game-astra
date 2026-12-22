@@ -65,7 +65,7 @@ func _physics_process(dt):
 		for i in units:i.queue_free()
 		ai.clock=0.
 		pending=true
-		call_deferred("spawn")
+		get_tree().process_frame.connect(spawn,CONNECT_ONE_SHOT)
 
 func _process(_dt):
 	var now:=Time.get_ticks_usec()
