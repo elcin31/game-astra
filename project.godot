@@ -1,0 +1,23 @@
+config_version=5
+[application]
+config/name="ROMA - Fall of the Republic"
+config/version="0.1.0"
+run/main_scene="res://game/main.tscn"
+config/icon="res://art/icon.svg"
+boot_splash/image="res://art/splash.png"
+boot_splash/bg_color=Color(0.055,0.051,0.059,1)
+boot_splash/fullsize=false
+config/quit_on_go_back=false
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+[physics]
+common/physics_ticks_per_second=60
