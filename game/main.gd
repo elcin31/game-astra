@@ -50,7 +50,7 @@ func page(id:String):
 	elif id=="title":
 		intro_time=0.
 		title_camera()
-	elif id in ["brief","parley","market","council"]:
+	elif id in ["brief","parley","market","council","scribe","petition","decree"]:
 		mission.hero.picture.hide()
 		var other=mission.forum.objective(mission) if world.town else (mission.leader if id=="brief" else mission.enemies[0])
 		other.rotation.y=PI
@@ -71,14 +71,14 @@ func launch(data:Dictionary={}):
 	cam.reset(mission.hero.rotation.y)
 	if not data:mission.checkpoint()
 	options.apply(world)
-	page({4:"end",8:"finale",12:"victory",14:"escaped"}.get(mission.story.stage,"play"))
+	page({4:"end",8:"finale",12:"victory",14:"escaped",18:"settled"}.get(mission.story.stage,"play"))
 
 func act(id:String):
 	if id=="escape":
 		match hud.page:
 			"play":page("pause")
-			"pause","brief","parley","market","council":page("play")
-			"lost","end","finale","victory","escaped","title":return
+			"pause","brief","parley","market","council","scribe","petition","decree":page("play")
+			"lost","end","finale","victory","escaped","settled","title":return
 			_:page(menu.parent)
 		return
 	if id.begins_with("load") or id=="continue":
@@ -94,6 +94,11 @@ func act(id:String):
 		"harbour":page("harbour")
 		"embark":
 			mission.embark()
+			cam.reset(0.)
+			page("play")
+		"rome":
+			mission.to_rome()
+			options.apply(world)
 			cam.reset(0.)
 			page("play")
 		"depart":
@@ -151,7 +156,7 @@ func _process(dt):
 		intro_time+=dt
 		title_camera()
 		mission.hero.motion.animate(mission.hero,dt,0.)
-	elif hud.page in ["brief","parley","market","council"]:
+	elif hud.page in ["brief","parley","market","council","scribe","petition","decree"]:
 		var other=mission.forum.objective(mission) if world.town else (mission.leader if hud.page=="brief" else mission.enemies[0])
 		other.motion.animate(other,dt,0)
 		other.motion.body.get_node("Head").rotation.x=.075*sin(other.motion.timer*4.4)

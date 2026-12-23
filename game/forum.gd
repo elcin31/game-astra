@@ -3,10 +3,14 @@ const ACTORS=[
 	["lucius",0.,8.],["delegate",.1,-14.5],["baker",-6.4,-3.],["tribune",6.4,4.],
 	["citizen",4.4,-5.],["guard",-3.7,-8.],["citizen",3.1,3.],["baker",-4.3,4.4],
 	["citizen",5.2,1.],["delegate",-5.1,-9.6],["guard",5.4,-10.2]]
-var speaker
+const ROMANS=[
+	["citizen",0.,12.],["delegate",-4.,-14.4],["baker",6.37,1.],["delegate",-6.,.12],
+	["citizen",3.3,9.],["citizen",-2.,-3.],["citizen",-4.1,10.],["baker",-8.3,4.],
+	["citizen",.5,-8.],["delegate",8.6,-5.4],["citizen",3.15,-11.2]]
+
 func populate(mission):
 	for i in range(ACTORS.size()):
-		var spec=ACTORS[i]
+		var spec=ROMANS[i] if mission.world.rome else ACTORS[i]
 		var u=mission.add_unit(spec[0],Vector3(spec[1],0,spec[2]),i)
 		u.in_city=true
 		u.rotation.y=PI if i>0 else 0.
@@ -14,7 +18,7 @@ func populate(mission):
 	mission.leader=mission.roster[1]
 
 func objective(m):
-	return m.roster[clampi(m.story.stage-4,1,3)]
+	return m.roster[clampi(m.story.stage-(14 if m.world.rome else 4),1,3)]
 
 func simulate(m,dt:float):
 	var clock:float=m.ai.clock
@@ -42,9 +46,12 @@ func interact(m):
 		5:m.transition.emit("council")
 		6:m.transition.emit("market")
 		7:choose(m,"deliver")
+		15:m.transition.emit("scribe")
+		16:m.transition.emit("petition")
+		17:m.transition.emit("decree")
 
 func choose(m,id:String):
 	if m.hero.position.distance_to(objective(m).position)>2.6:return
 	if m.story.city_action(id):
 		m.checkpoint()
-		m.transition.emit("finale" if m.story.stage==8 else "play")
+		m.transition.emit("settled" if m.story.stage==18 else "finale" if m.story.stage==8 else "play")

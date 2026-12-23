@@ -1,11 +1,13 @@
 extends RefCounted
-enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY, VOYAGE, ESCAPED }
+enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY, VOYAGE, ESCAPED, SCRIBE, PETITION, DECREE, SETTLED }
 const VERSION:=1
 var stage:=Stage.CAMP
 var escort:=false
 var pila:=2
 var grain:=0
 var levy:=false
+var treasury:=0
+var decree:=""
 var coins:=4
 var loyalty:=0
 var people:=0
@@ -43,11 +45,13 @@ func capture(roster:Array,order:int,anchor:Vector3)->Dictionary:
 	var army:=[]
 	for unit in roster:
 		army.append([unit.position,unit.rotation.y,unit.hp,unit.stamina])
-	return {"fleet":fleet,"version":VERSION,"pila":pila,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
+	return {"treasury":treasury,"decree":decree,"fleet":fleet,"version":VERSION,"pila":pila,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
 			"people":people,"herbs":herbs,"peace":peace,"bandages":bandages,
 			"army":army,"order":order,"anchor":anchor}
 
 func restore(data:Dictionary,roster:Array):
+	treasury=data.get("treasury",0)
+	decree=data.get("decree","")
 	fleet=data.get("fleet",{})
 	pila=data.get("pila",2)
 	grain=data.get("grain",0)
@@ -76,8 +80,11 @@ func valid(data:Variant,count:int)->bool:
 		if not data.get("grain") is int or not data.get("levy") is bool:return false
 		if data.grain<0 or data.grain>2:return false
 	if not data.get("pila",2) is int or data.get("pila",2) not in range(6):return false
-	if data.stage>=Stage.VOYAGE and not preload("res://game/naval.gd").valid(data.get("fleet")):return false
-	if data.stage>Stage.ESCAPED or data.order>3 or not data.get("anchor") is Vector3:return false
+	if data.stage>=Stage.SCRIBE:
+		if not data.get("treasury") is int or data.treasury not in [0,4,12]:return false
+		if data.get("decree") not in ["","wages","breadline","both"]:return false
+	if data.stage in [Stage.VOYAGE,Stage.ESCAPED] and not preload("res://game/naval.gd").valid(data.get("fleet")):return false
+	if data.stage>Stage.SETTLED or data.order>3 or not data.get("anchor") is Vector3:return false
 	if not data.get("army") is Array or data.army.size()!=count:return false
 	for row in data.army:
 		if not row is Array or row.size()!=4 or not row[0] is Vector3 or not row[0].is_finite():return false
@@ -120,6 +127,31 @@ func save(slot:int,data:Dictionary)->bool:
 
 func city_action(id:String)->bool:
 	match stage:
+		Stage.SCRIBE:
+			if id!="listen":return false
+			treasury=12
+			stage=Stage.PETITION
+		Stage.PETITION:
+			if id!="ledger":return false
+			stage=Stage.DECREE
+		Stage.DECREE:
+			if id=="both":
+				if people<3 or coins<4:return false
+				coins-=4
+				people+=2
+				loyalty+=2
+				treasury=0
+			elif id=="wages":
+				treasury-=8
+				people=maxi(0,people-1)
+				loyalty+=2
+			elif id=="breadline":
+				treasury-=8
+				people+=2
+				loyalty=maxi(0,loyalty-1)
+			else:return false
+			decree=id
+			stage=Stage.SETTLED
 		Stage.COUNCIL:
 			if id not in ["charter","levy"]:return false
 			levy=id=="levy"

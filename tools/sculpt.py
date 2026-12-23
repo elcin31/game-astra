@@ -707,3 +707,95 @@ for j in range(12):
     face([(.03*y,-.03*x,0),(.48*x+.09*y,.48*y-.09*x,.41),(.68*x,.68*y,.29),(.48*x-.09*y,.48*y+.09*x,.41)],pick(['6e7436','9a933f','5f692d']))
 finish('Fern')
 export('forest')
+# Republican Forum, facing the slope of the Capitol. Condensed set, no imperial arches.
+for i in range(-19,20):
+    for j in range(-21,32):
+        x=i*1.12+.56*(j%2)
+        y=j*1.19
+        face([(x-.554,y-.587,0),(x+.554,y-.587,0),(x+.554,y+.587,0),(x-.554,y+.587,0)],tint('b3a083' if abs(x)<10 else 'a68c68',U(.8,1.08)))
+slab((0,0,-.18),(49,72,.25),dark)
+finish('Comitium')
+# Tabularium substructure and arcade
+slab((0,35,6.6),(77,9,13.2),'83705c')
+for i in range(-9,10):
+    x=4.04*i
+    slab((x,30.43,8.27),(3.36,.26,6.61),'473b34')
+    slab((x,30.67,2.2),(3.72,1.34,4.41),stone)
+    column(x-1.92,29.88,4.21,6.22,.47)
+    for j in range(13):
+        def arch(k,r):
+            t=pi*k/13
+            return x+r*cos(t),29.97,9.74+r*sin(t)
+        face([arch(j,1.48),arch(j,1.89),arch(j+1,1.89),arch(j+1,1.48)],tint(pale,U(.82,1.1)))
+for z in [4.3,12.12,12.49,13.32]:slab((0,30.26,z),(77,1.52,.23),pale)
+for j in range(26):
+    x=U(-49,48);y=U(35,47);h=U(15,24)
+    slab((x,y,h/2),(7.36,5,h),pick([stone,linen,pale,'bc7852']))
+    for s in [-1,1]:
+        face([(x-4,y+s*2.7,h),(x+4,y+s*2.7,h),(x+4,y,h+1.67),(x-4,y,h+1.67)],terra)
+        slab((x+s*1.63,y-2.53,h-1.6),(.98,.17,1.93),wood)
+finish('Tabularium')
+# Republican basilicas, painted plaster and tile roofline
+for side in [-1,1]:
+    X=side*16.1
+    slab((X,0,4.76),(7.41,47,9.52),pick([stone,'c59668']))
+    slab((X,0,1.24),(7.58,47,2.49),'873f32')
+    for j in range(-7,8):
+        y=j*3.1
+        slab((X-3.8*side,y,2.11),(.14,1.69,4.18),dark)
+        slab((X-3.8*side,y,7.23),(.23,1.69,3.54),wood)
+        column(side*10.61,y-1.48,0,5.16,.393)
+        column(side*11.41,y-1.48,5.66,3.38,.29)
+        if j%3==0:
+            x=side*10.17
+            face([(x,y-2.34,8.96),(x,y-.62,8.96),(x,y-.62,3.65),(x,y-1.48,3.08),(x,y-2.34,3.65)],wine)
+            for k in range(9):
+                a=k*tau/9
+                face([(x-.1*side,y-1.48,5.8),(x-.1*side,y-1.48+.65*cos(a),5.8+.65*sin(a)),(x-.1*side,y-1.48+.42*cos(a+.35),5.8+.42*sin(a+.35))],trim)
+    for z,col in [(5.33,stone),(5.64,pale),(9.25,stone),(9.52,pale)]:
+        slab((X-4.3*side,0,z),(3.6,47,.28),col)
+    for d in [-1,1]:
+        face([(X+side*d*6.4,-24,9.72),(X+side*d*6.4,24,9.72),(X,24,12.74),(X,-24,12.74)],terra)
+    slab((15*side,-18,8),(9,9,16),stone)
+finish('Basilica')
+# Temple on a raised podium
+def shrine(x,y,sc):
+    for k in range(12):slab((x,y+3.1,k*.21),(12.48*sc,12.2-k*.54,.235),stone)
+    for j in range(6):
+        X=x+(j-2.5)*2*sc
+        column(X,y+.67,2.42,7.5,.46*sc)
+    slab((x,y+5.33,6.13),(10.61*sc,5.35,7.51),pale)
+    slab((x,y+2.6,5.14),(3.31*sc,.16,5.35),dark)
+    for j in range(6):
+        for k in range(7):
+            ell((x+(-1.28+j*.52)*sc,y+2.48,2.93+.68*k),(.071,.061,.071),gold,5,3)
+    for z,c,w in [(10.,pale,11.62),(10.4,'88272b',11.52),(10.76,pale,11.98),(10.95,stone,12.28)]:
+        slab((x,y+4.05,z),(w*sc,9.37,.292),c)
+    face([(x-6.15*sc,y-.69,11.08),(x+6.15*sc,y-.69,11.08),(x,y-.69,13.64)],'d6ac74')
+    for d in [-1,1]:
+        rod((x+d*6.46*sc,y-.77,11.06),(x,y-.77,13.72),.21,pale)
+        face([(x+d*6.43*sc,y-.76,11.13),(x+d*6.43*sc,y+9.32,11.13),(x,y+9.32,13.72),(x,y-.76,13.72)],terra)
+        for j in range(5):
+            face([(x,y-.82,11.52),(x+d*(3.52-.58*j)*sc,y-.82,11.61+j*.29),(x+d*1.36*sc,y-.82,11.37)],brass)
+    ell((x,y-.84,11.94),(.54,.18,.54),gold,10,5)
+shrine(-5,20,1.)
+shrine(7.5,23,.9)
+shrine(0,-29,1.4)
+finish('Treasury')
+# Speakers' platform and bronze ship beaks. The old Rostra was ornamented with spurs.
+for j in range(5):
+    slab((4.8,5.46,.17+j*.33),(6.58-j*.42,4.76-j*.46,.34),stone)
+for x in [3.2,4.3,5.4,6.5]:
+    for k in range(3):rod((x,4.11,.84+k*.24),(x,2.95+k*.08,.92+k*.26),.146,brass,5,.076)
+for x in [2.77,6.95]:
+    rod((x,6.35,1.52),(x,6.35,2.76),.113,stone)
+    ell((x,6.35,2.85),(.173,.18,.18),gold)
+for x,y in [(-6.,-6.),(-5.4,6.6),(6.,-7.2)]:
+    for j in range(3):slab((x,y,.15+j*.3),(2.34-j*.312,2.34-j*.312,.31),stone)
+    column(x,y,.9,4.33,.38)
+    ell((x,y,5.62),(.443,.436,.449),brass,12,6)
+    for d in [-1,1]:
+        for j in range(7):
+            face([(x,y,5.62),(x+d*(1.71-j*.128),y,6.37-j*.13),(x+d*.57,y,5.44)],gold)
+finish('Rostra')
+export('rome')

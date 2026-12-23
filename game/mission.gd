@@ -52,7 +52,7 @@ func prepare(land,data:Dictionary={}):
 		navy.queue_free()
 		navy=null
 	var stage:int=data.get("stage",0)
-	world.change(stage in range(5,9),stage in range(9,13),stage>=13)
+	world.change(stage in range(5,9) or stage>=15,stage in range(9,13),stage in range(13,15),stage>=15)
 	daylight.begin(world,data.get("hour",11. if world.town else (8. if world.siege else 16.5)))
 	if world.siege:fort.populate(self)
 	elif world.town:forum.populate(self)
@@ -69,7 +69,7 @@ func prepare(land,data:Dictionary={}):
 	if data and not data.has("new_map"):
 		story.restore(data,roster)
 		ai.command(data.order,data.anchor)
-	if stage>=13:start_fleet()
+	if stage in [13,14]:start_fleet()
 	prompt=""
 	backed=false
 
@@ -120,6 +120,16 @@ func onward():
 	story.stage=Campaign.Stage.COUNCIL
 	checkpoint()
 
+func to_rome():
+	if story.stage!=Campaign.Stage.ESCAPED:return
+	var state=story
+	prepare(world,{"stage":Campaign.Stage.SCRIBE,"new_map":true})
+	story=state
+	story.stage=Campaign.Stage.SCRIBE
+	story.fleet={}
+	story.escort=false
+	checkpoint()
+
 func depart():
 	if story.stage!=Campaign.Stage.FINISHED:return
 	var state=story
@@ -166,7 +176,7 @@ func act(id:String,dir:Vector3,cam):
 		navy.action(id)
 		return
 	match id:
-		"charter","levy","trade","portion","seize":
+		"listen","ledger","wages","breadline","both","charter","levy","trade","portion","seize":
 			if world.town:forum.choose(self,id)
 		"use":interact()
 		"men","pay":
@@ -183,6 +193,7 @@ func act(id:String,dir:Vector3,cam):
 			if story.combat() and story.pila>0 and lance.aim(hero,ai.nearest(hero,enemies,19.5)):
 				story.pila-=1
 		"hit","heavy":
+			if world.rome:return
 			if hero.attack(id=="heavy"):
 				var e=ai.nearest(hero,enemies,2.4) if story.combat() else null
 				hero.face(e.position-hero.position if e else Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),.4)
@@ -208,7 +219,7 @@ func simulate(dt:float,dir:Vector3,guarding:bool,cam):
 	ai.clock+=dt
 	var fight:bool=story.combat()
 	hero.intent=dir*4.32
-	hero.defend(guarding)
+	hero.defend(guarding and not world.rome)
 	if hero.cooldown<=.17 and hero.evade<=0:
 		if cam.locked or hero.block:hero.face(Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),dt)
 		else:hero.face(dir,dt)

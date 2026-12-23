@@ -5,6 +5,7 @@ var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[GPUParticles3D] = []
 var zone:Node3D
+var rome:=false
 var harbour:=false
 var siege:=false
 var town:=false
@@ -51,15 +52,15 @@ func _ready():
 	cloth.set_shader_parameter("actor",true)
 	change(false)
 
-func change(city:bool,fort:=false,at_sea:=false):
-	_load_zone(city,fort,at_sea)
+func change(city:bool,fort:=false,at_sea:=false,capital:=false):
+	_load_zone(city,fort,at_sea,capital)
 	base_sun=sun.position
 	light_energy=sun.light_energy
 	ambient_energy=env.ambient_light_energy
 	daylight_haze=env.fog_light_color
 
-func _load_zone(city:bool,fort:bool,at_sea:bool):
-	if zone and town==city and siege==fort and harbour==at_sea:
+func _load_zone(city:bool,fort:bool,at_sea:bool,capital:bool):
+	if zone and town==city and siege==fort and harbour==at_sea and rome==capital:
 		for child in zone.get_children():
 			if child is OmniLight3D:child.free()
 		sun.position=base_sun
@@ -67,6 +68,7 @@ func _load_zone(city:bool,fort:bool,at_sea:bool):
 		env.ambient_light_energy=ambient_energy
 		env.fog_light_color=daylight_haze
 		return
+	rome=capital
 	harbour=at_sea
 	siege=fort
 	town=city
@@ -85,7 +87,7 @@ func _load_zone(city:bool,fort:bool,at_sea:bool):
 		env.fog_density=.009
 		env.fog_light_color=Color("f2d2ab")
 		return
-	var scene:PackedScene=load("res://art/forum.glb" if town else "res://art/valley.glb")
+	var scene:PackedScene=load("res://art/rome.glb" if rome else "res://art/forum.glb" if town else "res://art/valley.glb")
 	var map=scene.instantiate()
 	env.fog_density=.007 if town else (.018 if fort else .010)
 	env.fog_light_color=Color("c5c8cd") if fort else Color("ebc8b0")
@@ -107,6 +109,15 @@ func _load_zone(city:bool,fort:bool,at_sea:bool):
 			item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if item.name == "Gravel":
 			item.visibility_range_end = 33
+	if rome:
+		for side in [-1,1]:
+			box(Vector3(10.43*side,2,-1),Vector3(1,4,50))
+		box(Vector3(4.8,1.3,-5.46),Vector3(6.6,2.6,5.1))
+		for p in [Vector3(-6,2,6),Vector3(-5.4,2,-6.6),Vector3(6,2,7.2)]:
+			box(p,Vector3(2.4,4,2.4))
+		box(Vector3(0,2,-17.4),Vector3(24,4,1))
+		box(Vector3(0,2,16.3),Vector3(24,4,1))
+		return
 	if town:
 		for side in [-1,1]:
 			box(Vector3(10.43*side,2,-2),Vector3(1,4,36))

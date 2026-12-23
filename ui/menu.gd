@@ -11,7 +11,7 @@ func show(id:String,view,config,story,num:int):
 	opts=config
 	data=story
 	count=num
-	if ui.page in ["title","pause","lost","end","finale","victory","escaped"]:parent=ui.page
+	if ui.page in ["title","pause","lost","end","finale","victory","escaped","settled"]:parent=ui.page
 	ui.start(id)
 	match id:
 		"title":
@@ -49,7 +49,7 @@ func show(id:String,view,config,story,num:int):
 			ui.label("%s  %d     •     %s  %d" % [text("coins"),data.coins,text("aid"),data.bandages],18)
 			ui.label("%s  %d     •     %s  %d"%[text("loyalty"),data.loyalty,text("people"),data.people],18)
 			ui.label("history",23,true,ui.GOLD)
-			ui.label("portfact" if data.stage>=13 else "fortfact" if data.stage>=9 else "cityfact" if data.stage>=5 else "fact",18)
+			ui.label("romefact" if data.stage>=15 else "portfact" if data.stage>=13 else "fortfact" if data.stage>=9 else "cityfact" if data.stage>=5 else "fact",18)
 			ui.button("back")
 		"slots","save":
 			heading(id)
@@ -113,6 +113,27 @@ func show(id:String,view,config,story,num:int):
 		"escaped":
 			heading("porttitle")
 			ui.label("freedom")
+			ui.button("rome")
+			ui.button("journal")
+			ui.button("leave")
+		"scribe":
+			ui.label("clerk",24,true,ui.GOLD)
+			ui.label("statement",20)
+			ui.button("listen")
+		"petition":
+			ui.label("miller",24,true,ui.GOLD)
+			ui.label("request",20)
+			ui.button("ledger")
+		"decree":
+			ui.label("clerk",24,true,ui.GOLD)
+			ui.label("funds",20)
+			ui.button("wages")
+			ui.button("breadline")
+			ui.button("both", "both" if data.people>=3 and data.coins>=4 else "trust",data.people>=3 and data.coins>=4)
+		"settled":
+			heading("records")
+			ui.label("result"+data.decree)
+			ui.label("%s  %d    •    %s  %d    •    %s  %d"%[text("civic"),data.treasury,text("people"),data.people,text("loyalty"),data.loyalty],19)
 			ui.label("ending",20,true,ui.GOLD)
 			ui.button("journal")
 			ui.button("fresh","new")
