@@ -1,5 +1,36 @@
 extends RefCounted
 const LINES = {
+	"overlay": ["Показатели в игре", "In-game counters"],
+	"probe": ["Замер в лагере  ·  44 с", "Camp test  ·  44 s"],
+	"result": ["Скопировать отчёт", "Copy report"],
+	"copied": ["Отчёт скопирован", "Report copied"],
+	"probeinfo":
+	[
+		"Камера у костра. Четыре прохода по 10 секунд с прогревом. Огонь выключен, один костёр, шесть костров, ночной лагерь. Сохранения остаются без изменений.",
+		"Four timed views by the fire, 10 seconds each plus warm-up. No fire, one fire, six fires and night camp. Saves are unaffected."
+	],
+	"pixels": ["Масштаб рендера", "Render scale"],
+	"textures": ["Детализация текстур", "Texture detail"],
+	"shadows": ["Тени", "Shadows"],
+	"leaves": ["Растительность", "Vegetation"],
+	"distance": ["Дальность", "View distance"],
+	"locals": ["Жители и солдаты лагеря", "Residents and off-duty troops"],
+	"particles": ["Огонь и дым", "Fire and smoke"],
+	"poses": ["Дальние анимации", "Distant animation"],
+	"reflection": ["Блики на воде", "Water highlights"],
+	"fx": ["Сглаживание и цвет", "Smoothing and colour"],
+	"fps": ["Предел кадров", "Frame limit"],
+	"custom2": ["Эффекты и симуляция", "Effects and simulation"],
+	"defaults": ["Сбросить уточнения", "Clear overrides"],
+	"preset": ["По профилю", "Preset"],
+	"stow": ["Убрать или достать оружие", "Stow or draw weapon"],
+	"sprint": ["Бег", "Run"],
+	"swap": ["Сменить оружие", "Swap weapon"],
+	"extras":
+	[
+		"Shift — спринт, Ctrl — шаг, Tab — убрать оружие, V — сменить клинок. Удар с поднятым щитом наносится щитом.",
+		"Shift sprints, Ctrl walks, Tab stows your blade, V changes weapon. Attack while guarding to bash."
+	],
 	"paths": ["Выберите путь", "Choose a path"],
 	"canon": ["Историческая кампания  ·  Луций", "Historical campaign  ·  Lucius"],
 	"canoninfo":

@@ -70,3 +70,8 @@ func apply(world, focus: Vector3):
 		if lanterns[i].visible:
 			lanterns[i].position = locations[i]
 			lanterns[i].light_energy = (1. - light) * 3.3
+
+
+func begin_for_probe(w, at: float, focus: Vector3):
+	hour = at
+	apply(w, focus)

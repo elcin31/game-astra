@@ -4,6 +4,11 @@ var cloth := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[Node3D] = []
+var water: Array[ShaderMaterial] = []
+var horizon := 128.
+var glint := .76
+var rate := 1.
+var population := 2
 var dressing
 var light_limit := 2
 var zone: Node3D
@@ -93,6 +98,7 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 		remove_child(zone)
 		zone.queue_free()
 	tufts.clear()
+	water.clear()
 	fires.clear()
 	zone = Node3D.new()
 	add_child(zone)
@@ -195,6 +201,7 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/river.gdshader")
 	mat.set_shader_parameter("flow", GRAIN)
+	water.append(mat)
 	river.material_override = mat
 	river.position = Vector3(0, -.224, -16)
 	zone.add_child(river)
@@ -262,6 +269,7 @@ func load_greece():
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://world/sea.gdshader")
 		mat.set_shader_parameter("flow", load("res://art/grain.png"))
+		self.water.append(mat)
 		water.material_override = mat
 		zone.add_child(water)
 		box(Vector3(10, 1, -17), Vector3(.62, 2, 68))

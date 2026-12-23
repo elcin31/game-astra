@@ -4,6 +4,7 @@ var ui
 var opts
 var data
 var count: int
+var probe
 
 
 func text(id) -> String:
@@ -81,14 +82,61 @@ func show(id: String, view, config, story, num: int):
 			heading(id)
 			ui.button("language")
 			ui.button("quality", text("quality") + "   ·   " + opts.PRESETS[opts.profile])
-			ui.button("camera", text("camera") + "   ·   " + str(opts.sensitivity))
+			ui.button("advanced")
+			ui.button("adjust")
 			ui.button("audio", text("audio") + "   ·   " + str(roundi(opts.volume * 100)) + "%")
-			ui.button("buttons", text("buttons") + "   ·   " + str(roundi(opts.size * 100)) + "%")
-			ui.button("touch", text("touch") + "   ·   " + text("yes" if opts.touch else "no"))
+			ui.button("monitor")
 			ui.button("back")
+		"adjust":
+			heading(id)
+			ui.button("camera", text("camera") + "   ·   " + str(opts.sensitivity))
+			ui.button("buttons", text("buttons") + "   ·   " + str(roundi(opts.size * 100)) + "%")
+			ui.button("opacity", text("opacity") + "  ·  " + str(roundi(opts.opacity * 100)) + "%")
+			for key in ["touch", "southpaw", "reverse", "shake"]:
+				ui.button(key, text(key) + "  ·  " + text("yes" if opts.get(key) else "no"))
+			ui.button("settings", "back")
+		"advanced", "custom2":
+			heading(id)
+			for key in (
+				["pixels", "textures", "shadows", "leaves", "distance", "fps"]
+				if id == "advanced"
+				else ["locals", "particles", "poses", "reflection", "fx"]
+			):
+				var i: int = opts.fine[key]
+				var value: String = text("preset") if i < 0 else opts.PRESETS[i + 1]
+				if i >= 0 and key == "pixels":
+					value = str(roundi(opts.SCALES[i] * 100)) + " %"
+				if i >= 0 and key == "fps":
+					value = "30" if i == 0 else "60"
+				ui.button(key, text(key) + "  ·  " + value)
+			if id == "advanced":
+				ui.button("custom2")
+			ui.button("defaults")
+			ui.button("settings" if id == "advanced" else "advanced", "back")
+		"monitor":
+			heading(id)
+			ui.label("probeinfo", 18)
+			ui.button("overlay", text("overlay") + "  ·  " + text("yes" if opts.overlay else "no"))
+			ui.button("probe")
+			if probe and probe.recent != "":
+				var report = JSON.parse_string(probe.recent)
+				if report is Dictionary and report.has("runs"):
+					for k in report.runs:
+						var sample = report.runs[k]
+						ui.label(
+							(
+								"%s    %.1f FPS    P95 %.1f ms    P99 %.1f ms"
+								% [k, sample.fps, sample.p95_ms, sample.p99_ms]
+							),
+							16
+						)
+				ui.button("result")
+			ui.button("settings", "back")
 		"guide":
 			heading(id)
-			ui.label("navhelp" if data.stage == 13 else "help", 19)
+			ui.label("navhelp" if data.stage == 13 else "help", 18)
+			if data.stage != 13:
+				ui.label("extras", 16)
 			ui.button("back")
 		"journal":
 			heading(id)
@@ -315,7 +363,21 @@ func show(id: String, view, config, story, num: int):
 
 
 func option(key: String, world):
+	if key in opts.fine:
+		var cycle: Array = (
+			[-1, 0, 2] if key == "fps" else ([-1, 0, 1, 2] if key == "pixels" else [-1, 0, 1, 2, 3])
+		)
+		opts.fine[key] = cycle[(cycle.find(opts.fine[key]) + 1) % cycle.size()]
+		opts.configure(world)
 	match key:
+		"defaults":
+			for k in opts.fine:
+				opts.fine[k] = -1
+			opts.configure(world)
+		"opacity":
+			opts.opacity = .4 if opts.opacity > .98 else snappedf(opts.opacity + .2, .1)
+		"shake", "southpaw", "reverse", "overlay":
+			opts.set(key, not opts.get(key))
 		"language":
 			opts.english = not opts.english
 		"quality":

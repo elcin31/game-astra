@@ -1,0 +1,106 @@
+extends Node3D
+# Non-quest actors never enter the saved tactical roster or block a doorway.
+var residents: Array = []
+var clock := 0.
+var city := false
+var near_fire := false
+var zone_id := 0
+var work := 0
+var maximum := 0
+
+
+func populate(w, count: int):
+	if zone_id == w.zone.get_instance_id() and maximum == count:
+		return
+	for u in residents:
+		remove_child(u)
+		u.queue_free()
+	residents = []
+	zone_id = w.zone.get_instance_id()
+	maximum = count
+	city = w.town
+	near_fire = not (w.greek or w.town or w.harbour or w.siege)
+	if not city and not near_fire:
+		return
+	var points: Array = [
+		[3.24, 5.27], [-3.24, 5.27], [3.3, -1.7], [-3.61, -4.7], [-2.8, 12.7], [3.4, 11.8]
+	]
+	if city:
+		points = [
+			[-4.7, 1.66],
+			[-4.17, 2.52],
+			[5.41, -11.9],
+			[5.91, -12.66],
+			[3.94, 12.74],
+			[-3.94, 12.74],
+			[-6.96, -8.32],
+			[5.73, 3.54]
+		]
+	for i in range(mini(count, points.size())):
+		var u = preload("res://characters/unit.gd").new()
+		add_child(u)
+		var p = points[i]
+		var role: String = ["citizen", "delegate", "baker"][i % 3] if city else "guard"
+		u.setup(role, Vector3(p[0], 0, p[1]), w.cloth, 12 + i)
+		u.collision_layer = 0
+		u.collision_mask = 0
+		u.in_city = true
+		u.rotation.y = PI if i % 2 == 0 else .03
+		if not city:
+			u.outfit.blade.hide()
+			u.outfit.guard.hide()
+		if city and i in [2, 6]:
+			var cargo = u.outfit.part(u.motion.body, w.land)
+			cargo.mesh = w.dressing.models.Fruit
+			cargo.position = Vector3(0, -.085, -.37)
+			cargo.scale = Vector3.ONE * .79
+		residents.append(u)
+
+
+func tick(dt: float, m):
+	clock += dt
+	if residents.is_empty():
+		return
+	for i in range(residents.size()):
+		var u = residents[i]
+		var p: Vector3 = m.hero.position
+		var distance := p.distance_to(u.position)
+		if distance > 38:
+			u.hide()
+			continue
+		u.show()
+		if u.brain_at <= clock:
+			u.brain_at = clock + (.17 if distance < 11 else .59) + i * .017
+			u.intent = Vector3.ZERO
+			u.look_angle = 0.
+			if near_fire and m.story.combat():
+				u.activity = "salute" if i % 2 else "work"
+				u.face(Vector3.FORWARD, .22)
+			elif (near_fire and i < 2) or (m.world.rome and i in [4, 5]):
+				u.activity = "sit"
+				u.rotation.y = 0
+				u.look_angle = .68 * sin(clock * 1.32 + i)
+			elif distance < 1.83:
+				u.activity = "talk" if city else "salute"
+				u.face(p - u.position, .13)
+			elif i in [0, 1] and city:
+				u.activity = "talk" if sin(clock * 1.3 + i * PI) > 0 else "rest"
+				u.face(residents[1 - i].position - u.position, .14)
+			elif i in [2, 6] and city:
+				u.activity = "carry"
+				var d: Vector3 = (
+					u.start + Vector3(.4 * sin(clock), 0, sin(clock * .32 + i) * 2.8) - u.position
+				)
+				u.intent = d.limit_length(1.13)
+				u.face(d, .14)
+			elif i % 2 == 1:
+				u.activity = "trade" if city else "work"
+			else:
+				u.activity = "rest"
+				u.intent = (
+					(u.start + Vector3(0, 0, sin(clock * .6 + i) * 1.61) - u.position)
+					. limit_length(.93)
+				)
+				u.face(u.intent, .13)
+		u.animation_rate = m.world.rate
+		u.tick(dt, [], distance)

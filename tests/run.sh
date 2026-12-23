@@ -11,3 +11,4 @@ done
 for action in write read; do
     godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/service.gd -- "$action"
 done
+godot --headless --resolution 1280x720 -s tests/diagnostics.gd

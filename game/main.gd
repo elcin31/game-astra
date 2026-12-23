@@ -10,6 +10,7 @@ var music = preload("res://game/audio.gd").new()
 var intro_time := 0.
 var paused := false
 var ready_for_input := false
+var diagnostic = preload("res://game/diagnostics.gd").new()
 var atelier
 const Service = preload("res://game/service.gd")
 
@@ -24,6 +25,10 @@ func _ready():
 	add_child(layer)
 	hud.options = options
 	layer.add_child(hud)
+	layer.add_child(diagnostic)
+	menu.probe = diagnostic
+	diagnostic.complete.connect(stop_probe)
+	cam.options = options
 	controller.view = hud
 	controller.cam = cam
 	controller.opts = options
@@ -49,6 +54,7 @@ func resized():
 func page(id: String):
 	menu.show(id, hud, options, mission.story, mission.ROSTER_SIZE)
 	if id == "play":
+		cam.far = world.horizon
 		cam.fov = 55
 		if mission.navy:
 			mission.navy.camera(cam, 1.)
@@ -131,13 +137,50 @@ func close_editor(ok: bool, record: Dictionary):
 	page("pause" if changing else "play")
 
 
+func stop_probe():
+	if not diagnostic.active:
+		return
+	diagnostic.leave(self)
+	hud.show()
+	page("monitor")
+
+
 func act(id: String):
+	if diagnostic.active:
+		if id == "escape":
+			stop_probe()
+		return
+	if id == "probe":
+		hud.start("benchmark")
+		hud.hide()
+		diagnostic.enter(self)
+		return
+	if id == "result":
+		DisplayServer.clipboard_set(diagnostic.recent)
+		for b in hud.panel.get_children():
+			if b is Button and b.text == hud.word("result"):
+				b.text = hud.word("copied")
+		return
+	if (
+		id in options.fine
+		or id in ["defaults", "overlay", "shake", "opacity", "southpaw", "reverse"]
+	):
+		menu.option(id, world)
+		page(hud.page)
+		for b in hud.panel.get_children():
+			if b is Button and b.text.begins_with(hud.word(id)):
+				b.grab_focus()
+		return
 	if atelier:
 		if id == "escape":
 			atelier.finish(false)
 		return
 	if id == "escape":
 		match hud.page:
+			"monitor", "advanced", "adjust":
+				page("settings")
+			"custom2":
+				page("advanced")
 			"play":
 				page("pause")
 			"pause", "training", "recruit", "brief", "parley", "market", "council", "scribe", "petition", "decree":
@@ -218,13 +261,13 @@ func act(id: String):
 			page("title")
 		"back":
 			page(menu.parent)
-		"settings", "guide", "save", "slots", "pause", "journal", "play":
+		"advanced", "custom2", "adjust", "monitor", "settings", "guide", "save", "slots", "pause", "journal", "play":
 			if hud.page == "play" and id == "journal":
 				page("pause")
 			page(id)
 		"language", "quality", "camera", "audio", "buttons", "touch":
 			menu.option(id, world)
-			page("settings")
+			page("adjust" if id in ["camera", "buttons", "touch"] else "settings")
 			for b in hud.panel.get_children():
 				if b is Button and b.text.begins_with(hud.word(id)):
 					b.grab_focus()
@@ -259,13 +302,22 @@ func _notification(what):
 				mission.checkpoint()
 			page("pause")
 		paused = true
+		diagnostic.suspend(true)
 	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		paused = false
+		diagnostic.suspend(false)
 
 
 func _process(dt):
 	if paused:
 		return
+	if diagnostic.active:
+		diagnostic.update(diagnostic.world, diagnostic.mission, options)
+		return
+	if hud.page == "play":
+		diagnostic.update(world, mission, options)
+	else:
+		diagnostic.hide()
 	music.mix(
 		dt,
 		-16. if mission.navy else (60. if world.town else mission.hero.position.z),
@@ -282,6 +334,7 @@ func _process(dt):
 			if world.town
 			else (mission.leader if hud.page == "brief" else mission.enemies[0])
 		)
+		other.activity = "talk"
 		other.motion.animate(other, dt, 0)
 		other.motion.body.get_node("Head").rotation.x = .075 * sin(other.motion.timer * 4.4)
 		other.motion.arm.rotation.x = .1 + .19 * sin(other.motion.timer * 2.7)
@@ -291,6 +344,9 @@ func _process(dt):
 
 
 func _physics_process(dt):
+	if diagnostic.active and not paused:
+		diagnostic.mission.simulate(dt, Vector3.ZERO, false, diagnostic.camera)
+		return
 	if paused or hud.page != "play":
 		return
 	if mission.navy:

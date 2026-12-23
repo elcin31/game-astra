@@ -25,6 +25,7 @@ var status := ""
 var ammo := -1
 var med := 0
 var stick := Vector2.ZERO
+var sprint := false
 var fingers := {}
 var held := false
 var notice := ""
@@ -54,6 +55,7 @@ func word(key: String) -> String:
 func clear_input():
 	stick = Vector2.ZERO
 	held = false
+	sprint = false
 	fingers.clear()
 
 
@@ -284,6 +286,16 @@ func _draw():
 
 
 func controls() -> Dictionary:
+	var layout := areas()
+	if options.southpaw:
+		for id in layout:
+			var area: Vector3 = layout[id]
+			area.x = size.x - area.x
+			layout[id] = area
+	return layout
+
+
+func areas() -> Dictionary:
 	var w := size.x
 	var h := size.y
 	var s: float = options.size
@@ -300,6 +312,8 @@ func controls() -> Dictionary:
 		"lock": Vector3(w - 78 * s, h - 327 * s, 33 * s)
 	}
 
+	if not sailing:
+		result.sprint = Vector3(250 * s, h - 282 * s, 34 * s)
 	if quest in ["q15", "q16", "q17"]:
 		for id in ["hit", "heavy", "block", "heal", "orders", "lock"]:
 			result.erase(id)
@@ -308,6 +322,10 @@ func controls() -> Dictionary:
 		for id in ["block", "heavy", "use", "lock", "heal"]:
 			result.erase(id)
 		return result
+	if quest != "drill0":
+		result.swap = Vector3(w - 203 * s, h - 304 * s, 32 * s)
+	if ammo < 0 and quest not in ["drill0", "drill2", "drill3"]:
+		result.stow = Vector3(w - 80 * s, h - 330 * s, 32 * s)
 	if ammo >= 0:
 		result["pilum"] = Vector3(w - 318 * s, h - 212 * s, 37 * s)
 	if order == "":
@@ -321,10 +339,11 @@ func icon(id: String, area: Vector3):
 	var c := Vector2(area.x, area.y)
 	var r := area.z
 	var active := id in fingers.values()
-	draw_circle(c, r, Color(.45, .17, .08, .8) if active else Color(.05, .052, .059, .53))
-	draw_arc(c, r - 1, 0, TAU, 48, GOLD if active else Color(.96, .88, .72, .69), 2, true)
+	var opacity: float = options.opacity
+	draw_circle(c, r, Color(.45, .17, .08, .8) if active else Color(.05, .052, .059, .53 * opacity))
+	draw_arc(c, r - 1, 0, TAU, 48, GOLD if active else Color(.96, .88, .72, .69 * opacity), 2, true)
 	if id == "move":
-		draw_circle(c + stick * r * .62, r * .38, Color(.93, .88, .73, .77))
+		draw_circle(c + stick * r * .62, r * .38, Color(.93, .88, .73, .77 * opacity))
 		return
 	if sailing and id == "hit":
 		draw_circle(c, 17., IVORY, false, 2.4, true)
@@ -349,6 +368,9 @@ func icon(id: String, area: Vector3):
 			draw_line(c + Vector2(-18 * s, 1), c + Vector2(-1 * s, 18), GOLD, 4, true)
 	else:
 		var glyph = {
+			"swap": "⇄",
+			"sprint": "»»",
+			"stow": "↓",
 			"pilum": "↑" + str(ammo),
 			"pause": "II",
 			"roll": "»",
@@ -371,7 +393,7 @@ func touch(event) -> bool:
 			var all := controls()
 			for k in all:
 				var p: Vector3 = all[k]
-				if event.position.distance_to(Vector2(p.x, p.y)) <= p.z * 1.1:
+				if event.position.distance_to(Vector2(p.x, p.y)) <= p.z * 1.03:
 					id = k
 					break
 			if id in fingers.values():
@@ -379,6 +401,8 @@ func touch(event) -> bool:
 			fingers[event.index] = id
 			if id == "move":
 				move_pad(event.position)
+			elif id == "sprint":
+				sprint = true
 			elif id == "block":
 				held = true
 			elif id != "look":
@@ -387,6 +411,8 @@ func touch(event) -> bool:
 			match fingers.get(event.index, ""):
 				"move":
 					stick = Vector2.ZERO
+				"sprint":
+					sprint = false
 				"block":
 					held = false
 			fingers.erase(event.index)

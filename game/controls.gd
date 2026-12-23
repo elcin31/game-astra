@@ -1,5 +1,7 @@
 extends RefCounted
 const KEYS = {
+	KEY_TAB: "stow",
+	KEY_V: "swap",
 	KEY_R: "pilum",
 	KEY_E: "use",
 	KEY_SPACE: "roll",
@@ -13,6 +15,8 @@ const KEYS = {
 	KEY_J: "journal"
 }
 const PAD = {
+	JOY_BUTTON_DPAD_LEFT: "swap",
+	JOY_BUTTON_DPAD_DOWN: "stow",
 	JOY_BUTTON_LEFT_SHOULDER: "pilum",
 	JOY_BUTTON_A: "use",
 	JOY_BUTTON_B: "roll",
@@ -38,7 +42,10 @@ func handle(e) -> String:
 	if (
 		e is InputEventJoypadButton
 		and e.pressed
-		and (e.button_index == JOY_BUTTON_START or (e.button_index == JOY_BUTTON_B and view.page != "play"))
+		and (
+			e.button_index == JOY_BUTTON_START
+			or (e.button_index == JOY_BUTTON_B and view.page != "play")
+		)
 	):
 		return "escape"
 	if view.page != "play":
@@ -73,10 +80,25 @@ func analog(index):
 
 
 func poll(dt: float):
-	var xy: Vector2 = Vector2(axis(KEY_D, KEY_A), axis(KEY_S, KEY_W)) + Vector2(analog(0), analog(1)) + view.stick
+	var xy: Vector2 = (
+		Vector2(axis(KEY_D, KEY_A), axis(KEY_S, KEY_W)) + Vector2(analog(0), analog(1)) + view.stick
+	)
 	cam.turn(Vector2(analog(2), analog(3)) * opts.sensitivity * dt * 830.)
 	move = Vector3(xy.x, 0, xy.y).limit_length().rotated(Vector3.UP, cam.yaw)
+	if not view.sailing:
+		if Input.is_key_pressed(KEY_CTRL):
+			move *= .34
+		elif (
+			view.sprint
+			or Input.is_key_pressed(KEY_SHIFT)
+			or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK)
+		):
+			move *= 1.32
 
 
 func guarding():
-	return view.held or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or analog(JOY_AXIS_TRIGGER_LEFT) > .4
+	return (
+		view.held
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		or analog(JOY_AXIS_TRIGGER_LEFT) > .4
+	)

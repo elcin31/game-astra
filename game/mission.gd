@@ -25,11 +25,13 @@ var fort = preload("res://game/corfinium.gd").new()
 var lance = preload("res://game/pilum.gd").new()
 var forum = preload("res://game/forum.gd").new()
 var prompt := ""
+var crowd = preload("res://game/bystanders.gd").new()
 var backed := false
 
 
 func _ready():
 	add_child(lance)
+	add_child(crowd)
 
 
 func add_unit(kind, p, i):
@@ -89,6 +91,7 @@ func prepare(land, data: Dictionary = {}):
 	if data and not data.has("new_map"):
 		story.restore(data, roster)
 		ai.command(data.order, data.anchor)
+	crowd.populate(world, world.population)
 	drill.setup(self)
 	if stage in [13, 14]:
 		start_fleet()
@@ -104,6 +107,8 @@ func start_fleet():
 	navy = preload("res://game/naval.gd").new()
 	add_child(navy)
 	navy.setup(world.land)
+	world.water.append(navy.sea)
+	navy.sea.set_shader_parameter("glint", world.glint)
 	if story.fleet:
 		navy.restore(story.fleet)
 	navy.sound.connect(func(id): cue.emit(id))
@@ -279,6 +284,22 @@ func act(id: String, dir: Vector3, cam):
 			if story.bargain(id == "peace"):
 				checkpoint()
 				transition.emit("play")
+		"stow":
+			if not story.combat() and drill.current(self) not in [0, 2, 3] and hero.cooldown <= 0:
+				hero.draw_weapon(not hero.draw)
+		"swap":
+			if hero.outfit.civil or drill.current(self) == 0 or hero.cooldown > 0 or lance.active:
+				return
+			var kit: Array = hero.outfit.kit.duplicate()
+			kit[6] = (kit[6] + 1) % 3
+			if story.service:
+				story.service.gear = kit
+				Service.fit(hero, story.service)
+			else:
+				hero.outfit.apply(hero, hero.outfit.shape, kit)
+			hero.draw_weapon(true)
+			hero.draw_time = .44
+			cue.emit("draw")
 		"pilum":
 			if (
 				story.combat()
@@ -331,10 +352,20 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		navy.tick(dt)
 		return
 	ai.clock += dt
+	if crowd.maximum != world.population:
+		crowd.populate(world, world.population)
+	crowd.tick(dt, self)
+	for npc in roster:
+		npc.animation_rate = world.rate
 	var fight: bool = story.combat()
 	if fight:
 		ai.index_units(roster)
 	hero.combat_ready = fight
+	if dir.length() > 1.01:
+		if hero.stamina < 7:
+			dir = dir.limit_length()
+		else:
+			hero.stamina -= dt * (36 - hero.perks[1])
 	hero.intent = hero.intent.move_toward(dir * 4.32, dt * (33. if dir.length() > .1 else 28.))
 	hero.defend(guarding and not world.rome)
 	if hero.cooldown <= .17 and hero.evade <= 0:
