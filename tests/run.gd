@@ -24,7 +24,7 @@ func run():
 	var m=g.mission
 	for lang in [true,false]:
 		g.options.english=lang
-		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","harbour","victory","escaped","save","slots","lost","title"]:
+		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","harbour","victory","escaped","scribe","petition","decree","settled","save","slots","lost","title"]:
 			g.page(view)
 			await process_frame
 			await process_frame
@@ -161,6 +161,29 @@ func run():
 	print("Harbour ",m.navy.hull," ",m.navy.lead.position," ",m.navy.life)
 	expect(m.navy.life[7]==0,"ram breaks boom")
 	expect(g.hud.page=="escaped" and m.story.stage==14,"escape")
+	g.act("rome")
+	await physics_frame
+	expect(m.world.rome and m.story.stage==15 and not m.navy,"return to Rome")
+	m.hero.position=Vector3(-4,0,-13)
+	g.act("use")
+	expect(g.hud.page=="scribe","statement")
+	g.act("listen")
+	m.hero.position=Vector3(6,0,2)
+	g.act("use")
+	expect(g.hud.page=="petition","miller")
+	g.act("ledger")
+	expect(m.save(3),"save petition")
+	m.hero.position=Vector3(-6,0,1.56)
+	g.act("use")
+	expect(g.hud.page=="decree","senate decision")
+	g.act("both")
+	expect(m.story.stage==18 and m.story.treasury==0 and m.story.decree=="both","joint payment")
+	g.act("load3")
+	expect(m.world.rome and m.story.stage==17 and m.story.treasury==12,"restore petition")
+	m.hero.position=Vector3(-6,0,1.56)
+	g.act("use")
+	g.act("wages")
+	expect(m.story.treasury==4 and m.story.decree=="wages","pay legion")
 	g.act("load1")
 	await physics_frame
 	expect(m.story.stage==5 and m.hero.position.z==8. and m.world.town,"restore forum")

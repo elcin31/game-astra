@@ -13,6 +13,7 @@ var duration:=60.
 var rounds:=0
 var pending:=false
 var started:=0
+var rendered:=0
 var calls:=0
 var memory:=0.
 var lap:=0
@@ -76,6 +77,7 @@ func _process(_dt):
 		return
 	frames.append((now-last)*.001)
 	last=now
+	rendered=maxi(rendered,int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)))
 	calls=maxi(calls,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	memory=maxf(memory,Performance.get_monitor(Performance.MEMORY_STATIC))
 	var sec:float=(now-begin)/1e6
@@ -87,5 +89,5 @@ func _process(_dt):
 		var k:=ceili(n*.01)
 		var worst:=0.
 		for i in range(k):worst+=f[-1-i]
-		print(JSON.stringify({"seconds":sec,"frames":n,"fps":n/sec,"low_1":1000*k/worst,"p95_ms":f[ceili(.95*n)-1],"p99_ms":f[ceili(.99*n)-1],"max_ms":f[-1],"max_draws":calls,"static_peak_MB":memory/1e6,"nodes":get_tree().get_node_count(),"rounds":rounds,"setup_ms":load_ms}))
+		print(JSON.stringify({"scene":scene_file_path,"rendered_max":rendered,"seconds":sec,"frames":n,"fps":n/sec,"low_1":1000*k/worst,"p95_ms":f[ceili(.95*n)-1],"p99_ms":f[ceili(.99*n)-1],"max_ms":f[-1],"max_draws":calls,"static_peak_MB":memory/1e6,"nodes":get_tree().get_node_count(),"rounds":rounds,"setup_ms":load_ms}))
 		if sec>=duration:get_tree().quit()
