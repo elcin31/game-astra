@@ -13,6 +13,10 @@ var volley: Array[float] = []
 var pool: Array[Dictionary] = []
 var sea := ShaderMaterial.new()
 var clock := 0.
+var turn_rate := 0.
+var braking := false
+var brake_sign := 0.
+var impact_delay := 0.
 var heading := 0.
 var speed := 0.
 var hull := 100
@@ -64,7 +68,14 @@ func setup(mat: ShaderMaterial):
 		bolt.scale = Vector3(3.2, 3.2, 1.28)
 		bolt.hide()
 		pool.append(
-			{"obj": bolt, "elapsed": 0., "duration": 0., "to": Vector3.ZERO, "from": Vector3.ZERO, "target": -1}
+			{
+				"obj": bolt,
+				"elapsed": 0.,
+				"duration": 0.,
+				"to": Vector3.ZERO,
+				"from": Vector3.ZERO,
+				"target": -1
+			}
 		)
 
 
@@ -74,6 +85,8 @@ func snapshot() -> Dictionary:
 		"life": life.duplicate(),
 		"volley": volley.duplicate(),
 		"angle": heading,
+		"turn": turn_rate,
+		"sprint": sprint,
 		"speed": speed,
 		"hull": hull,
 		"rowers": rowers,
@@ -97,6 +110,9 @@ static func valid(state: Variant) -> bool:
 				return false
 			if key == "volley" and (not n is float or not is_finite(n)):
 				return false
+	for optional in ["turn", "sprint"]:
+		if state.has(optional) and (not state[optional] is float or not is_finite(state[optional])):
+			return false
 	for key in ["angle", "speed", "rowers", "reload"]:
 		if not state.get(key) is float or not is_finite(state[key]):
 			return false
@@ -117,6 +133,8 @@ func restore(state: Dictionary):
 		booms[i].visible = life[i] > 0
 	for key in ["speed", "hull", "rowers", "command", "through", "reload"]:
 		set(key, state[key])
+	turn_rate = clampf(state.get("turn", 0.), -1.6, 1.6)
+	sprint = clampf(state.get("sprint", 0.), 0., 3.12)
 	heading = state.angle
 	lead.rotation.y = heading
 
@@ -129,7 +147,7 @@ func target_for(vessel: Node3D) -> int:
 			continue
 		var vec := booms[i].position - vessel.position
 		var d := vec.length()
-		if vec.z > 4 or d > radius:
+		if -vessel.basis.z.dot(vec) < d * .53 or d > radius:
 			continue
 		radius = d
 		index = i
@@ -153,6 +171,10 @@ func shoot(a: Vector3, b: Vector3, index: int):
 
 func action(id: String):
 	match id:
+		"brake", "stow":
+			braking = true
+			brake_sign = signf(throttle.y)
+			sprint = 0
 		"hit", "heavy", "use":
 			var i := target_for(lead)
 			if reload <= 0 and i >= 0:
@@ -171,36 +193,78 @@ func damage(i: int, amount: int):
 	sound.emit("hit")
 
 
+# Five overlapping discs approximate a 15 m hull. Test changing heading
+# separately from translation so the coxswain can always reverse out.
+func obstruction(center: Vector3, angle: float) -> int:
+	var f = Vector3.FORWARD.rotated(Vector3.UP, angle)
+	for j in range(-2, 3):
+		var p: Vector3 = center + f * (float(j) * 2.96)
+		var r: float = [2.19, 2.1, 1.59][abs(j)]
+		if absf(p.x) + r > 30.8 or p.z + r > 23.:
+			return -2
+		for i in range(1, 3):
+			var other := vessels[i].position - p
+			if absf(other.x) < 2.06 + r and absf(other.z) < 6.92 + r:
+				return -3
+		for i in range(booms.size()):
+			if life[i] <= 0:
+				continue
+			var offset := booms[i].position - p
+			var d := Vector2(maxf(0, absf(offset.x) - 5.96), maxf(0, absf(offset.z) - 3.12))
+			if d.length_squared() < r * r:
+				return i
+	return -1
+
+
 func steer(dt: float):
-	sprint -= dt
+	sprint = maxf(0., sprint - dt)
+	impact_delay = maxf(0., impact_delay - dt)
 	reload -= dt
-	heading = clampf(heading - throttle.x * dt * .81, -1.12, 1.12)
-	if absf(throttle.x) < .09:
-		heading = move_toward(heading, 0, dt * .41)
-	var pace := MAX_SPEED if sprint > 0 else -throttle.y * 7.
-	speed = move_toward(speed, maxf(-3., pace), dt * 4.12)
+	if throttle.y > .15:
+		sprint = 0.
+	if absf(throttle.y) < .1 or signf(throttle.y) != brake_sign:
+		braking = false
+	var helm := -throttle.x * lerpf(1.34, .74, absf(speed) / MAX_SPEED)
+	turn_rate = move_toward(turn_rate, helm, dt * 4.85)
+	var next := wrapf(heading + turn_rate * dt, -PI, PI)
+	if obstruction(lead.position, next) == -1:
+		heading = next
+	else:
+		turn_rate = 0.
+	var pace := MAX_SPEED if sprint > 0 else (-throttle.y * (7.8 if throttle.y < 0 else 4.65))
+	speed = move_toward(
+		speed,
+		0. if braking else pace,
+		dt * (10. if braking else (7.2 if absf(pace) < .1 or speed * pace < 0 else 5.2))
+	)
 	if sprint <= 0:
 		rowers = minf(100, rowers + dt * 5)
 	lead.rotation.y = heading
-	lead.position += Vector3.FORWARD.rotated(Vector3.UP, heading) * speed * dt
-	lead.position.x = clampf(lead.position.x, -26.91, 26.91)
-	lead.position.z = minf(15, lead.position.z)
-	for i in range(booms.size()):
-		if life[i] <= 0:
-			continue
-		var offset := lead.position - booms[i].position
-		if absf(offset.x) > 7.64 or absf(offset.z) > 10.:
-			continue
-		if speed >= 8.6:
-			damage(i, 70)
-			speed *= .81
-		else:
-			if speed > 2.9:
-				damage(i, 18)
-				hull -= 6
-			lead.position.z = booms[i].position.z + 10.18 * signf(offset.z)
-			speed = -.74
+	var destination := lead.position + Vector3.FORWARD.rotated(Vector3.UP, heading) * speed * dt
+	var contact := obstruction(destination, heading)
+	if contact == -1:
+		lead.position = destination
+	elif contact >= 0 and speed >= 8.6:
+		damage(contact, 70)
+		speed *= .81
+	else:
+		if absf(speed) > 3 and impact_delay <= 0:
+			impact_delay = .85
+			hull -= 4
+			if contact >= 0:
+				damage(contact, 15)
+			sound.emit("hit")
+		speed = 0.
+		sprint = 0.
 	sea.set_shader_parameter("stern", Vector3(lead.position.x, speed, lead.position.z))
+
+
+func clear_for_escort(next: Vector3) -> bool:
+	for j in range(-2, 3):
+		var point := lead.position + Vector3.FORWARD.rotated(Vector3.UP, heading) * j * 2.96
+		if absf(point.x - next.x) < 4.4 and absf(point.z - next.z) < 9.2:
+			return false
+	return true
 
 
 func tick(dt: float):
@@ -220,7 +284,8 @@ func tick(dt: float):
 		var tgt := target_for(ship)
 		if command and ship.position.z > EXIT:
 			if tgt < 0 or ship.position.distance_to(booms[tgt].position) > 12:
-				ship.position.z -= rate * dt
+				if clear_for_escort(ship.position + Vector3.FORWARD * rate * dt):
+					ship.position.z -= rate * dt
 			if tgt >= 0 and fmod(clock + i, 4.) < dt:
 				shoot(ship.position + Vector3.UP * 4.85, booms[tgt].position + Vector3.UP * 3., tgt)
 	for i in range(booms.size()):
@@ -237,7 +302,9 @@ func tick(dt: float):
 			continue
 		volley[i] -= dt
 		if volley[i] <= 0:
-			var predicted := lead.position + Vector3.FORWARD.rotated(Vector3.UP, heading) * speed * .81
+			var predicted := (
+				lead.position + Vector3.FORWARD.rotated(Vector3.UP, heading) * speed * .81
+			)
 			shoot(obj.position + Vector3.UP * 5.2, predicted + Vector3.UP * 1.65, -1)
 			volley[i] = 4.6
 	for bolt in pool:
@@ -268,6 +335,20 @@ func tick(dt: float):
 
 
 func camera(cam, dt: float):
-	var destination := lead.position + Vector3(0, 10.3, 18.8).rotated(Vector3.UP, heading * .58)
-	cam.position = cam.position.lerp(destination, 1. - exp(-dt * 5.))
-	cam.look_at(lead.position + Vector3(0, 1.67, -6.8))
+	var yaw: float = heading
+	var pitch := .14
+	if "yaw" in cam:
+		yaw += cam.yaw
+		pitch = clampf(cam.pitch, -.2, .7)
+	var destination := (
+		lead.position + Vector3(0, 9. + pitch * 11., 18.8 - pitch * 6.).rotated(Vector3.UP, yaw)
+	)
+	destination.x = clampf(destination.x, -29., 29.)
+	destination.z = minf(destination.z, 22.)
+	if dt >= .9:
+		cam.position = destination
+	else:
+		cam.position = cam.position.lerp(destination, 1. - exp(-dt * 7.))
+	var sight := lead.position + Vector3.UP * 1.67 + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 3.5
+	if cam.position.distance_squared_to(sight) > .02:
+		cam.look_at(sight)

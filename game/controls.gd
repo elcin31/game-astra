@@ -83,6 +83,8 @@ func direction() -> Vector3:
 	var xy: Vector2 = (
 		Vector2(axis(KEY_D, KEY_A), axis(KEY_S, KEY_W)) + Vector2(analog(0), analog(1)) + view.stick
 	)
+	if view.sailing:
+		return Vector3(xy.x, 0, xy.y).limit_length()
 	var wanted := Vector3(xy.x, 0, xy.y).limit_length().rotated(Vector3.UP, cam.yaw)
 	if not view.sailing:
 		if Input.is_key_pressed(KEY_CTRL):

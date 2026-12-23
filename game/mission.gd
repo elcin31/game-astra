@@ -532,7 +532,14 @@ func hud(view, cam):
 				true
 			)
 		view.status = (
-			("%d m   •   " % ceili(navy.lead.position.z - navy.EXIT))
+			(
+				"%03d°    %+.1f m/s    •    %d m   •   "
+				% [
+					posmod(roundi(-rad_to_deg(navy.heading)), 360),
+					navy.speed,
+					ceili(navy.lead.position.z - navy.EXIT)
+				]
+			)
 			+ view.word("ballista")
 			+ ("  %.1f" % navy.reload if navy.reload > 0 else "  ✓")
 		)

@@ -405,11 +405,7 @@ func _physics_process(dt):
 		return
 	if paused or hud.page != "play":
 		return
-	if mission.navy:
-		cam.yaw = 0.
 	controller.poll(dt)
-	if mission.navy:
-		cam.yaw = 0.
 	mission.simulate(dt, controller.move, controller.guarding(), cam)
 	if hud.page == "play":
 		if mission.navy:

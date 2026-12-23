@@ -173,8 +173,8 @@ const LINES = {
 	"fleetgo": ["Эскадра   /   Вперёд", "Squadron   /   Advance"],
 	"navhelp":
 	[
-		"Теперь вы кормчий Помпея. Цезарь пытается запереть нас в гавани. Пробейте проход к открытому морю.\n\nЛевый стик или WASD — ход и поворот. ЛКМ, X или прицел — выстрел по отмеченной башне. Двух попаданий достаточно. Для тарана разгонитесь и дайте гребцам команду «Быстрее» за 20 метров до препятствия.\n\nПробел, B или » — ускорение. 1, RB или XIII — остановить или отправить вперёд корабли сопровождения.",
-		"You now steer for Pompey. Caesar is trying to trap us in the harbour. Break through to open water.\n\nUse the left stick or WASD to move and turn. LMB, X or the reticle fires at the marked tower. Two hits will sink it. To ram, get up to speed and urge the rowers on 20 metres before impact.\n\nSpace, B or » triggers a burst of speed. Use 1, RB or XIII to hold or advance your escorts."
+		"Теперь вы кормчий Помпея. Цезарь пытается запереть нас в гавани. Пробейте проход к открытому морю.\n\nСтик или WASD — ход, задний ход и руль. Свайп — камера. Стоп — ■ или Tab. ЛКМ, X или прицел — выстрел по отмеченной башне. Двух попаданий достаточно. Для тарана разгонитесь и дайте гребцам команду «Быстрее» за 20 метров до препятствия.\n\nПробел, B или » — ускорение. 1, RB или XIII — остановить или отправить вперёд корабли сопровождения.",
+		"You now steer for Pompey. Caesar is trying to trap us in the harbour. Break through to open water.\n\nLeft stick or WASD for forward, reverse and helm. Swipe to look. Stop with ■ or Tab. LMB, X or the reticle fires at the marked tower. Two hits will sink it. To ram, get up to speed and urge the rowers on 20 metres before impact.\n\nSpace, B or » triggers a burst of speed. Use 1, RB or XIII to hold or advance your escorts."
 	],
 	"navkeys":
 	[

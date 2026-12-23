@@ -319,6 +319,7 @@ func areas() -> Dictionary:
 			result.erase(id)
 		return result
 	if sailing:
+		result.brake = Vector3(w - 227 * s, h - 86 * s, 43 * s)
 		for id in ["block", "heavy", "use", "lock", "heal"]:
 			result.erase(id)
 		return result
@@ -373,6 +374,7 @@ func icon(id: String, area: Vector3):
 		var glyph = {
 			"swap": "⇄",
 			"sprint": "»»",
+			"brake": "■",
 			"stow": "↓",
 			"pilum": "↑" + str(ammo),
 			"pause": "II",
