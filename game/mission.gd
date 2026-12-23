@@ -305,8 +305,10 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		return
 	ai.clock += dt
 	var fight: bool = story.combat()
+	if fight:
+		ai.index_units(roster)
 	hero.combat_ready = fight
-	hero.intent = dir * 4.32
+	hero.intent = hero.intent.move_toward(dir * 4.32, dt * (33. if dir.length() > .1 else 28.))
 	hero.defend(guarding and not world.rome)
 	if hero.cooldown <= .17 and hero.evade <= 0:
 		if cam.locked or hero.block:
@@ -328,7 +330,9 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		if u == leader:
 			leader.face(hero.position - u.position, dt)
 		elif u != hero:
-			if story.peace and u.side == -1:
+			if u.side > 0 and u.slot > 2 and not fight:
+				ai.camp(u, hero)
+			elif story.peace and u.side == -1:
 				var away := Vector3(8.4, 0, -34. + u.slot * .52)
 				u.intent = (
 					u.position.direction_to(away) * 2.1

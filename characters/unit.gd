@@ -25,6 +25,7 @@ var combo := 0
 var pending := ""
 var buffer := 0.
 var perks: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+var nerve := 0.
 var archetype := "regular"
 var draw := true
 var draw_time := 0.
@@ -35,6 +36,7 @@ var shot_age := 0.
 var shot_dir := Vector3.ZERO
 var hit_feedback := 0.
 var animation_rate := 1.
+var skeleton = preload("res://characters/rig.gd").new()
 var motion = preload("res://characters/motion.gd").new()
 var in_city := false
 var hp := 100
@@ -108,7 +110,18 @@ func setup(kind: String, p: Vector3, mat: ShaderMaterial, index: int):
 		distant.visibility_range_end = 55
 		add_child(distant)
 		distant.hide()
+	skeleton.assemble(picture, parts, surface, kind)
 	outfit.setup(self, kind)
+	if kind in ["guard", "raider"]:
+		archetype = ["regular", "veteran", "regular", "recruit", "centurion", "regular", "spearman"][
+			index % 7
+		]
+		if archetype == "spearman":
+			outfit.kit[6] = 2
+			outfit.blade.mesh = outfit.pieces.Hasta
+	if index > 0:
+		brain_at = .011 * (index % 9)
+
 	motion.setup(picture)
 	shadow()
 	motion.timer = index * 1.37
@@ -434,6 +447,7 @@ func mount_horse(mat):
 	horse = preload("res://characters/horse.gd").new()
 	add_child(horse)
 	horse.setup(self, mat)
+	archetype = "rider"
 	get_child(0).shape.radius = .684
 	in_city = true
 	distant.hide()

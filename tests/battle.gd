@@ -63,6 +63,7 @@ func _physics_process(dt):
 	if pending:
 		return
 	ai.clock += dt
+	ai.index_units(units)
 	var a := 0
 	var b := 0
 	for i in units:
@@ -73,7 +74,11 @@ func _physics_process(dt):
 				b += 1
 		var foes = blue if i.side == 1 else red
 		ai.think(i, foes, red[0], true, true)
-		i.tick(dt, foes, cam.position.distance_to(i.position))
+		i.tick(
+			dt,
+			ai.local_foes(i, foes) if i.windup > 0 and i.windup <= dt else foes,
+			cam.position.distance_to(i.position)
+		)
 	var t: float = ai.clock * .32
 	cam.position = Vector3(sin(t) * 8, 3.8 + 1.6 * sin(2 * t), -29 + cos(t) * 8)
 	cam.look_at(Vector3(0, 1, -29))

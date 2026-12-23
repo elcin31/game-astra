@@ -11,7 +11,9 @@ func populate(m, stage: int):
 	m.ai.corridor = false
 	var offsets := [0, 2, -2, 4, -4]
 	for i in range(5):
-		var u = m.add_unit("lucius" if not i else "guard", Vector3(offsets[i], 0, 6. if not i else 7.7), i)
+		var u = m.add_unit(
+			"lucius" if not i else "guard", Vector3(offsets[i], 0, 6. if not i else 7.7), i
+		)
 		u.in_city = true
 		if i > 2:
 			m.friends.append(u)
@@ -25,6 +27,10 @@ func populate(m, stage: int):
 		u.in_city = true
 		if final:
 			u.mount_horse(m.world.land)
+		elif i == 5:
+			u.position.x = 7.65
+			u.start = u.position
+			u.set_archer()
 	if not final:
 		signum = preload("res://art/standard.glb").instantiate()
 		m.world.zone.add_child(signum)

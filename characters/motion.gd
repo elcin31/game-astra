@@ -153,6 +153,7 @@ func animate(unit, dt: float, dist: float):
 		var side := 1 if unit.slot % 2 else -1
 		hips.rotation = Vector3(a * (1.55 if unit.slot % 3 else -1.5), 0, a * .17 * side)
 		hips.position = Vector3(side * .07 * a, lerpf(1, .17, a), .46 * a * signf(hips.rotation.x))
+		unit.skeleton.sync()
 		body.rotation = body.rotation.lerp(Vector3.ZERO, k)
 		return
 	gait(unit, dt, dist)
@@ -270,3 +271,4 @@ func animate(unit, dt: float, dist: float):
 	left.rotation = left.rotation.lerp(l, k)
 	if cape:
 		cape.rotation.x = -.12 - .25 * pace + .045 * sin(timer * 4.8) - brace * .04
+	unit.skeleton.sync()

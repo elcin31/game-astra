@@ -47,13 +47,16 @@ func think(u, foes: Array, hero, engaged: bool, escort: bool):
 	if clock < u.brain_at:
 		return
 	u.brain_at = clock + (.08 if far < 10 else (.2 if far < 24 else .59)) + u.slot % 5 * .006
-	u.defend(false)
+	u.combat_ready = engaged
+	var guarding: bool = u.block and u.guard_time < .34
+	if not guarding:
+		u.defend(false)
 	u.intent = Vector3.ZERO
 	var goal: Vector3 = u.start
 	var speed := 1.04
 	var sign_x := 1 if u.slot % 2 else -1
 	var ally: bool = u.side == 1
-	var recruited: bool = ally and escort and u.slot <= 4
+	var recruited: bool = ally and escort and (u.slot <= 4 or hero.slot != 0)
 	if recruited:
 		goal = (
 			(anchor if order == Order.HOLD else hero.position)
@@ -65,21 +68,50 @@ func think(u, foes: Array, hero, engaged: bool, escort: bool):
 	elif not engaged:
 		goal.x += .66 * sin(clock * .46 + u.slot * 1.39)
 	if engaged and (recruited or not ally):
-		var enemy = nearest(u, foes, 48 if not ally or order >= Order.ADVANCE else 5)
+		var enemy = nearest(u, local_foes(u, foes), 48 if not ally or order >= Order.ADVANCE else 5)
 		if enemy and (order != Order.HOLD or not ally or enemy.position.distance_to(anchor) < 4.):
 			goal = enemy.position
 			speed = 5.28 if u.horse else 2.38
 			var gap: float = u.position.distance_to(goal)
-			if gap < 1.73 and u.can_reach(enemy):
-				if u.cooldown <= .0 and u.stamina > 18:
+			var approach: Vector3 = u.position.direction_to(goal)
+			var risk: bool = enemy.windup > 0 and enemy.windup < .17 and gap < 2.
+			var role: String = u.archetype
+			if u.nerve > clock or u.stamina < 12:
+				u.intent = -approach * 1.67
+				u.face(approach, .12)
+				return
+			if role == "archer" and gap < 13.:
+				u.face(approach, .17)
+				if gap < 3.6:
+					u.intent = -approach * 1.16
+				u.shoot(enemy)
+				return
+			if role in ["centurion", "veteran"] and risk and u.cooldown < .29:
+				if role == "veteran" and u.stamina > 45 and sin(clock) > 0:
+					u.dodge(u.basis.x * sign_x)
+				else:
+					u.defend(true)
+				return
+			if gap < (2.31 if role == "spearman" else 1.73) and u.can_reach(enemy):
+				if role == "recruit" and sin(clock * 2. + u.slot) > .57:
+					u.defend(true)
+				elif u.cooldown <= 0 and u.stamina > 18 and not guarding:
 					u.attack(sin(clock * 4 + u.slot) > .48)
 				elif u.cooldown < .33 and u.stamina > 12 and cos(clock * 3 + u.slot) > .13:
 					u.defend(true)
-				if gap < 1.05 or u.stamina < 14:
+				if gap < (1.51 if role == "spearman" else 1.05) or u.stamina < 14:
 					u.intent = (u.position - goal).normalized() * 1.34
 				u.face(goal - u.position, .12)
 				return
-			if gap > 3 and (not ally or order == Order.FLANK):
+			if (
+				gap > 3
+				and (
+					role == "rider"
+					or role == "veteran"
+					or (not ally and role != "recruit")
+					or order == Order.FLANK
+				)
+			):
 				goal.x += sign_x * minf(gap * .52, 3.)
 		elif order == Order.HOLD:
 			u.defend(true)
@@ -87,3 +119,72 @@ func think(u, foes: Array, hero, engaged: bool, escort: bool):
 	if vec.length() > .29:
 		u.intent = vec.normalized() * minf(speed, vec.length() * 2.)
 		u.face(vec, .16)
+
+
+# Refresh the spatial buckets once per brain interval, only for large encounters.
+var cells: Dictionary = {}
+var refresh := 0.
+var casualties: Dictionary = {}
+
+
+func index_units(army: Array):
+	if clock < refresh and clock > 0.1:
+		return
+	refresh = clock + .12
+	cells.clear()
+	var dead := {}
+	for u in army:
+		if u.hp <= 0:
+			dead[u.side] = dead.get(u.side, 0) + 1
+			continue
+		var cell := Vector2i(floori(u.position.x / 4), floori(u.position.z / 4))
+		if not cells.has(cell):
+			cells[cell] = []
+		cells[cell].append(u)
+	for team in dead:
+		if dead[team] > casualties.get(team, 0):
+			for u in army:
+				if u.side == team and u.archetype == "recruit":
+					u.nerve = clock + 1.4
+	casualties = dead
+
+
+func local_foes(u, foes: Array) -> Array:
+	if cells.is_empty() or foes.size() < 8:
+		return foes
+	var origin := Vector2i(floori(u.position.x / 4), floori(u.position.z / 4))
+	var nearby := []
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			for other in cells.get(origin + Vector2i(x, z), []):
+				if other.side != u.side and other.hp > 0:
+					nearby.append(other)
+	return nearby if nearby else foes
+
+
+func camp(u, hero):
+	if clock < u.brain_at:
+		return
+	u.brain_at = clock + .19 + .019 * u.slot
+	u.intent = Vector3.ZERO
+	var phase := fmod(clock + u.slot * 3.1, 19.)
+	var near: bool = u.position.distance_to(hero.position) < 2.45
+	u.activity = ""
+	if near:
+		u.activity = "salute" if phase < 4 else "talk"
+		u.face(hero.position - u.position, .17)
+	elif u.slot in [5, 6] and phase < 11:
+		u.face(Vector3(-signf(u.start.x), 0, -.2), .15)
+		if u.cooldown == 0 and phase < 8:
+			u.attack(false)
+		else:
+			u.defend(phase >= 8.)
+	elif u.slot == 3 and phase < 10:
+		u.activity = "work"
+	elif u.slot == 4 and phase < 12:
+		u.activity = "rest"
+		u.face(Vector3(.5, 0, -1), .16)
+	else:
+		var goal: Vector3 = u.start + Vector3(.34 * sin(phase), 0, 2.1 * sin(phase * .56))
+		u.intent = (goal - u.position).limit_length(1.13)
+		u.face(u.intent, .13)
