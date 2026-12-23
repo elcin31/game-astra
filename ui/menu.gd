@@ -42,6 +42,7 @@ func show(id: String, view, config, story, num: int):
 		"title":
 			if data.read_slot(0, count):
 				ui.button("continue")
+			ui.button("chronicles", "HISTORICA   /   ALTERNATIVA")
 			ui.button("start")
 			ui.button("yard")
 			ui.button("slots")

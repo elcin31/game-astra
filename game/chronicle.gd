@@ -26,7 +26,9 @@ enum Stage {
 	CHARGE,
 	CHAPTER
 }
-const VERSION := 3
+const VERSION := 4
+const Archive = preload("res://game/legacy.gd")
+var saga: Dictionary = {}
 const Market = preload("res://game/market.gd")
 var cargo := Market.fresh()
 var service: Dictionary = {}
@@ -85,6 +87,7 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 	for unit in roster:
 		army.append([unit.position, unit.rotation.y, unit.hp, unit.stamina])
 	return {
+		"saga": saga.duplicate(true),
 		"treasury": treasury,
 		"decree": decree,
 		"fleet": fleet,
@@ -109,6 +112,8 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 
 
 func restore(data: Dictionary, roster: Array):
+	saga = data.get("saga", {}).duplicate(true)
+	path = Archive.PATHS[saga.get("mode", "line")]
 	service = data.get("service", {}).duplicate(true)
 	cargo = data.get("cargo", Market.fresh()).duplicate(true)
 	if not data.has("cargo") and service:
@@ -134,7 +139,9 @@ func restore(data: Dictionary, roster: Array):
 
 
 func valid(data: Variant, count: int) -> bool:
-	if not data is Dictionary or data.get("version") not in [1, 2, VERSION]:
+	if not data is Dictionary or data.get("version") not in [1, 2, 3, VERSION]:
+		return false
+	if not Archive.valid(data):
 		return false
 	if (data.version >= 3 or data.has("cargo")) and not Market.valid(data.get("cargo")):
 		return false
@@ -299,4 +306,7 @@ func city_action(id: String) -> bool:
 
 
 func combat() -> bool:
-	return stage in [Stage.BATTLE, Stage.SIEGE, Stage.COLOURS, Stage.RETREAT, Stage.CHARGE]
+	return (
+		saga.get("battle", false)
+		or stage in [Stage.BATTLE, Stage.SIEGE, Stage.COLOURS, Stage.RETREAT, Stage.CHARGE]
+	)

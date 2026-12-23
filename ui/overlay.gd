@@ -89,8 +89,8 @@ func finish():
 	if not is_instance_valid(panel):
 		return
 	panel.reset_size()
-	panel.position = Vector2(88, size.y * .525) if page == "title" else (size - panel.size) * .5
-	if page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]:
+	panel.position = Vector2(88, size.y * .49) if page == "title" else (size - panel.size) * .5
+	if page in ["cinema", "brief", "parley", "market", "council", "scribe", "petition", "decree"]:
 		panel.position = Vector2((size.x - panel.size.x) * .5, size.y - panel.size.y - 44)
 	if focus_button and not get_viewport().gui_get_focus_owner():
 		focus_button.grab_focus()
@@ -130,7 +130,12 @@ func button(id: String, caption := "", enabled := true):
 		"font_size",
 		(
 			19
-			if page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]
+			if (
+				page
+				in [
+					"cinema", "brief", "parley", "market", "council", "scribe", "petition", "decree"
+				]
+			)
 			else 21
 		)
 	)
@@ -188,7 +193,7 @@ func _draw():
 	if page == "title":
 		fade(Rect2(0, 0, w * .71, h), Color(.025, .028, .043, .99), zero)
 		fade(Rect2(0, h * .48, w, h * .52), zero, Color(.013, .015, .02, .71), true)
-		var y := h * .525
+		var y := h * .49
 		draw_texture_rect(EAGLE, Rect2(88, y - 269, 55, 55), false)
 		text_at(word("date"), Vector2(163, y - 233), 17, GOLD)
 		text_at("ROMA", Vector2(79, y - 107), 116, IVORY, SERIF)
@@ -197,7 +202,10 @@ func _draw():
 		text_at("I    /    ALEA IACTA EST", Vector2(w - 307, h - 44), 18, GOLD, SERIF)
 		return
 	if page != "play":
-		if page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]:
+		if (
+			page
+			in ["cinema", "brief", "parley", "market", "council", "scribe", "petition", "decree"]
+		):
 			fade(Rect2(0, h * .26, w, h * .74), zero, Color(.02, .025, .03, 1), true)
 			draw_rect(
 				Rect2(panel.position - Vector2(24, 18), panel.size + Vector2(48, 36)),

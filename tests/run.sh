@@ -19,3 +19,4 @@ godot --headless -s tests/wardrobe.gd
 godot --headless --fixed-fps 60 -s tests/combat.gd
 godot --headless --fixed-fps 60 -s tests/trade.gd
 godot --headless --fixed-fps 60 -s tests/helm.gd
+godot --headless --fixed-fps 60 -s tests/director.gd

@@ -13,6 +13,9 @@ var ready_for_input := false
 var diagnostic = preload("res://game/diagnostics.gd").new()
 var quarter = preload("res://ui/quarter.gd").new()
 var atelier
+const Council = preload("res://ui/council.gd")
+var director = preload("res://game/cinema.gd").new()
+var chosen := ""
 const Service = preload("res://game/service.gd")
 
 
@@ -169,6 +172,59 @@ func stop_probe():
 
 
 func act(id: String):
+	if hud.page == "cinema":
+		if id in ["escape", "skip"]:
+			director.finish(self)
+		return
+	if id == "chronicles" or (id == "escape" and hud.page == "orders_caesar"):
+		Council.choose(self)
+		return
+	if id == "escape" and hud.page == "chronicles":
+		page("title")
+		return
+	if id in ["resume_hist", "resume_alt", "new_hist", "new_alt"]:
+		chosen = id.get_slice("_", 1)
+		if id.begins_with("resume_"):
+			var session = mission.Campaign.new()
+			session.path = session.Archive.PATHS[chosen]
+			var data = session.read_slot(0, mission.ROSTER_SIZE)
+			if data and data.saga.mode == chosen:
+				launch(data)
+		else:
+			Council.orders(self)
+		return
+	if id in ["scouts", "physician"] and hud.page == "orders_caesar":
+		mission.prepare(world)
+		var st = mission.story
+		st.saga = st.Archive.begin(chosen)
+		st.path = st.Archive.PATHS[chosen]
+		st.saga.flags.ravenna = id
+		if id == "scouts":
+			st.pila += 2
+		else:
+			st.bandages += 2
+		options.apply(world)
+		cam.reset(0.)
+		mission.checkpoint()
+		page("play")
+		director.begin(
+			self,
+			"camp",
+			"I    /    ALEA IACTA EST",
+			(
+				[
+					"Orders from Ravenna. The Senate demands that Caesar give up his command.",
+					"Tribune, keep the men together. No torches on the road."
+				]
+				if options.english
+				else [
+					"Приказ из Равенны. Сенат требует, чтобы Цезарь сложил командование.",
+					"Трибун, не дай людям отстать. На дороге не зажигать факелов."
+				]
+			),
+			mission.leader
+		)
+		return
 	if diagnostic.active:
 		if id == "escape":
 			stop_probe()
@@ -322,6 +378,31 @@ func act(id: String):
 			if id == "hit" and controller.guarding():
 				mission.hero.defend(true)
 			mission.act(id, controller.direction(), cam)
+			if (
+				id in ["men", "pay"]
+				and mission.story.saga
+				and mission.story.stage == 1
+				and not "river" in mission.story.saga.seen
+			):
+				director.begin(
+					self,
+					"river",
+					"RVBICO   /   XIII",
+					(
+						[
+							"Across this river lies Italy. To cross under arms is an act of war.",
+							"Make for Ariminum. Keep the bridge clear for the cohorts."
+						]
+						if options.english
+						else [
+							"За рекой Италия. Перейдём с оружием — начнётся война.",
+							"Идём к Аримину. Освободите мост для когорт."
+						]
+					),
+					mission.leader,
+					"play",
+					true
+				)
 
 
 func _input(event):
@@ -380,7 +461,9 @@ func _process(dt):
 		world.town,
 		not world.fires.is_empty()
 	)
-	if hud.page == "title":
+	if hud.page == "cinema":
+		director.tick(self, dt)
+	elif hud.page == "title":
 		intro_time += dt
 		title_camera()
 		mission.hero.motion.animate(mission.hero, dt, 0.)
