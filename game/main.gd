@@ -1,15 +1,16 @@
 extends Node3D
-var world=preload("res://world/valley.gd").new()
-var mission=preload("res://game/mission.gd").new()
-var options=preload("res://game/quality.gd").new()
-var cam=preload("res://game/orbit.gd").new()
-var hud=preload("res://ui/overlay.gd").new()
-var menu=preload("res://ui/menu.gd").new()
-var controller=preload("res://game/controls.gd").new()
-var music=preload("res://game/audio.gd").new()
-var intro_time:=0.
-var paused:=false
-var ready_for_input:=false
+var world = preload("res://world/valley.gd").new()
+var mission = preload("res://game/mission.gd").new()
+var options = preload("res://game/quality.gd").new()
+var cam = preload("res://game/orbit.gd").new()
+var hud = preload("res://ui/overlay.gd").new()
+var menu = preload("res://ui/menu.gd").new()
+var controller = preload("res://game/controls.gd").new()
+var music = preload("res://game/audio.gd").new()
+var intro_time := 0.
+var paused := false
+var ready_for_input := false
+
 
 func _ready():
 	options.load_options()
@@ -17,81 +18,106 @@ func _ready():
 	add_child(mission)
 	add_child(cam)
 	add_child(music)
-	var layer:=CanvasLayer.new()
+	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud.options=options
+	hud.options = options
 	layer.add_child(hud)
-	controller.view=hud
-	controller.cam=cam
-	controller.opts=options
-	cam.fov=55
-	cam.near=.066
+	controller.view = hud
+	controller.cam = cam
+	controller.opts = options
+	cam.fov = 55
+	cam.near = .066
 	mission.transition.connect(page)
 	mission.message.connect(hud.toast)
 	mission.cue.connect(music.play)
 	hud.action.connect(act)
-	hud.look.connect(func(delta):cam.turn(delta*options.sensitivity))
+	hud.look.connect(func(delta): cam.turn(delta * options.sensitivity))
 	options.configure(world)
 	mission.prepare(world)
 	page("title")
 	get_viewport().size_changed.connect(resized)
-	ready_for_input=true
+	ready_for_input = true
+
 
 func resized():
-	if hud.page!="play":hud.finish()
+	if hud.page != "play":
+		hud.finish()
 
-func page(id:String):
-	menu.show(id,hud,options,mission.story,mission.ROSTER_SIZE)
-	if id=="play":
-		cam.fov=55
-		if mission.navy:mission.navy.camera(cam,1.)
-		else:cam.follow(mission.hero,.1)
-		mission.hud(hud,cam)
-	elif id=="title":
-		intro_time=0.
+
+func page(id: String):
+	menu.show(id, hud, options, mission.story, mission.ROSTER_SIZE)
+	if id == "play":
+		cam.fov = 55
+		if mission.navy:
+			mission.navy.camera(cam, 1.)
+		else:
+			cam.follow(mission.hero, .1)
+		mission.hud(hud, cam)
+	elif id == "title":
+		intro_time = 0.
 		title_camera()
-	elif id in ["brief","parley","market","council","scribe","petition","decree"]:
+	elif id in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]:
 		mission.hero.picture.hide()
-		var other=mission.forum.objective(mission) if world.town else (mission.leader if id=="brief" else mission.enemies[0])
-		other.rotation.y=PI
-		cam.position=other.position+Vector3(-.54,1.66,2.61)
-		cam.fov=46
-		cam.look_at(other.position+Vector3.UP*1.16)
-	elif id=="end":
-		cam.position=Vector3(-4,3.8,-18)
-		cam.look_at(Vector3(3,1.3,-36))
+		var other = (
+			mission.forum.objective(mission)
+			if world.town
+			else (mission.leader if id == "brief" else mission.enemies[0])
+		)
+		other.rotation.y = PI
+		cam.position = other.position + Vector3(-.54, 1.66, 2.61)
+		cam.fov = 46
+		cam.look_at(other.position + Vector3.UP * 1.16)
+	elif id == "end":
+		cam.position = Vector3(-4, 3.8, -18)
+		cam.look_at(Vector3(3, 1.3, -36))
+
 
 func title_camera():
-	cam.position=Vector3(1.34+.12*sin(intro_time*.18),1.32,9.25)
-	cam.fov=47
-	cam.look_at(Vector3(-.68,1.28,7))
+	cam.position = Vector3(1.34 + .12 * sin(intro_time * .18), 1.32, 9.25)
+	cam.fov = 47
+	cam.look_at(Vector3(-.68, 1.28, 7))
 
-func launch(data:Dictionary={}):
-	mission.prepare(world,data)
+
+func launch(data: Dictionary = {}):
+	mission.prepare(world, data)
 	cam.reset(mission.hero.rotation.y)
-	if not data:mission.checkpoint()
+	if not data:
+		mission.checkpoint()
 	options.apply(world)
-	page({4:"end",8:"finale",12:"victory",14:"escaped",18:"settled",21:"withdraw",24:"chapter"}.get(mission.story.stage,"play"))
+	page(
+		{4: "end", 8: "finale", 12: "victory", 14: "escaped", 18: "settled", 21: "withdraw", 24: "chapter"}.get(
+			mission.story.stage, "play"
+		)
+	)
 
-func act(id:String):
-	if id=="escape":
+
+func act(id: String):
+	if id == "escape":
 		match hud.page:
-			"play":page("pause")
-			"pause","brief","parley","market","council","scribe","petition","decree":page("play")
-			"lost","end","finale","victory","escaped","settled","withdraw","chapter","title":return
-			_:page(menu.parent)
+			"play":
+				page("pause")
+			"pause", "brief", "parley", "market", "council", "scribe", "petition", "decree":
+				page("play")
+			"lost", "end", "finale", "victory", "escaped", "settled", "withdraw", "chapter", "title":
+				return
+			_:
+				page(menu.parent)
 		return
-	if id.begins_with("load") or id=="continue":
-		var data:Dictionary=mission.story.read_slot(0 if id=="continue" else int(id.right(1)),mission.ROSTER_SIZE)
-		if data:launch(data)
+	if id.begins_with("load") or id == "continue":
+		var data: Dictionary = mission.story.read_slot(
+			0 if id == "continue" else int(id.right(1)), mission.ROSTER_SIZE
+		)
+		if data:
+			launch(data)
 		return
 	if id.begins_with("write"):
-		var ok:bool=mission.save(int(id.right(1)))
+		var ok: bool = mission.save(int(id.right(1)))
 		page("play")
 		hud.toast("saved" if ok else "failed")
 		return
 	match id:
-		"harbour":page("harbour")
+		"harbour":
+			page("harbour")
 		"embark":
 			mission.embark()
 			cam.reset(0.)
@@ -101,7 +127,7 @@ func act(id:String):
 			options.apply(world)
 			cam.reset(0.)
 			page("play")
-		"east","plain":
+		"east", "plain":
 			mission.cross_adriatic()
 			options.apply(world)
 			cam.reset(0.)
@@ -117,65 +143,99 @@ func act(id:String):
 			cam.reset(0.)
 			page("play")
 		"start":
-			if mission.story.read_slot(0,mission.ROSTER_SIZE):page("confirm")
-			else:launch()
-		"fresh":launch()
+			if mission.story.read_slot(0, mission.ROSTER_SIZE):
+				page("confirm")
+			else:
+				launch()
+		"fresh":
+			launch()
 		"leave":
-			if hud.page=="pause":mission.checkpoint()
+			if hud.page == "pause":
+				mission.checkpoint()
 			mission.prepare(world)
 			options.apply(world)
 			page("title")
-		"back":page(menu.parent)
-		"settings","guide","save","slots","pause","journal","play":
-			if hud.page=="play" and id=="journal":
+		"back":
+			page(menu.parent)
+		"settings", "guide", "save", "slots", "pause", "journal", "play":
+			if hud.page == "play" and id == "journal":
 				page("pause")
 			page(id)
-		"language","quality","camera","audio","buttons","touch":
-			menu.option(id,world)
+		"language", "quality", "camera", "audio", "buttons", "touch":
+			menu.option(id, world)
 			page("settings")
 			for b in hud.panel.get_children():
-				if b is Button and b.text.begins_with(hud.word(id)):b.grab_focus()
-		_:mission.act(id,controller.move,cam)
+				if b is Button and b.text.begins_with(hud.word(id)):
+					b.grab_focus()
+		_:
+			mission.act(id, controller.move, cam)
+
 
 func _input(event):
-	if not ready_for_input:return
-	var action:String=controller.handle(event)
-	if action!="":
+	if not ready_for_input:
+		return
+	var action: String = controller.handle(event)
+	if action != "":
 		get_viewport().set_input_as_handled()
 		act(action)
 
+
 func _notification(what):
-	if not ready_for_input:return
-	if what==NOTIFICATION_WM_GO_BACK_REQUEST:act("escape")
-	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST]:
-		if hud.page=="play":
-			if mission.hero.hp>0:mission.checkpoint()
+	if not ready_for_input:
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		act("escape")
+	if (
+		what
+		in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST]
+	):
+		if hud.page == "play":
+			if mission.hero.hp > 0:
+				mission.checkpoint()
 			page("pause")
-		paused=true
-	if what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]:paused=false
+		paused = true
+	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		paused = false
+
 
 func _process(dt):
-	if paused:return
-	music.mix(dt,-16. if mission.navy else (60. if world.town else mission.hero.position.z),(mission.story.combat() or mission.navy!=null) and hud.page=="play",options.volume)
-	if hud.page=="title":
-		intro_time+=dt
+	if paused:
+		return
+	music.mix(
+		dt,
+		-16. if mission.navy else (60. if world.town else mission.hero.position.z),
+		(mission.story.combat() or mission.navy != null) and hud.page == "play",
+		options.volume
+	)
+	if hud.page == "title":
+		intro_time += dt
 		title_camera()
-		mission.hero.motion.animate(mission.hero,dt,0.)
-	elif hud.page in ["brief","parley","market","council","scribe","petition","decree"]:
-		var other=mission.forum.objective(mission) if world.town else (mission.leader if hud.page=="brief" else mission.enemies[0])
-		other.motion.animate(other,dt,0)
-		other.motion.body.get_node("Head").rotation.x=.075*sin(other.motion.timer*4.4)
-		other.motion.arm.rotation.x=.1+.19*sin(other.motion.timer*2.7)
-	elif hud.page=="play":
-		options.sample(dt,world)
-		mission.hud(hud,cam)
+		mission.hero.motion.animate(mission.hero, dt, 0.)
+	elif hud.page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]:
+		var other = (
+			mission.forum.objective(mission)
+			if world.town
+			else (mission.leader if hud.page == "brief" else mission.enemies[0])
+		)
+		other.motion.animate(other, dt, 0)
+		other.motion.body.get_node("Head").rotation.x = .075 * sin(other.motion.timer * 4.4)
+		other.motion.arm.rotation.x = .1 + .19 * sin(other.motion.timer * 2.7)
+	elif hud.page == "play":
+		options.sample(dt, world)
+		mission.hud(hud, cam)
+
 
 func _physics_process(dt):
-	if paused or hud.page!="play":return
-	if mission.navy:cam.yaw=0.
+	if paused or hud.page != "play":
+		return
+	if mission.navy:
+		cam.yaw = 0.
 	controller.poll(dt)
-	if mission.navy:cam.yaw=0.
-	mission.simulate(dt,controller.move,controller.guarding(),cam)
-	if hud.page=="play":
-		if mission.navy:mission.navy.camera(cam,dt)
-		else:cam.follow(mission.hero,dt)
+	if mission.navy:
+		cam.yaw = 0.
+	mission.simulate(dt, controller.move, controller.guarding(), cam)
+	if hud.page == "play":
+		if mission.navy:
+			mission.navy.camera(cam, dt)
+		else:
+			cam.follow(mission.hero, dt)

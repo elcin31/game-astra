@@ -1,323 +1,409 @@
 extends Node3D
-const Soldier=preload("res://characters/unit.gd")
-const Campaign=preload("res://game/chronicle.gd")
-const Tactics=preload("res://game/tactics.gd")
-const SUPPLY=Vector3(-4.6,0,-24.4)
-const SIGNAL=Vector3(3.5,0,-37)
-const ROSTER_SIZE=11
-signal cue(id:String)
-signal transition(id:String)
-signal message(id:String)
-var ai=Tactics.new()
-var story=Campaign.new()
-var roster:Array=[]
-var friends:Array=[]
-var enemies:Array=[]
+const Soldier = preload("res://characters/unit.gd")
+const Campaign = preload("res://game/chronicle.gd")
+const Tactics = preload("res://game/tactics.gd")
+const SUPPLY = Vector3(-4.6, 0, -24.4)
+const SIGNAL = Vector3(3.5, 0, -37)
+const ROSTER_SIZE = 11
+signal cue(id: String)
+signal transition(id: String)
+signal message(id: String)
+var ai = Tactics.new()
+var story = Campaign.new()
+var roster: Array = []
+var friends: Array = []
+var enemies: Array = []
 var hero
 var leader
 var world
-var daylight=preload("res://world/daylight.gd").new()
+var daylight = preload("res://world/daylight.gd").new()
 var navy
-var east=preload("res://game/greece.gd").new()
-var fort=preload("res://game/corfinium.gd").new()
-var lance=preload("res://game/pilum.gd").new()
-var forum=preload("res://game/forum.gd").new()
-var prompt:=""
-var backed:=false
+var east = preload("res://game/greece.gd").new()
+var fort = preload("res://game/corfinium.gd").new()
+var lance = preload("res://game/pilum.gd").new()
+var forum = preload("res://game/forum.gd").new()
+var prompt := ""
+var backed := false
 
-func _ready():add_child(lance)
 
-func add_unit(kind,p,i):
-	var u=Soldier.new()
+func _ready():
+	add_child(lance)
+
+
+func add_unit(kind, p, i):
+	var u = Soldier.new()
 	add_child(u)
-	u.setup(kind,p,world.cloth,i)
+	u.setup(kind, p, world.cloth, i)
 	roster.append(u)
-	if i==0 or i in [1,2]:friends.append(u)
-	if u.side<0:enemies.append(u)
-	u.sound.connect(func(id):cue.emit(id))
+	if i == 0 or i in [1, 2]:
+		friends.append(u)
+	if u.side < 0:
+		enemies.append(u)
+	u.sound.connect(func(id): cue.emit(id))
 	return u
 
-func prepare(land,data:Dictionary={}):
+
+func prepare(land, data: Dictionary = {}):
 	for u in roster:
 		remove_child(u)
 		u.queue_free()
-	world=land
-	ai=Tactics.new()
-	story=Campaign.new()
-	roster=[]
-	friends=[]
-	enemies=[]
+	world = land
+	ai = Tactics.new()
+	story = Campaign.new()
+	roster = []
+	friends = []
+	enemies = []
 	lance.reset()
 	if navy:
 		remove_child(navy)
 		navy.queue_free()
-		navy=null
-	var stage:int=data.get("stage",0)
-	world.change(stage in range(5,9) or stage in range(15,19),stage in range(9,13),stage in range(13,15),stage in range(15,19),2 if stage>=22 else (1 if stage>=19 else 0))
-	daylight.begin(world,data.get("hour",11. if world.town else (8. if world.siege else 16.5)))
-	if world.greek:east.populate(self,stage)
-	elif world.siege:fort.populate(self)
-	elif world.town:forum.populate(self)
+		navy = null
+	var stage: int = data.get("stage", 0)
+	world.change(
+		stage in range(5, 9) or stage in range(15, 19),
+		stage in range(9, 13),
+		stage in range(13, 15),
+		stage in range(15, 19),
+		2 if stage >= 22 else (1 if stage >= 19 else 0)
+	)
+	daylight.begin(world, data.get("hour", 11. if world.town else (8. if world.siege else 16.5)))
+	if world.greek:
+		east.populate(self, stage)
+	elif world.siege:
+		fort.populate(self)
+	elif world.town:
+		forum.populate(self)
 	else:
-		hero=add_unit("lucius",Vector3(0,0,7),0)
-		leader=add_unit("tribune",Vector3(1.08,0,-.8),7)
-		leader.rotation.y=PI
+		hero = add_unit("lucius", Vector3(0, 0, 7), 0)
+		leader = add_unit("tribune", Vector3(1.08, 0, -.8), 7)
+		leader.rotation.y = PI
 		for i in range(6):
-			var x:float=-1.81 if i%2 else 1.81
-			var z:float=[-3.1,-3.1,11.6,12.,-6.,-6.][i]
-			add_unit("guard",Vector3(x,0,z),i+1)
-		for i in range(3):add_unit("raider",Vector3([0.,-2.,2.][i],0,-25-i*.81),8+i)
-	assert(roster.size()==ROSTER_SIZE)
+			var x: float = -1.81 if i % 2 else 1.81
+			var z: float = [-3.1, -3.1, 11.6, 12., -6., -6.][i]
+			add_unit("guard", Vector3(x, 0, z), i + 1)
+		for i in range(3):
+			add_unit("raider", Vector3([0., -2., 2.][i], 0, -25 - i * .81), 8 + i)
+	assert(roster.size() == ROSTER_SIZE)
 	if data and not data.has("new_map"):
-		story.restore(data,roster)
-		ai.command(data.order,data.anchor)
-	if stage in [13,14]:start_fleet()
-	prompt=""
-	backed=false
+		story.restore(data, roster)
+		ai.command(data.order, data.anchor)
+	if stage in [13, 14]:
+		start_fleet()
+	prompt = ""
+	backed = false
+
 
 func start_fleet():
 	for u in roster:
 		u.hide()
-		u.collision_layer=0
-		u.collision_mask=0
-	navy=preload("res://game/naval.gd").new()
+		u.collision_layer = 0
+		u.collision_mask = 0
+	navy = preload("res://game/naval.gd").new()
 	add_child(navy)
 	navy.setup(world.land)
-	if story.fleet:navy.restore(story.fleet)
-	navy.sound.connect(func(id):cue.emit(id))
+	if story.fleet:
+		navy.restore(story.fleet)
+	navy.sound.connect(func(id): cue.emit(id))
 	navy.event.connect(sea_event)
 
-func sea_event(id:String):
+
+func sea_event(id: String):
 	match id:
-		"checkpoint":checkpoint()
-		"lost":transition.emit("lost")
+		"checkpoint":
+			checkpoint()
+		"lost":
+			transition.emit("lost")
 		"escaped":
-			story.stage=Campaign.Stage.ESCAPED
+			story.stage = Campaign.Stage.ESCAPED
 			checkpoint()
 			transition.emit("escaped")
 
+
 func embark():
-	if story.stage!=Campaign.Stage.VICTORY:return
-	world.change(false,false,true)
-	daylight.begin(world,14.)
-	story.stage=Campaign.Stage.VOYAGE
+	if story.stage != Campaign.Stage.VICTORY:
+		return
+	world.change(false, false, true)
+	daylight.begin(world, 14.)
+	story.stage = Campaign.Stage.VOYAGE
 	lance.reset()
 	start_fleet()
 	checkpoint()
 
-func save(slot:=0)->bool:
-	if navy:story.fleet=navy.snapshot()
-	var data:Dictionary=story.capture(roster,ai.order,ai.anchor)
-	data.hour=daylight.hour
-	return story.save(slot,data)
+
+func save(slot := 0) -> bool:
+	if navy:
+		story.fleet = navy.snapshot()
+	var data: Dictionary = story.capture(roster, ai.order, ai.anchor)
+	data.hour = daylight.hour
+	return story.save(slot, data)
+
 
 func checkpoint():
-	if not save():message.emit("failed")
+	if not save():
+		message.emit("failed")
+
 
 func onward():
-	if story.stage!=Campaign.Stage.END:return
-	var state=story
-	prepare(world,{"stage":Campaign.Stage.COUNCIL,"new_map":true})
-	story=state
-	story.stage=Campaign.Stage.COUNCIL
+	if story.stage != Campaign.Stage.END:
+		return
+	var state = story
+	prepare(world, {"stage": Campaign.Stage.COUNCIL, "new_map": true})
+	story = state
+	story.stage = Campaign.Stage.COUNCIL
 	checkpoint()
+
 
 func to_rome():
-	if story.stage!=Campaign.Stage.ESCAPED:return
-	var state=story
-	prepare(world,{"stage":Campaign.Stage.SCRIBE,"new_map":true})
-	story=state
-	story.stage=Campaign.Stage.SCRIBE
-	story.fleet={}
-	story.escort=false
+	if story.stage != Campaign.Stage.ESCAPED:
+		return
+	var state = story
+	prepare(world, {"stage": Campaign.Stage.SCRIBE, "new_map": true})
+	story = state
+	story.stage = Campaign.Stage.SCRIBE
+	story.fleet = {}
+	story.escort = false
 	checkpoint()
+
 
 func cross_adriatic():
-	if story.stage not in [18,21]:return
-	var state=story
-	var next:int=19 if state.stage==18 else 22
-	prepare(world,{"stage":next,"new_map":true})
-	story=state
-	story.stage=next
-	story.escort=true
-	story.pila=3
-	story.bandages+=1
+	if story.stage not in [18, 21]:
+		return
+	var state = story
+	var next: int = 19 if state.stage == 18 else 22
+	prepare(world, {"stage": next, "new_map": true})
+	story = state
+	story.stage = next
+	story.escort = true
+	story.pila = 3
+	story.bandages += 1
 	checkpoint()
+
 
 func depart():
-	if story.stage!=Campaign.Stage.FINISHED:return
-	var state=story
-	prepare(world,{"stage":Campaign.Stage.VANGUARD,"new_map":true})
-	story=state
-	story.stage=Campaign.Stage.VANGUARD
-	story.pila=story.grain+1
-	story.escort=true
+	if story.stage != Campaign.Stage.FINISHED:
+		return
+	var state = story
+	prepare(world, {"stage": Campaign.Stage.VANGUARD, "new_map": true})
+	story = state
+	story.stage = Campaign.Stage.VANGUARD
+	story.pila = story.grain + 1
+	story.escort = true
 	checkpoint()
 
+
 func objective():
-	if world.greek:return east.objective(self)
-	if world.siege:return fort.objective(self)
-	if world.town:return forum.objective(self).position
+	if world.greek:
+		return east.objective(self)
+	if world.siege:
+		return fort.objective(self)
+	if world.town:
+		return forum.objective(self).position
 	match story.stage:
-		Campaign.Stage.CAMP:return leader.position
-		Campaign.Stage.BRIDGE:return enemies[0].position
+		Campaign.Stage.CAMP:
+			return leader.position
+		Campaign.Stage.BRIDGE:
+			return enemies[0].position
 		Campaign.Stage.BATTLE:
-			var e=ai.nearest(hero,enemies,100.)
+			var e = ai.nearest(hero, enemies, 100.)
 			return e.position if e else hero.position
 	return SIGNAL
+
 
 func interact():
 	if world.greek:
 		east.interact(self)
 		return
-	if world.siege:return
+	if world.siege:
+		return
 	if world.town:
 		forum.interact(self)
 		return
-	if not story.herbs and hero.position.distance_to(SUPPLY)<2.:
-		story.herbs=true
-		story.bandages+=1
+	if not story.herbs and hero.position.distance_to(SUPPLY) < 2.:
+		story.herbs = true
+		story.bandages += 1
 		message.emit("found")
 		checkpoint()
 		return
-	if hero.position.distance_to(objective())>2.65:return
+	if hero.position.distance_to(objective()) > 2.65:
+		return
 	match story.stage:
-		Campaign.Stage.CAMP:transition.emit("brief")
-		Campaign.Stage.BRIDGE:transition.emit("parley")
+		Campaign.Stage.CAMP:
+			transition.emit("brief")
+		Campaign.Stage.BRIDGE:
+			transition.emit("parley")
 		Campaign.Stage.ROAD:
 			story.complete()
 			checkpoint()
 			transition.emit("end")
 
-func act(id:String,dir:Vector3,cam):
+
+func act(id: String, dir: Vector3, cam):
 	if navy:
 		navy.action(id)
 		return
 	match id:
-		"listen","ledger","wages","breadline","both","charter","levy","trade","portion","seize":
-			if world.town:forum.choose(self,id)
-		"use":interact()
-		"men","pay":
-			if hero.position.distance_to(leader.position)>2.65:return
-			story.enlist(id=="men")
+		"listen", "ledger", "wages", "breadline", "both", "charter", "levy", "trade", "portion", "seize":
+			if world.town:
+				forum.choose(self, id)
+		"use":
+			interact()
+		"men", "pay":
+			if hero.position.distance_to(leader.position) > 2.65:
+				return
+			story.enlist(id == "men")
 			checkpoint()
 			transition.emit("play")
-		"peace","fight":
-			if hero.position.distance_to(enemies[0].position)>2.65:return
-			if story.bargain(id=="peace"):
+		"peace", "fight":
+			if hero.position.distance_to(enemies[0].position) > 2.65:
+				return
+			if story.bargain(id == "peace"):
 				checkpoint()
 				transition.emit("play")
 		"pilum":
-			if story.combat() and story.pila>0 and lance.aim(hero,ai.nearest(hero,enemies,19.5)):
-				story.pila-=1
-		"hit","heavy":
-			if world.rome:return
-			if hero.attack(id=="heavy"):
-				var e=ai.nearest(hero,enemies,2.4) if story.combat() else null
-				hero.face(e.position-hero.position if e else Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),.4)
-		"roll":hero.dodge(dir)
+			if story.combat() and story.pila > 0 and lance.aim(hero, ai.nearest(hero, enemies, 19.5)):
+				story.pila -= 1
+		"hit", "heavy":
+			if world.rome:
+				return
+			if hero.attack(id == "heavy"):
+				var e = ai.nearest(hero, enemies, 2.4) if story.combat() else null
+				hero.face(e.position - hero.position if e else Vector3.FORWARD.rotated(Vector3.UP, cam.yaw), .4)
+		"roll":
+			hero.dodge(dir)
 		"heal":
-			if story.bandages>0 and hero.hp<100 and hero.hp>0:
-				hero.hp=mini(hero.hp+46,100)
-				story.bandages-=1
+			if story.bandages > 0 and hero.hp < 100 and hero.hp > 0:
+				hero.hp = mini(hero.hp + 46, 100)
+				story.bandages -= 1
 				cue.emit("step")
 		"lock":
 			if story.combat():
-				cam.locked=not cam.locked
-				cam.focus=ai.nearest(hero,enemies,12)
-		"o0","o1","o2","o3","orders":
-			if story.escort:ai.command((ai.order+1)%4 if id=="orders" else int(id.right(1)),hero.position)
+				cam.locked = not cam.locked
+				cam.focus = ai.nearest(hero, enemies, 12)
+		"o0", "o1", "o2", "o3", "orders":
+			if story.escort:
+				ai.command((ai.order + 1) % 4 if id == "orders" else int(id.right(1)), hero.position)
 
-func simulate(dt:float,dir:Vector3,guarding:bool,cam):
-	daylight.tick(dt,world,navy.lead.position if navy else hero.position)
+
+func simulate(dt: float, dir: Vector3, guarding: bool, cam):
+	daylight.tick(dt, world, navy.lead.position if navy else hero.position)
 	if navy:
-		navy.throttle=Vector2(dir.x,dir.z)
+		navy.throttle = Vector2(dir.x, dir.z)
 		navy.tick(dt)
 		return
-	ai.clock+=dt
-	var fight:bool=story.combat()
-	hero.intent=dir*4.32
+	ai.clock += dt
+	var fight: bool = story.combat()
+	hero.intent = dir * 4.32
 	hero.defend(guarding and not world.rome)
-	if hero.cooldown<=.17 and hero.evade<=0:
-		if cam.locked or hero.block:hero.face(Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),dt)
-		else:hero.face(dir,dt)
+	if hero.cooldown <= .17 and hero.evade <= 0:
+		if cam.locked or hero.block:
+			hero.face(Vector3.FORWARD.rotated(Vector3.UP, cam.yaw), dt)
+		else:
+			hero.face(dir, dt)
 	lance.tick(dt)
 	if world.greek:
-		east.tick(self,dt,cam)
+		east.tick(self, dt, cam)
 		return
 	if world.siege:
-		fort.tick(self,dt,cam)
+		fort.tick(self, dt, cam)
 		return
 	if world.town:
-		forum.simulate(self,dt)
+		forum.simulate(self, dt)
 		return
-	var group:Array=friends if story.escort else [hero]
+	var group: Array = friends if story.escort else [hero]
 	for u in roster:
-		if u==leader:
-			leader.face(hero.position-u.position,dt)
-		elif u!=hero:
-			if story.peace and u.side==-1:
-				var away:=Vector3(8.4,0,-34.+u.slot*.52)
-				u.intent=u.position.direction_to(away)*2.1 if u.position.distance_to(away)>.32 else Vector3.ZERO
-				u.face(u.intent,dt)
-			else:ai.think(u,group if u.side<0 else enemies,hero,fight,story.escort and u.slot<=2)
-		u.tick(dt,(group if u.side<0 else enemies) if fight else [],hero.position.distance_to(u.position))
-	if hero.hp<=0:
-		if hero.motion.fall>=1.:transition.emit("lost")
+		if u == leader:
+			leader.face(hero.position - u.position, dt)
+		elif u != hero:
+			if story.peace and u.side == -1:
+				var away := Vector3(8.4, 0, -34. + u.slot * .52)
+				u.intent = (
+					u.position.direction_to(away) * 2.1 if u.position.distance_to(away) > .32 else Vector3.ZERO
+				)
+				u.face(u.intent, dt)
+			else:
+				ai.think(u, group if u.side < 0 else enemies, hero, fight, story.escort and u.slot <= 2)
+		u.tick(dt, (group if u.side < 0 else enemies) if fight else [], hero.position.distance_to(u.position))
+	if hero.hp <= 0:
+		if hero.motion.fall >= 1.:
+			transition.emit("lost")
 		return
-	if fight and not ai.nearest(hero,enemies,120):
-		story.stage=Campaign.Stage.ROAD
-		story.loyalty+=1
-		cam.locked=false
+	if fight and not ai.nearest(hero, enemies, 120):
+		story.stage = Campaign.Stage.ROAD
+		story.loyalty += 1
+		cam.locked = false
 		checkpoint()
-	if story.stage==Campaign.Stage.BRIDGE and hero.position.z<-20.75 and not backed:
-		backed=true
+	if story.stage == Campaign.Stage.BRIDGE and hero.position.z < -20.75 and not backed:
+		backed = true
 		checkpoint()
-	prompt=""
-	if hero.position.distance_to(objective())<2.65 and not fight:
-		prompt="light" if story.stage==Campaign.Stage.ROAD else "talk"
-	if not story.herbs and hero.position.distance_to(SUPPLY)<2.:prompt="take"
+	prompt = ""
+	if hero.position.distance_to(objective()) < 2.65 and not fight:
+		prompt = "light" if story.stage == Campaign.Stage.ROAD else "talk"
+	if not story.herbs and hero.position.distance_to(SUPPLY) < 2.:
+		prompt = "take"
 
-func pin(view,cam,point:Vector3,tint:Color,caption:String,edge:bool):
-	var px:Vector2=cam.unproject_position(point)
+
+func pin(view, cam, point: Vector3, tint: Color, caption: String, edge: bool):
+	var px: Vector2 = cam.unproject_position(point)
 	if cam.is_position_behind(point):
-		if not edge:return
-		px=Vector2(26 if px.x>view.size.x*.5 else view.size.x-26,view.size.y*.5)
-	view.hints.append([px.clamp(Vector2(24,128),view.size-Vector2(24,68)),tint,caption])
+		if not edge:
+			return
+		px = Vector2(26 if px.x > view.size.x * .5 else view.size.x - 26, view.size.y * .5)
+	view.hints.append([px.clamp(Vector2(24, 128), view.size - Vector2(24, 68)), tint, caption])
 
-func hud(view,cam):
-	view.quest="q"+str(story.stage)
-	view.sailing=navy!=null
+
+func hud(view, cam):
+	view.quest = "q" + str(story.stage)
+	view.sailing = navy != null
 	if navy:
-		view.stats=Vector2(navy.hull,navy.rowers)
-		view.order=view.word("fleetgo" if navy.command else "fleetstop")
-		view.prompt=""
-		view.ammo=-1
-		view.med=0
-		view.hints=[]
-		var aim:int=navy.target_for(navy.lead)
-		if aim>=0:
-			pin(view,cam,navy.booms[aim].position+Vector3.UP*7.,Color.CORAL,str(navy.life[aim]),true)
-		view.status=("%d m   •   " % ceili(navy.lead.position.z-navy.EXIT))+view.word("ballista")+("  %.1f"%navy.reload if navy.reload>0 else "  ✓")
+		view.stats = Vector2(navy.hull, navy.rowers)
+		view.order = view.word("fleetgo" if navy.command else "fleetstop")
+		view.prompt = ""
+		view.ammo = -1
+		view.med = 0
+		view.hints = []
+		var aim: int = navy.target_for(navy.lead)
+		if aim >= 0:
+			pin(view, cam, navy.booms[aim].position + Vector3.UP * 7., Color.CORAL, str(navy.life[aim]), true)
+		view.status = (
+			("%d m   •   " % ceili(navy.lead.position.z - navy.EXIT))
+			+ view.word("ballista")
+			+ ("  %.1f" % navy.reload if navy.reload > 0 else "  ✓")
+		)
 		return
-	view.stats=Vector2(hero.hp,hero.stamina)
-	view.ammo=story.pila if story.combat() else -1
-	view.med=story.bandages
-	view.order=""
+	view.stats = Vector2(hero.hp, hero.stamina)
+	view.ammo = story.pila if story.combat() else -1
+	view.med = story.bandages
+	view.order = ""
 	if story.escort and not world.town:
-		var alive:=0
+		var alive := 0
 		for u in friends:
-			if u!=hero and u.hp>0:alive+=1
-		view.order=view.word("ally")+"  "+str(alive)+"   /   "+view.word("o"+str(ai.order))
-	view.prompt=prompt
-	view.hints=[]
-	var p:Vector3=objective()
-	var d:=roundi(hero.position.distance_to(p))
+			if u != hero and u.hp > 0:
+				alive += 1
+		view.order = view.word("ally") + "  " + str(alive) + "   /   " + view.word("o" + str(ai.order))
+	view.prompt = prompt
+	view.hints = []
+	var p: Vector3 = objective()
+	var d := roundi(hero.position.distance_to(p))
 	if story.combat():
 		for e in enemies:
-			if e.hp>0:pin(view,cam,e.position+Vector3.UP*2.08,Color.CRIMSON if e.windup>0 else Color.CORAL,("!  " if e.windup>0 else "")+str(e.hp),true)
+			if e.hp > 0:
+				pin(
+					view,
+					cam,
+					e.position + Vector3.UP * 2.08,
+					Color.CRIMSON if e.windup > 0 else Color.CORAL,
+					("!  " if e.windup > 0 else "") + str(e.hp),
+					true
+				)
 	else:
-		pin(view,cam,p+Vector3.UP*2.37,view.GOLD,("%d "%d)+view.word("meter") if d>2 else "",true)
-	if story.stage in [19,20]:pin(view,cam,p+Vector3.UP*2.51,view.GOLD,("%d "%d)+view.word("meter"),true)
-	if not world.greek and not world.town and not world.siege and not story.herbs and hero.position.distance_to(SUPPLY)<9.:
-		pin(view,cam,SUPPLY+Vector3.UP*1.14,Color.LIGHT_GREEN,"+",false)
+		pin(view, cam, p + Vector3.UP * 2.37, view.GOLD, ("%d " % d) + view.word("meter") if d > 2 else "", true)
+	if story.stage in [19, 20]:
+		pin(view, cam, p + Vector3.UP * 2.51, view.GOLD, ("%d " % d) + view.word("meter"), true)
+	if (
+		not world.greek
+		and not world.town
+		and not world.siege
+		and not story.herbs
+		and hero.position.distance_to(SUPPLY) < 9.
+	):
+		pin(view, cam, SUPPLY + Vector3.UP * 1.14, Color.LIGHT_GREEN, "+", false)

@@ -5,3 +5,6 @@ export XDG_DATA_HOME="$(mktemp -d "$PWD/build/checks.XXXXXX")"
 export ROMA_TEST_HOME="$XDG_DATA_HOME"
 trap 'rm -rf "$ROMA_TEST_HOME"' EXIT
 godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/run.gd
+for action in write read; do
+    godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/restart.gd -- "$action"
+done

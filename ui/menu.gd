@@ -1,101 +1,144 @@
 extends RefCounted
-var parent:="title"
+var parent := "title"
 var ui
 var opts
 var data
-var count:int
-func text(id)->String:return ui.word(id)
-func heading(key):ui.label(key,34,true,ui.GOLD)
-func show(id:String,view,config,story,num:int):
-	ui=view
-	opts=config
-	data=story
-	count=num
-	if ui.page in ["title","pause","lost","end","finale","victory","escaped","settled","withdraw","chapter"]:parent=ui.page
+var count: int
+
+
+func text(id) -> String:
+	return ui.word(id)
+
+
+func heading(key):
+	ui.label(key, 34, true, ui.GOLD)
+
+
+func show(id: String, view, config, story, num: int):
+	ui = view
+	opts = config
+	data = story
+	count = num
+	if (
+		ui.page
+		in ["title", "pause", "lost", "end", "finale", "victory", "escaped", "settled", "withdraw", "chapter"]
+	):
+		parent = ui.page
 	ui.start(id)
 	match id:
 		"title":
-			if data.read_slot(0,count):ui.button("continue")
+			if data.read_slot(0, count):
+				ui.button("continue")
 			ui.button("start")
 			ui.button("slots")
 			ui.button("settings")
 			ui.button("guide")
 		"pause":
 			heading("pause")
-			ui.button("play","continue")
-			for key in ["journal","save","slots","settings","guide","leave"]:ui.button(key)
+			ui.button("play", "continue")
+			for key in ["journal", "save", "slots", "settings", "guide", "leave"]:
+				ui.button(key)
 		"confirm":
 			ui.label(id)
-			ui.button("fresh","new")
+			ui.button("fresh", "new")
 			ui.button("back")
 		"settings":
 			heading(id)
 			ui.button("language")
-			ui.button("quality",text("quality")+"   ·   "+opts.PRESETS[opts.profile])
-			ui.button("camera",text("camera")+"   ·   "+str(opts.sensitivity))
-			ui.button("audio",text("audio")+"   ·   "+str(roundi(opts.volume*100))+"%")
-			ui.button("buttons",text("buttons")+"   ·   "+str(roundi(opts.size*100))+"%")
-			ui.button("touch",text("touch")+"   ·   "+text("yes" if opts.touch else "no"))
+			ui.button("quality", text("quality") + "   ·   " + opts.PRESETS[opts.profile])
+			ui.button("camera", text("camera") + "   ·   " + str(opts.sensitivity))
+			ui.button("audio", text("audio") + "   ·   " + str(roundi(opts.volume * 100)) + "%")
+			ui.button("buttons", text("buttons") + "   ·   " + str(roundi(opts.size * 100)) + "%")
+			ui.button("touch", text("touch") + "   ·   " + text("yes" if opts.touch else "no"))
 			ui.button("back")
 		"guide":
 			heading(id)
-			ui.label("navhelp" if data.stage==13 else "help",19)
+			ui.label("navhelp" if data.stage == 13 else "help", 19)
 			ui.button("back")
 		"journal":
 			heading(id)
-			ui.label("q"+str(data.stage))
-			if data.stage<5:ui.label("found" if data.herbs else "optional",18,false,ui.GOLD)
-			else:ui.label(text("grain")+"  "+str(data.grain),18,false,ui.GOLD)
-			ui.label("%s  %d     •     %s  %d" % [text("coins"),data.coins,text("aid"),data.bandages],18)
-			ui.label("%s  %d     •     %s  %d"%[text("loyalty"),data.loyalty,text("people"),data.people],18)
-			ui.label("history",23,true,ui.GOLD)
-			ui.label("eastfact" if data.stage>=19 else "romefact" if data.stage>=15 else "portfact" if data.stage>=13 else "fortfact" if data.stage>=9 else "cityfact" if data.stage>=5 else "fact",18)
+			ui.label("q" + str(data.stage))
+			if data.stage < 5:
+				ui.label("found" if data.herbs else "optional", 18, false, ui.GOLD)
+			else:
+				ui.label(text("grain") + "  " + str(data.grain), 18, false, ui.GOLD)
+			ui.label("%s  %d     •     %s  %d" % [text("coins"), data.coins, text("aid"), data.bandages], 18)
+			ui.label("%s  %d     •     %s  %d" % [text("loyalty"), data.loyalty, text("people"), data.people], 18)
+			ui.label("history", 23, true, ui.GOLD)
+			ui.label(
+				(
+					"eastfact"
+					if data.stage >= 19
+					else (
+						"romefact"
+						if data.stage >= 15
+						else (
+							"portfact"
+							if data.stage >= 13
+							else "fortfact" if data.stage >= 9 else "cityfact" if data.stage >= 5 else "fact"
+						)
+					)
+				),
+				18
+			)
 			ui.button("back")
-		"slots","save":
+		"slots", "save":
 			heading(id)
-			for i in range(0 if id=="slots" else 1,4):
-				var s:Dictionary=data.read_slot(i,count)
-				var title:=text("checkpoint") if i==0 else text("slot")+" "+str(i)
-				ui.button(("load" if id=="slots" else "write")+str(i),title+"    •    "+(text("q"+str(s.stage)) if s else text("empty")),id=="save" or not s.is_empty())
+			for i in range(0 if id == "slots" else 1, 4):
+				var s: Dictionary = data.read_slot(i, count)
+				var title := text("checkpoint") if i == 0 else text("slot") + " " + str(i)
+				ui.button(
+					("load" if id == "slots" else "write") + str(i),
+					title + "    •    " + (text("q" + str(s.stage)) if s else text("empty")),
+					id == "save" or not s.is_empty()
+				)
 			ui.button("back")
 		"brief":
-			ui.label("captain",24,true,ui.GOLD)
-			ui.label("intro",20)
+			ui.label("captain", 24, true, ui.GOLD)
+			ui.label("intro", 20)
 			ui.button("men")
 			ui.button("pay")
 		"parley":
-			ui.label("deserter",24,true,ui.GOLD)
-			ui.label("stand",20)
-			ui.button("peace","peace" if data.coins>=12 else "poor",data.coins>=12)
+			ui.label("deserter", 24, true, ui.GOLD)
+			ui.label("stand", 20)
+			ui.button("peace", "peace" if data.coins >= 12 else "poor", data.coins >= 12)
 			ui.button("fight")
 		"lost":
-			heading("sunk" if data.stage==13 else id)
-			if data.read_slot(0,count):ui.button("continue","retry")
-			ui.button("fresh","new")
+			heading("sunk" if data.stage == 13 else id)
+			if data.read_slot(0, count):
+				ui.button("continue", "retry")
+			ui.button("fresh", "new")
 			ui.button("leave")
 		"end":
 			heading("march")
 			ui.label("win")
-			ui.label("truce" if data.peace else "blood",20)
+			ui.label("truce" if data.peace else "blood", 20)
 			ui.button("onward")
 			ui.button("journal")
 			ui.button("leave")
 		"council":
-			ui.label("decurion",24,true,ui.GOLD)
-			ui.label("appeal",20)
+			ui.label("decurion", 24, true, ui.GOLD)
+			ui.label("appeal", 20)
 			ui.button("charter")
 			ui.button("levy")
 		"market":
-			ui.label("merchant",24,true,ui.GOLD)
-			ui.label("offer" if data.peace else "price",20)
-			var cost:=8 if data.peace else 12
-			ui.button("trade",text("trade")+"   ·   "+str(cost),data.coins>=cost)
+			ui.label("merchant", 24, true, ui.GOLD)
+			ui.label("offer" if data.peace else "price", 20)
+			var cost := 8 if data.peace else 12
+			ui.button("trade", text("trade") + "   ·   " + str(cost), data.coins >= cost)
 			ui.button("portion")
-			if data.levy:ui.button("seize")
+			if data.levy:
+				ui.button("seize")
 		"finale":
 			heading("bread")
-			ui.label("plenty" if data.grain==2 else "less")
-			ui.label("%s  %d    •    %s  %d    •    %s  %d"%[text("coins"),data.coins,text("people"),data.people,text("loyalty"),data.loyalty],19)
+			ui.label("plenty" if data.grain == 2 else "less")
+			ui.label(
+				(
+					"%s  %d    •    %s  %d    •    %s  %d"
+					% [text("coins"), data.coins, text("people"), data.people, text("loyalty"), data.loyalty]
+				),
+				19
+			)
 			ui.button("depart")
 			ui.button("journal")
 			ui.button("leave")
@@ -107,7 +150,7 @@ func show(id:String,view,config,story,num:int):
 			ui.button("leave")
 		"harbour":
 			heading("porttitle")
-			ui.label("navhelp",20)
+			ui.label("navhelp", 20)
 			ui.button("embark")
 			ui.button("back")
 		"escaped":
@@ -117,23 +160,33 @@ func show(id:String,view,config,story,num:int):
 			ui.button("journal")
 			ui.button("leave")
 		"scribe":
-			ui.label("clerk",24,true,ui.GOLD)
-			ui.label("statement",20)
+			ui.label("clerk", 24, true, ui.GOLD)
+			ui.label("statement", 20)
 			ui.button("listen")
 		"petition":
-			ui.label("miller",24,true,ui.GOLD)
-			ui.label("request",20)
+			ui.label("miller", 24, true, ui.GOLD)
+			ui.label("request", 20)
 			ui.button("ledger")
 		"decree":
-			ui.label("clerk",24,true,ui.GOLD)
-			ui.label("funds",20)
+			ui.label("clerk", 24, true, ui.GOLD)
+			ui.label("funds", 20)
 			ui.button("wages")
 			ui.button("breadline")
-			ui.button("both", "both" if data.people>=3 and data.coins>=4 else "trust",data.people>=3 and data.coins>=4)
+			ui.button(
+				"both",
+				"both" if data.people >= 3 and data.coins >= 4 else "trust",
+				data.people >= 3 and data.coins >= 4
+			)
 		"settled":
 			heading("records")
-			ui.label("result"+data.decree)
-			ui.label("%s  %d    •    %s  %d    •    %s  %d"%[text("civic"),data.treasury,text("people"),data.people,text("loyalty"),data.loyalty],19)
+			ui.label("result" + data.decree)
+			ui.label(
+				(
+					"%s  %d    •    %s  %d    •    %s  %d"
+					% [text("civic"), data.treasury, text("people"), data.people, text("loyalty"), data.loyalty]
+				),
+				19
+			)
 			ui.button("east")
 			ui.button("journal")
 			ui.button("leave")
@@ -146,20 +199,26 @@ func show(id:String,view,config,story,num:int):
 		"chapter":
 			heading("pharsalustitle")
 			ui.label("routed")
-			ui.label("ending",20,true,ui.GOLD)
+			ui.label("ending", 20, true, ui.GOLD)
 			ui.button("journal")
-			ui.button("fresh","new")
+			ui.button("fresh", "new")
 			ui.button("leave")
 	ui.finish()
 
-func option(key:String,world):
+
+func option(key: String, world):
 	match key:
-		"language":opts.english=not opts.english
+		"language":
+			opts.english = not opts.english
 		"quality":
-			opts.profile=(opts.profile+1)%5
+			opts.profile = (opts.profile + 1) % 5
 			opts.configure(world)
-		"camera":opts.sensitivity=.5 if opts.sensitivity>=2 else opts.sensitivity+.25
-		"buttons":opts.size=.8 if opts.size>=1.39 else snappedf(opts.size+.1,.1)
-		"audio":opts.volume=0. if opts.volume>=.99 else minf(1,opts.volume+.2)
-		"touch":opts.touch=not opts.touch
+		"camera":
+			opts.sensitivity = .5 if opts.sensitivity >= 2 else opts.sensitivity + .25
+		"buttons":
+			opts.size = .8 if opts.size >= 1.39 else snappedf(opts.size + .1, .1)
+		"audio":
+			opts.volume = 0. if opts.volume >= .99 else minf(1, opts.volume + .2)
+		"touch":
+			opts.touch = not opts.touch
 	opts.store()
