@@ -1,4 +1,6 @@
 extends Node3D
+const Jobs = preload("res://game/errands.gd")
+const Market = preload("res://game/market.gd")
 const Soldier = preload("res://characters/unit.gd")
 const Campaign = preload("res://game/chronicle.gd")
 const Tactics = preload("res://game/tactics.gd")
@@ -103,6 +105,7 @@ func prepare(land, data: Dictionary = {}):
 		ai.command(data.order, data.anchor)
 	crowd.populate(world, world.population)
 	drill.setup(self)
+	Market.apply(self)
 	if stage in [13, 14]:
 		start_fleet()
 	prompt = ""
@@ -173,7 +176,7 @@ func onward():
 	var state = story
 	prepare(world, {"stage": Campaign.Stage.COUNCIL, "new_map": true})
 	story = state
-	Service.fit(hero, story.service)
+	Market.apply(self)
 	story.stage = Campaign.Stage.COUNCIL
 	checkpoint()
 
@@ -184,7 +187,7 @@ func to_rome():
 	var state = story
 	prepare(world, {"stage": Campaign.Stage.SCRIBE, "new_map": true})
 	story = state
-	Service.fit(hero, story.service)
+	Market.apply(self)
 	story.stage = Campaign.Stage.SCRIBE
 	story.fleet = {}
 	story.escort = false
@@ -198,7 +201,7 @@ func cross_adriatic():
 	var next: int = 19 if state.stage == 18 else 22
 	prepare(world, {"stage": next, "new_map": true})
 	story = state
-	Service.fit(hero, story.service)
+	Market.apply(self)
 	story.stage = next
 	story.escort = true
 	story.pila = 3
@@ -212,7 +215,7 @@ func depart():
 	var state = story
 	prepare(world, {"stage": Campaign.Stage.VANGUARD, "new_map": true})
 	story = state
-	Service.fit(hero, story.service)
+	Market.apply(self)
 	story.stage = Campaign.Stage.VANGUARD
 	story.pila = story.grain + 1
 	story.escort = true
@@ -239,8 +242,27 @@ func objective():
 	return SIGNAL
 
 
+func vendor() -> int:
+	if not world.town or hero.position.distance_to(objective()) < 2.6:
+		return -1
+	var closest := -1
+	var best := 2.2
+	for i in range(4, 9):
+		var dist: float = hero.position.distance_to(roster[i].position)
+		if dist < best:
+			closest = i - 4
+			best = dist
+	return closest
+
+
 func interact():
 	if yard.style >= 0:
+		return
+	if Jobs.nearby(self) != "":
+		transition.emit("commission")
+		return
+	if vendor() >= 0:
+		transition.emit("emporium")
 		return
 	if world.dressing.near(hero.position):
 		world.dressing.toggle()
@@ -307,12 +329,20 @@ func act(id: String, dir: Vector3, cam):
 			if hero.outfit.civil or drill.current(self) == 0 or hero.cooldown > 0 or lance.active:
 				return
 			var kit: Array = hero.outfit.kit.duplicate()
-			kit[6] = (kit[6] + 1) % 3
+			for i in range(3):
+				kit[6] = (kit[6] + 1) % 3
+				if yard.style >= 0 or Market.allowed(story, 6, kit[6]):
+					break
 			if story.service:
 				story.service.gear = kit
-				Service.fit(hero, story.service)
+				Market.apply(self)
 			else:
-				hero.outfit.apply(hero, hero.outfit.shape, kit)
+				if yard.style >= 0:
+					hero.outfit.apply(hero, hero.outfit.shape, kit)
+				else:
+					story.cargo.gear[6] = kit[6]
+					story.cargo.changed = true
+					Market.apply(self)
 			hero.draw_weapon(true)
 			hero.draw_time = .44
 			cue.emit("draw")
@@ -520,8 +550,33 @@ func hud(view, cam):
 			view.word("ally") + "  " + str(alive) + "   /   " + view.word("o" + str(ai.order))
 		)
 	view.prompt = prompt
+	if vendor() >= 0:
+		view.prompt = "emporium"
+	if Jobs.nearby(self) != "":
+		view.prompt = "commission"
 	view.hints = []
+	if world.town:
+		for i in range(4, 9):
+			if hero.position.distance_to(roster[i].position) < 8.:
+				pin(
+					view,
+					cam,
+					roster[i].position + Vector3.UP * 2.08,
+					Color("84cbe4"),
+					Market.VENDORS[i - 4],
+					false
+				)
 	var p: Vector3 = objective()
+	if story.cargo.tracking in Jobs.available(story):
+		var target = Jobs.location(story, story.cargo.tracking)
+		pin(
+			view,
+			cam,
+			target + Vector3.UP * 1.65,
+			Color("a9dc9b"),
+			str(roundi(hero.position.distance_to(target))) + " m",
+			true
+		)
 	var d := roundi(hero.position.distance_to(p))
 	if story.combat():
 		for e in enemies:

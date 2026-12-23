@@ -48,6 +48,13 @@ func simulate(m, dt: float):
 		var u = m.roster[i]
 		if i < 4:
 			u.face(hero.position - u.position, dt)
+		elif i < 9:
+			u.activity = (
+				"talk"
+				if u.position.distance_to(hero.position) < 2.6
+				else "work" if sin(clock + i) > .2 else "trade"
+			)
+			u.face(hero.position - u.position, dt)
 		elif clock > u.brain_at:
 			u.brain_at = clock + .18 + i * .003
 			var target: Vector3 = (
@@ -89,4 +96,6 @@ func choose(m, id: String):
 		return
 	if m.story.city_action(id):
 		m.checkpoint()
-		m.transition.emit("settled" if m.story.stage == 18 else "finale" if m.story.stage == 8 else "play")
+		m.transition.emit(
+			"settled" if m.story.stage == 18 else "finale" if m.story.stage == 8 else "play"
+		)

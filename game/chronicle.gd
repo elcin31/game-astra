@@ -26,7 +26,9 @@ enum Stage {
 	CHARGE,
 	CHAPTER
 }
-const VERSION := 2
+const VERSION := 3
+const Market = preload("res://game/market.gd")
+var cargo := Market.fresh()
 var service: Dictionary = {}
 var stage := Stage.CAMP
 var escort := false
@@ -87,6 +89,7 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 		"decree": decree,
 		"fleet": fleet,
 		"version": VERSION,
+		"cargo": cargo.duplicate(true),
 		"service": service.duplicate(true),
 		"pila": pila,
 		"stage": stage,
@@ -107,6 +110,9 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 
 func restore(data: Dictionary, roster: Array):
 	service = data.get("service", {}).duplicate(true)
+	cargo = data.get("cargo", Market.fresh()).duplicate(true)
+	if not data.has("cargo") and service:
+		cargo.issued = service.gear.duplicate()
 	treasury = data.get("treasury", 0)
 	decree = data.get("decree", "")
 	fleet = data.get("fleet", {})
@@ -128,7 +134,9 @@ func restore(data: Dictionary, roster: Array):
 
 
 func valid(data: Variant, count: int) -> bool:
-	if not data is Dictionary or data.get("version") not in [1, VERSION]:
+	if not data is Dictionary or data.get("version") not in [1, 2, VERSION]:
+		return false
+	if (data.version >= 3 or data.has("cargo")) and not Market.valid(data.get("cargo")):
 		return false
 	if not preload("res://game/service.gd").valid(data.get("service", {})):
 		return false

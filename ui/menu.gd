@@ -85,7 +85,9 @@ func show(id: String, view, config, story, num: int):
 				and data.stage not in [15, 16, 17]
 			):
 				ui.button("armoury")
-			for key in ["journal", "save", "slots", "settings", "guide", "leave"]:
+			for key in [
+				"journal", "tasks", "inventory", "save", "slots", "settings", "guide", "leave"
+			]:
 				ui.button(key)
 		"confirm":
 			ui.label(id)

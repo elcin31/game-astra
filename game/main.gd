@@ -11,6 +11,7 @@ var intro_time := 0.
 var paused := false
 var ready_for_input := false
 var diagnostic = preload("res://game/diagnostics.gd").new()
+var quarter = preload("res://ui/quarter.gd").new()
 var atelier
 const Service = preload("res://game/service.gd")
 
@@ -52,6 +53,9 @@ func resized():
 
 
 func page(id: String):
+	if id in ["emporium", "commission", "inventory", "map", "tasks"]:
+		quarter.open(self, id)
+		return
 	if id == "pause" and mission.yard.style >= 0:
 		id = "yard_pause"
 	menu.show(id, hud, options, mission.story, mission.ROSTER_SIZE)
@@ -129,6 +133,7 @@ func edit_soldier(saved: Dictionary = {}):
 	hud.hide()
 	atelier = preload("res://ui/atelier.gd").new()
 	hud.get_parent().add_child(atelier)
+	atelier.holdings = mission.story if saved else null
 	atelier.setup(world, hud, saved)
 	atelier.closed.connect(close_editor)
 
@@ -147,6 +152,8 @@ func close_editor(ok: bool, record: Dictionary):
 		mission.prepare(world)
 		cam.reset(0.)
 		options.apply(world)
+	if not changing:
+		mission.story.cargo.issued = record.gear.duplicate()
 	mission.story.service = record.duplicate(true)
 	Service.fit(mission.hero, record)
 	mission.checkpoint()
@@ -165,6 +172,15 @@ func act(id: String):
 	if diagnostic.active:
 		if id == "escape":
 			stop_probe()
+		return
+	if id == "escape" and hud.page in ["goods", "tasks", "map"]:
+		page("play" if hud.page == "goods" and quarter.shop >= 0 else "pause")
+		return
+	if (
+		id in ["purchase", "resell", "usegood", "nextgood", "prevgood", "inventory", "tasks", "map"]
+		or id.begins_with("track_")
+	):
+		quarter.open(self, id)
 		return
 	if id in ["yard", "return_title"] or (id == "escape" and hud.page in ["yard", "yard_end"]):
 		mission.prepare(world)

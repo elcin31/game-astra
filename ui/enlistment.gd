@@ -1,5 +1,10 @@
 extends RefCounted
 const LINES = {
+	"emporium": ["Торговать", "Trade"],
+	"commission": ["Выполнить поручение", "Work on commission"],
+	"tasks": ["Поручения и карта", "Commissions and map"],
+	"inventory": ["Походная сумка", "Marching pack"],
+	"map": ["Карта похода", "Campaign map"],
 	"yard": ["Учебное поле", "Practice yard"],
 	"rematch": ["Повторить бой", "Retry bout"],
 	"return_title": ["Главное меню", "Main menu"],

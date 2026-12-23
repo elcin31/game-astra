@@ -21,6 +21,7 @@ var zoom := 0.
 var drag := -1
 var column: VBoxContainer
 var right: VBoxContainer
+var holdings
 var selected := 0
 var rows: Array = []
 var fields := {}
@@ -231,7 +232,13 @@ func change(id: int, step: int):
 		record.trade = posmod(record.trade + step, 6)
 	elif equipment:
 		selected = id
-		record.gear[id] = posmod(record.gear[id] + step, Outfit.OPTIONS[id])
+		for k in range(Outfit.OPTIONS[id]):
+			record.gear[id] = posmod(record.gear[id] + step, Outfit.OPTIONS[id])
+			if (
+				not holdings
+				or preload("res://game/market.gd").allowed(holdings, id, record.gear[id])
+			):
+				break
 		closeup = id == 0
 		bare = false
 	else:
