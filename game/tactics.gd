@@ -40,9 +40,9 @@ func think(u,foes:Array,hero,engaged:bool,escort:bool):
 	var speed:=1.04
 	var sign_x:=1 if u.slot%2 else -1
 	var ally:bool=u.side==1
-	var recruited:bool=ally and escort and u.slot<=2
+	var recruited:bool=ally and escort and u.slot<=4
 	if recruited:
-		goal=(anchor if order==Order.HOLD else hero.position)+Vector3(1.25*sign_x,0,1.56)
+		goal=(anchor if order==Order.HOLD else hero.position)+Vector3(1.25*sign_x,0,1.56 if u.slot<=2 else 3.03)
 		speed=4.05
 	elif ally:
 		goal.z+=sin(clock*.36+u.slot*1.29)*2.34

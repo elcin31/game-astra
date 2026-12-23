@@ -70,14 +70,14 @@ func launch(data:Dictionary={}):
 	cam.reset(mission.hero.rotation.y)
 	if not data:mission.checkpoint()
 	options.apply(world)
-	page({4:"end",8:"finale"}.get(mission.story.stage,"play"))
+	page({4:"end",8:"finale",12:"victory"}.get(mission.story.stage,"play"))
 
 func act(id:String):
 	if id=="escape":
 		match hud.page:
 			"play":page("pause")
 			"pause","brief","parley","market","council":page("play")
-			"lost","end","finale","title":return
+			"lost","end","finale","victory","title":return
 			_:page(menu.parent)
 		return
 	if id.begins_with("load") or id=="continue":
@@ -90,6 +90,11 @@ func act(id:String):
 		hud.toast("saved" if ok else "failed")
 		return
 	match id:
+		"depart":
+			mission.depart()
+			options.apply(world)
+			cam.reset(0.)
+			page("play")
 		"onward":
 			mission.onward()
 			options.apply(world)
@@ -135,7 +140,7 @@ func _notification(what):
 
 func _process(dt):
 	if paused:return
-	music.mix(dt,60. if world.town else mission.hero.position.z,mission.story.stage==2 and hud.page=="play",options.volume)
+	music.mix(dt,60. if world.town else mission.hero.position.z,mission.story.combat() and hud.page=="play",options.volume)
 	if hud.page=="title":
 		intro_time+=dt
 		title_camera()

@@ -1,6 +1,6 @@
 extends RefCounted
-const KEYS={KEY_E:"use",KEY_SPACE:"roll",KEY_F:"heavy",KEY_Q:"lock",KEY_H:"heal",KEY_1:"o0",KEY_2:"o1",KEY_3:"o2",KEY_4:"o3",KEY_J:"journal"}
-const PAD={JOY_BUTTON_A:"use",JOY_BUTTON_B:"roll",JOY_BUTTON_X:"hit",JOY_BUTTON_Y:"heavy",JOY_BUTTON_RIGHT_STICK:"lock",JOY_BUTTON_RIGHT_SHOULDER:"orders",JOY_BUTTON_DPAD_UP:"heal"}
+const KEYS={KEY_R:"pilum",KEY_E:"use",KEY_SPACE:"roll",KEY_F:"heavy",KEY_Q:"lock",KEY_H:"heal",KEY_1:"o0",KEY_2:"o1",KEY_3:"o2",KEY_4:"o3",KEY_J:"journal"}
+const PAD={JOY_BUTTON_LEFT_SHOULDER:"pilum",JOY_BUTTON_A:"use",JOY_BUTTON_B:"roll",JOY_BUTTON_X:"hit",JOY_BUTTON_Y:"heavy",JOY_BUTTON_RIGHT_STICK:"lock",JOY_BUTTON_RIGHT_SHOULDER:"orders",JOY_BUTTON_DPAD_UP:"heal"}
 var view
 var cam
 var opts

@@ -98,6 +98,43 @@ func run():
 	m.hero.position=Vector3(5,0,4)
 	g.act("use")
 	expect(g.hud.page=="finale" and m.story.coins==8 and m.story.bandages==4,"delivery")
+	g.act("depart")
+	await physics_frame
+	expect(m.world.siege and m.story.stage==9 and m.story.pila==3,"deploy")
+	g.act("o2")
+	for j in range(130):
+		await physics_frame
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	expect(m.story.stage==10,"ambush")
+	g.act("pilum")
+	expect(m.story.pila==2,"pilum debit")
+	for j in range(50):
+		await physics_frame
+		m.simulate(1./60,Vector3.ZERO,false,g.cam)
+	print("Vanguard ",m.hero.position," guards ",m.enemies.map(func(u):return u.hp))
+	expect(not m.lance.active and m.enemies.any(func(u):return u.hp<=11),"swept pilum")
+	expect(m.save(3),"save at Corfinium")
+	g.act("load3")
+	await physics_frame
+	expect(m.story.pila==2 and m.story.stage==10,"bridge restore")
+	for j in range(2310):
+		await physics_frame
+		if m.hero.hp==0 or m.story.stage!=10:break
+		var target=m.ai.nearest(m.hero,m.enemies,100.)
+		if not target:break
+		var offset:Vector3=target.position-m.hero.position
+		if offset.length()<1.82 and m.hero.cooldown<=0:g.act("hit")
+		elif offset.length()>3 and m.hero.cooldown<=0:g.act("pilum")
+		if m.hero.hp<48:g.act("heal")
+		m.simulate(1./60,offset.normalized() if offset.length()>1.4 else Vector3.ZERO,false,g.cam)
+	print("Breakthrough ",m.hero.hp," allies ",m.friends.map(func(u):return u.hp)," foes ",m.enemies.map(func(u):return u.hp))
+	expect(m.story.stage==11,"enemy retreat")
+	for j in range(560):
+		await physics_frame
+		if m.story.stage==12:break
+		var direction:Vector3=m.ai.route(m.hero.position,m.fort.GOAL)-m.hero.position
+		m.simulate(1./60,direction.normalized(),false,g.cam)
+	expect(m.story.stage==12 and g.hud.page=="victory","held bridge")
 	g.act("load1")
 	await physics_frame
 	expect(m.story.stage==5 and m.hero.position.z==8. and m.world.town,"restore forum")

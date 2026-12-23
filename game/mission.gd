@@ -16,9 +16,13 @@ var enemies:Array=[]
 var hero
 var leader
 var world
+var fort=preload("res://game/corfinium.gd").new()
+var lance=preload("res://game/pilum.gd").new()
 var forum=preload("res://game/forum.gd").new()
 var prompt:=""
 var backed:=false
+
+func _ready():add_child(lance)
 
 func add_unit(kind,p,i):
 	var u=Soldier.new()
@@ -40,8 +44,11 @@ func prepare(land,data:Dictionary={}):
 	roster=[]
 	friends=[]
 	enemies=[]
-	world.change(data.get("stage",0)>=Campaign.Stage.COUNCIL)
-	if world.town:forum.populate(self)
+	lance.reset()
+	var stage:int=data.get("stage",0)
+	world.change(stage in range(5,9),stage>=9)
+	if world.siege:fort.populate(self)
+	elif world.town:forum.populate(self)
 	else:
 		hero=add_unit("lucius",Vector3(0,0,7),0)
 		leader=add_unit("tribune",Vector3(1.08,0,-.8),7)
@@ -72,7 +79,18 @@ func onward():
 	story.stage=Campaign.Stage.COUNCIL
 	checkpoint()
 
+func depart():
+	if story.stage!=Campaign.Stage.FINISHED:return
+	var state=story
+	prepare(world,{"stage":Campaign.Stage.VANGUARD,"new_map":true})
+	story=state
+	story.stage=Campaign.Stage.VANGUARD
+	story.pila=story.grain+1
+	story.escort=true
+	checkpoint()
+
 func objective():
+	if world.siege:return fort.objective(self)
 	if world.town:return forum.objective(self).position
 	match story.stage:
 		Campaign.Stage.CAMP:return leader.position
@@ -83,6 +101,7 @@ func objective():
 	return SIGNAL
 
 func interact():
+	if world.siege:return
 	if world.town:
 		forum.interact(self)
 		return
@@ -116,9 +135,12 @@ func act(id:String,dir:Vector3,cam):
 			if story.bargain(id=="peace"):
 				checkpoint()
 				transition.emit("play")
+		"pilum":
+			if story.combat() and story.pila>0 and lance.aim(hero,ai.nearest(hero,enemies,19.5)):
+				story.pila-=1
 		"hit","heavy":
 			if hero.attack(id=="heavy"):
-				var e=ai.nearest(hero,enemies,2.4) if story.stage==Campaign.Stage.BATTLE else null
+				var e=ai.nearest(hero,enemies,2.4) if story.combat() else null
 				hero.face(e.position-hero.position if e else Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),.4)
 		"roll":hero.dodge(dir)
 		"heal":
@@ -127,7 +149,7 @@ func act(id:String,dir:Vector3,cam):
 				story.bandages-=1
 				cue.emit("step")
 		"lock":
-			if story.stage==Campaign.Stage.BATTLE:
+			if story.combat():
 				cam.locked=not cam.locked
 				cam.focus=ai.nearest(hero,enemies,12)
 		"o0","o1","o2","o3","orders":
@@ -135,12 +157,16 @@ func act(id:String,dir:Vector3,cam):
 
 func simulate(dt:float,dir:Vector3,guarding:bool,cam):
 	ai.clock+=dt
-	var fight:bool=story.stage==Campaign.Stage.BATTLE
+	var fight:bool=story.combat()
 	hero.intent=dir*4.32
 	hero.defend(guarding)
 	if hero.cooldown<=.17 and hero.evade<=0:
 		if cam.locked or hero.block:hero.face(Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),dt)
 		else:hero.face(dir,dt)
+	lance.tick(dt)
+	if world.siege:
+		fort.tick(self,dt,cam)
+		return
 	if world.town:
 		forum.simulate(self,dt)
 		return
@@ -153,7 +179,7 @@ func simulate(dt:float,dir:Vector3,guarding:bool,cam):
 				var away:=Vector3(8.4,0,-34.+u.slot*.52)
 				u.intent=u.position.direction_to(away)*2.1 if u.position.distance_to(away)>.32 else Vector3.ZERO
 				u.face(u.intent,dt)
-			else:ai.think(u,group if u.side<0 else enemies,hero,fight,story.escort)
+			else:ai.think(u,group if u.side<0 else enemies,hero,fight,story.escort and u.slot<=2)
 		u.tick(dt,(group if u.side<0 else enemies) if fight else [],hero.position.distance_to(u.position))
 	if hero.hp<=0:
 		if hero.motion.fall>=1.:transition.emit("lost")
@@ -181,19 +207,22 @@ func pin(view,cam,point:Vector3,tint:Color,caption:String,edge:bool):
 func hud(view,cam):
 	view.quest="q"+str(story.stage)
 	view.stats=Vector2(hero.hp,hero.stamina)
+	view.ammo=story.pila if story.combat() else -1
 	view.med=story.bandages
 	view.order=""
 	if story.escort and not world.town:
-		var alive:=int(friends[1].hp>0)+int(friends[2].hp>0)
+		var alive:=0
+		for u in friends:
+			if u!=hero and u.hp>0:alive+=1
 		view.order=view.word("ally")+"  "+str(alive)+"   /   "+view.word("o"+str(ai.order))
 	view.prompt=prompt
 	view.hints=[]
 	var p:Vector3=objective()
 	var d:=roundi(hero.position.distance_to(p))
-	if story.stage==Campaign.Stage.BATTLE:
+	if story.combat():
 		for e in enemies:
 			if e.hp>0:pin(view,cam,e.position+Vector3.UP*2.08,Color.CRIMSON if e.windup>0 else Color.CORAL,("!  " if e.windup>0 else "")+str(e.hp),true)
 	else:
 		pin(view,cam,p+Vector3.UP*2.37,view.GOLD,("%d "%d)+view.word("meter") if d>2 else "",true)
-	if not world.town and not story.herbs and hero.position.distance_to(SUPPLY)<9.:
+	if not world.town and not world.siege and not story.herbs and hero.position.distance_to(SUPPLY)<9.:
 		pin(view,cam,SUPPLY+Vector3.UP*1.14,Color.LIGHT_GREEN,"+",false)

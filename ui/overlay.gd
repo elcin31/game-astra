@@ -18,6 +18,7 @@ var prompt:=""
 var stats:=Vector2(100,100)
 var hints:=[]
 var order:=""
+var ammo:=-1
 var med:=0
 var stick:=Vector2.ZERO
 var fingers:={}
@@ -153,7 +154,7 @@ func _draw():
 		draw_rect(r,Color(.09,.04,.034,.89))
 		r.size.x*=stats[i]/100.
 		draw_rect(r,Color("d65346") if i==0 else Color("e1b779"))
-	text_at(word("city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
+	text_at(word("fort" if quest in ["q9","q10","q11","q12"] else "city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
 	text_at(word(quest),Vector2(w*.5,71),24,IVORY,SERIF,true)
 	if order!="":text_at(order,Vector2(42,99),18)
 	for marker in hints:
@@ -168,8 +169,11 @@ func _draw():
 		text_at(("" if options.touch else key)+word(prompt),Vector2(w*.5,h-97),21,GOLD,font,true)
 	if ttl>0:text_at(notice,Vector2(w*.5,h-161),21,GOLD,font,true)
 	if options.touch:
-		for id in controls():icon(id,controls()[id])
-	elif not pad:
+		var buttons:=controls()
+		for id in buttons:icon(id,buttons[id])
+	elif ammo>=0:
+		text_at(word("javelin")+"  × "+str(ammo)+"    R / LB",Vector2(42,h-66),19,GOLD)
+	if not pad and not options.touch:
 		text_at(word("tip"),Vector2(41,h-35),17)
 		text_at("H   +  × "+str(med),Vector2(w-152,h-35),18)
 
@@ -177,11 +181,16 @@ func controls()->Dictionary:
 	var w:=size.x
 	var h:=size.y
 	var s:float=options.size
-	return {"move":Vector3(144*s,h-136*s,86*s),"pause":Vector3(w-66,56,35),
+	var result:={"move":Vector3(144*s,h-136*s,86*s),"pause":Vector3(w-66,56,35),
 	"hit":Vector3(w-99*s,h-104*s,56*s),"block":Vector3(w-227*s,h-86*s,43*s),
 	"roll":Vector3(w-207*s,h-194*s,42*s),"heavy":Vector3(w-80*s,h-230*s,41*s),
 	"use":Vector3(w-337*s,h-100*s,40*s),"orders":Vector3(65*s,h-302*s,37*s),
 	"heal":Vector3(158*s,h-317*s,35*s),"lock":Vector3(w-78*s,h-327*s,33*s)}
+
+	if ammo>=0:result["pilum"]=Vector3(w-318*s,h-212*s,37*s)
+	if order=="":result.erase("orders")
+	if quest!="q2" and quest!="q10":result.erase("lock")
+	return result
 
 func icon(id:String,area:Vector3):
 	var c:=Vector2(area.x,area.y)
@@ -199,7 +208,7 @@ func icon(id:String,area:Vector3):
 			draw_line(c+Vector2(-16*s,16),c+Vector2(17*s,-17),IVORY,5,true)
 			draw_line(c+Vector2(-18*s,1),c+Vector2(-1*s,18),GOLD,4,true)
 	else:
-		var glyph={"pause":"II","roll":"»","orders":"XIII","use":"E","heal":"+"+str(med),"lock":"◎"}
+		var glyph={"pilum":"↑"+str(ammo),"pause":"II","roll":"»","orders":"XIII","use":"E","heal":"+"+str(med),"lock":"◎"}
 		text_at(glyph[id],c+Vector2(0,8),21 if id in ["orders","heal"] else 28,IVORY,font,true)
 
 func touch(event)->bool:

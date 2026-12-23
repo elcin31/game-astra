@@ -1,8 +1,9 @@
 extends RefCounted
-enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED }
+enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY }
 const VERSION:=1
 var stage:=Stage.CAMP
 var escort:=false
+var pila:=2
 var grain:=0
 var levy:=false
 var coins:=4
@@ -41,11 +42,12 @@ func capture(roster:Array,order:int,anchor:Vector3)->Dictionary:
 	var army:=[]
 	for unit in roster:
 		army.append([unit.position,unit.rotation.y,unit.hp,unit.stamina])
-	return {"version":VERSION,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
+	return {"version":VERSION,"pila":pila,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
 			"people":people,"herbs":herbs,"peace":peace,"bandages":bandages,
 			"army":army,"order":order,"anchor":anchor}
 
 func restore(data:Dictionary,roster:Array):
+	pila=data.get("pila",2)
 	grain=data.get("grain",0)
 	levy=data.get("levy",false)
 	for k in ["stage","escort","coins","loyalty","people","herbs","peace","bandages"]:
@@ -70,7 +72,8 @@ func valid(data:Variant,count:int)->bool:
 	if data.stage>Stage.END:
 		if not data.get("grain") is int or not data.get("levy") is bool:return false
 		if data.grain<0 or data.grain>2:return false
-	if data.stage>Stage.FINISHED or data.order>3 or not data.get("anchor") is Vector3:return false
+	if not data.get("pila",2) is int or data.get("pila",2) not in range(6):return false
+	if data.stage>Stage.VICTORY or data.order>3 or not data.get("anchor") is Vector3:return false
 	if not data.get("army") is Array or data.army.size()!=count:return false
 	for row in data.army:
 		if not row is Array or row.size()!=4 or not row[0] is Vector3 or not row[0].is_finite():return false
@@ -141,3 +144,6 @@ func city_action(id:String)->bool:
 			stage=Stage.FINISHED
 		_:return false
 	return true
+
+func combat()->bool:
+	return stage in [Stage.BATTLE,Stage.SIEGE]

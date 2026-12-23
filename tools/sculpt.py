@@ -504,3 +504,61 @@ rod((0,3,1.96),(0,3,1.98),.82,'5fada6',16)
 ell((0,3,2.12),(.26,.26,.26),gold,10,5)
 finish('Fons')
 export('forum')
+# The bridge outside Corfinium. Reuse the valley's ground, woods and riverbank.
+for i in range(-19,20):
+    y=34.3+.32*sin(i*1.7)
+    if abs(i)<2:continue
+    for level in range(10):
+        x=i*1.42+.2*(level%2)
+        slab((x,y,level*.46+.22),(1.412,1.44,.456),tint('ad9e88',U(.68,1.12)))
+    slab((i*1.42,y,4.76),(1.44,1.81,.32),stone)
+    slab((i*1.42,y,5.25),(.69,1.7,.76),stone)
+for s in (-1,1):
+    for x in [s*4.3,s*16.5]:
+        slab((x,33,3.8),(4,5.5,7.6),'9a8873')
+        for z in [1.32,4.86,7.48]:slab((x,33,z),(4.33,5.9,.26),pale)
+        for i in range(-1,2):
+            slab((x+i*1.14,30.23,6.45),(.33,.1,.91),black)
+            slab((x+i*1.5,30.2,8),(.81,1.08,.88),stone)
+        for j in range(4):slab((x-s*2.,31.46+j*1.23,7.95),(.71,.74,.85),stone)
+    for i in range(12):
+        x=U(1.65,22)*s
+        y=U(40,54)
+        h=U(5,11)
+        slab((x,y,h*.5),(4.1,3.4,h),pick([stone,pale,linen]))
+        for side in (-1,1):
+            face([(x+side*2.35,y-1.91,h),(x+side*2.35,y+1.91,h),(x,y+1.91,h+1.26),(x,y-1.91,h+1.26)],terra)
+    for j in range(36):
+        x=U(3.84,11.67)*s;y=U(-12,10)
+        rod((x-.48,y,0),(x+.48,y,1.07),.085,wood,6,.035)
+        rod((x+.48,y,0),(x-.48,y,1.07),.085,wood,6,.035)
+        rod((x,y-.62,.54),(x,y+.62,.54),.083,wood,6)
+    for y in [-7,-2,7]:flag(s*3.26,y,3.66)
+    for j in [5,23,29]:tree(s*U(6.7,10),j,U(.72,1.33),True)
+slab((0,32.85,5.67),(5.15,3.2,2.14),stone)
+for x in [-1,0,1]:slab((x*1.47,31.54,7.01),(.75,.85,.82),stone)
+for x in range(-12,13):
+    rod((x*.173,31.79,4.62),(x*.173,31.79,3.51),.064,dark,5,.018)
+finish('Ramparts')
+# Deck with lifted timbers and abandoned tools
+for j in range(36):
+    y=11.35+j*.264
+    slab((0,y,.031),(3.44,.256,.11),pick(['865330','ad7548','885e40']),U(-.008,.008))
+for s in [-1,1]:
+    for y in [12,16,20]:
+        slab((s*1.68,y,-.55),(.39,.8,1.89),stone)
+        slab((s*1.68,y,.42),(.49,.91,.17),pale)
+    for i in range(4):
+        slab((s*(1.46-i*.053),15+i*.06,.162+i*.072),(.27,5.3,.064),light,s*.057)
+    rod((s*1.59,11.23,-.14),(s*1.59,20.86,-.14),.185,dark,8)
+    for i in range(26):
+        a,b=U(2.4,6.7),U(20.8,24)
+        slab((a*s,b,.135),(.4,2.7,.2),pick([wood,light,dark]),U(-1.3,1.3))
+finish('Crossing')
+export('corfinium')
+rod((0,0,-.96),(0,0,.39),.023,wood)
+rod((0,0,.38),(0,0,.53),.036,brass,7,.027)
+rod((0,0,.52),(0,0,1.12),.013,iron)
+rod((0,0,1.1),(0,0,1.24),.029,silver,4,.002)
+finish('Pilum')
+export('pilum')

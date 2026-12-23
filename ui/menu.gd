@@ -11,7 +11,7 @@ func show(id:String,view,config,story,num:int):
 	opts=config
 	data=story
 	count=num
-	if ui.page in ["title","pause","lost","end","finale"]:parent=ui.page
+	if ui.page in ["title","pause","lost","end","finale","victory"]:parent=ui.page
 	ui.start(id)
 	match id:
 		"title":
@@ -49,7 +49,7 @@ func show(id:String,view,config,story,num:int):
 			ui.label("%s  %d     •     %s  %d" % [text("coins"),data.coins,text("aid"),data.bandages],18)
 			ui.label("%s  %d     •     %s  %d"%[text("loyalty"),data.loyalty,text("people"),data.people],18)
 			ui.label("history",23,true,ui.GOLD)
-			ui.label("cityfact" if data.stage>=5 else "fact",18)
+			ui.label("fortfact" if data.stage>=9 else "cityfact" if data.stage>=5 else "fact",18)
 			ui.button("back")
 		"slots","save":
 			heading(id)
@@ -96,6 +96,12 @@ func show(id:String,view,config,story,num:int):
 			heading("bread")
 			ui.label("plenty" if data.grain==2 else "less")
 			ui.label("%s  %d    •    %s  %d    •    %s  %d"%[text("coins"),data.coins,text("people"),data.people,text("loyalty"),data.loyalty],19)
+			ui.button("depart")
+			ui.button("journal")
+			ui.button("leave")
+		"victory":
+			heading("forttitle")
+			ui.label("victorytext")
 			ui.label("ending",20,true,ui.GOLD)
 			ui.button("journal")
 			ui.button("fresh","new")

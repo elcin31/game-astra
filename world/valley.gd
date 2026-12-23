@@ -5,6 +5,7 @@ var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[GPUParticles3D] = []
 var zone:Node3D
+var siege:=false
 var town:=false
 var land := ShaderMaterial.new()
 var env := Environment.new()
@@ -45,8 +46,9 @@ func _ready():
 	cloth.set_shader_parameter("actor",true)
 	change(false)
 
-func change(city:bool):
-	if zone and town==city:return
+func change(city:bool,fort:=false):
+	if zone and town==city and siege==fort:return
+	siege=fort
 	town=city
 	if zone:
 		remove_child(zone)
@@ -57,9 +59,19 @@ func change(city:bool):
 	add_child(zone)
 	var scene:PackedScene=load("res://art/forum.glb" if town else "res://art/valley.glb")
 	var map=scene.instantiate()
-	env.fog_density=.007 if town else .010
+	env.fog_density=.007 if town else (.018 if fort else .010)
+	env.fog_light_color=Color("c5c8cd") if fort else Color("ebc8b0")
+	sun.light_energy=.51 if town else (.7 if fort else .82)
+	env.ambient_light_energy=.32 if town else .38
 	sun.position=Vector3(12,21,5) if town else Vector3(14,12,-24)
 	sun.look_at(Vector3.ZERO)
+	if fort:
+		sun.position=Vector3(-18,10,6)
+		sun.look_at(Vector3.ZERO)
+		var wall=preload("res://art/corfinium.glb").instantiate()
+		for item in wall.get_children():item.material_override=land
+		zone.add_child(wall)
+		for piece in ["Pons","Castrum","Vexilla","Hearth","Ariminum"]:map.get_node(piece).free()
 	zone.add_child(map)
 	for item in map.get_children():
 		item.material_override = land
@@ -113,6 +125,12 @@ func change(city:bool):
 	zone.add_child(river)
 	# Obstacles and camera blockers use the same static collision layer.
 	for s in [-1,1]:
+		if fort:
+			box(Vector3(10*s,.48,-16),Vector3(16.95,1.12,8.35))
+			box(Vector3(8*s,1,1),Vector3(9.4,2,25))
+			box(Vector3(11.9*s,1,-22),Vector3(1,2,31))
+			box(Vector3(7*s,1,-30),Vector3(10,2,2))
+			continue
 		for z in [13,6,-1,-7]:
 			box(Vector3(6.52*s,1,z),Vector3(4.7,2.1,4.24))
 		box(Vector3(10*s,1,-10.45),Vector3(15,2,.36))
@@ -123,7 +141,7 @@ func change(city:bool):
 			box(Vector3(s*3.4,.19,z),Vector3(1,.43,1))
 		for z in [9,3,-4,-10,-37]:
 			box(Vector3(s*(2.49 if z==-10 else 3.5),1.6,z),Vector3(.17,3.2,.17))
-	for z in [16,-41]:
+	for z in [13,-33] if fort else [16,-41]:
 		box(Vector3(0,.35,z),Vector3(26,.7,.5))
 
 func box(p: Vector3,size_v: Vector3):
