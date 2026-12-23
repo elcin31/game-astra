@@ -1,5 +1,6 @@
 extends RefCounted
 const LINES = {
+	"door":["Открыть или закрыть","Open or close"],
 	"title": ["ГЛАВА I     /     РУБИКОН", "CHAPTER I     /     RUBICON"],
 	"date": ["ЯНВАРЬ   •   49 Г. ДО Н. Э.", "JANUARY   •   49 BC"],
 	"start": ["Начать поход", "Begin campaign"],

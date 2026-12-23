@@ -210,6 +210,11 @@ func objective():
 
 
 func interact():
+	if world.dressing.near(hero.position):
+		world.dressing.toggle()
+		hero.gesture_for("work", .58)
+		cue.emit("board")
+		return
 	if world.greek:
 		east.interact(self)
 		return
@@ -220,6 +225,7 @@ func interact():
 		return
 	if not story.herbs and hero.position.distance_to(SUPPLY) < 2.:
 		story.herbs = true
+		hero.gesture_for("take", .68)
 		story.bandages += 1
 		message.emit("found")
 		checkpoint()
@@ -366,6 +372,8 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		prompt = "light" if story.stage == Campaign.Stage.ROAD else "talk"
 	if not story.herbs and hero.position.distance_to(SUPPLY) < 2.:
 		prompt = "take"
+	if world.dressing.near(hero.position):
+		prompt = "door"
 
 
 func pin(view, cam, point: Vector3, tint: Color, caption: String, edge: bool):

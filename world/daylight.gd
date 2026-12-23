@@ -48,9 +48,11 @@ func apply(world, focus: Vector3):
 	world.sun.light_energy = lerpf(.18, energy, light)
 	world.sun.light_color = Color("9fbef9").lerp(Color("fff3db").lerp(Color("ffc27a"), gold), light)
 	world.env.ambient_light_color = Color("849ed4").lerp(Color("c3d0f9"), light)
-	world.env.ambient_light_energy = lerpf(.29, ambient, light)
+	world.env.ambient_light_energy = lerpf(.35, ambient, light)
 	world.env.fog_light_color = Color("273b60").lerp(haze, light)
 	world.env.sky.sky_material.set_shader_parameter("day", light)
+	for torch in world.dressing.lamps:
+		torch.visible = light < .83
 	var locations: Array[Vector3] = []
 	if light < .84:
 		if world.town:
@@ -60,9 +62,11 @@ func apply(world, focus: Vector3):
 		else:
 			for fx in world.fires:
 				locations.append(fx.position + Vector3.UP * .43)
-		locations.sort_custom(func(x, y): return x.distance_squared_to(focus) < y.distance_squared_to(focus))
+		locations.sort_custom(
+			func(x, y): return x.distance_squared_to(focus) < y.distance_squared_to(focus)
+		)
 	for i in range(lanterns.size()):
-		lanterns[i].visible = i < mini(locations.size(), limit)
+		lanterns[i].visible = i < mini(locations.size(), world.light_limit)
 		if lanterns[i].visible:
 			lanterns[i].position = locations[i]
 			lanterns[i].light_energy = (1. - light) * 3.3

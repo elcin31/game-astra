@@ -4,6 +4,8 @@ var cloth := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[Node3D] = []
+var dressing
+var light_limit := 2
 var zone: Node3D
 var greek := 0
 var rome := false
@@ -52,8 +54,8 @@ func _ready():
 	land.set_shader_parameter("grain", GRAIN)
 	cloth = land.duplicate()
 	cloth.shader = preload("res://world/cloth.gdshader")
-	cloth.set_shader_parameter("grain",GRAIN)
-	cloth.set_shader_parameter("links",preload("res://art/links.png"))
+	cloth.set_shader_parameter("grain", GRAIN)
+	cloth.set_shader_parameter("links", preload("res://art/links.png"))
 	change(false)
 
 
@@ -66,7 +68,14 @@ func change(city: bool, fort := false, at_sea := false, capital := false, theatr
 
 
 func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: int):
-	if zone and town == city and siege == fort and harbour == at_sea and rome == capital and greek == theatre:
+	if (
+		zone
+		and town == city
+		and siege == fort
+		and harbour == at_sea
+		and rome == capital
+		and greek == theatre
+	):
 		for child in zone.get_children():
 			if child is OmniLight3D:
 				child.free()
@@ -87,6 +96,8 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 	fires.clear()
 	zone = Node3D.new()
 	add_child(zone)
+	dressing = preload("res://world/dressing.gd").new()
+	dressing.build(self)
 	if at_sea:
 		sun.position = Vector3(-14, 18, 4)
 		sun.look_at(Vector3.ZERO)
@@ -102,7 +113,7 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 		"res://art/rome.glb" if rome else "res://art/forum.glb" if town else "res://art/valley.glb"
 	)
 	var map = scene.instantiate()
-	env.fog_density = .007 if town else (.018 if fort else .010)
+	env.fog_density = .005 if town else (.014 if fort else .0067)
 	env.fog_light_color = Color("c5c8cd") if fort else Color("ebc8b0")
 	sun.light_energy = .51 if town else (.7 if fort else .82)
 	env.ambient_light_energy = .32 if town else .38
@@ -157,12 +168,15 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 				var z := rng.randf_range(-10, 0) - 10 * j + 18
 				if abs(z + 16) < 4:
 					z = -12.0 if z > -16 else -20.0
-				var x: float = rng.randf_range(1.95, 12) * s
+				var x: float = rng.randf_range(2.04, 12) * s
+				if x < -3.4 and absf(z - 6) < 2.6:
+					x -= 6.9
 				var scale_v := rng.randf_range(.43, 1.57)
 				batch.set_instance_transform(
 					i,
 					Transform3D(
-						Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * scale_v), Vector3(x, -.025, z)
+						Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * scale_v),
+						Vector3(x, -.025, z)
 					)
 				)
 			var bunch := MultiMeshInstance3D.new()
@@ -193,6 +207,8 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 			box(Vector3(7 * s, 1, -30), Vector3(10, 2, 2))
 			continue
 		for z in [13, 6, -1, -7]:
+			if s == -1 and z == 6:
+				continue
 			box(Vector3(6.52 * s, 1, z), Vector3(4.7, 2.1, 4.24))
 		box(Vector3(10 * s, 1, -10.45), Vector3(15, 2, .36))
 		box(Vector3(10 * s, .48, -16), Vector3(16.95, 1.12, 8.35))
@@ -214,18 +230,21 @@ func box(p: Vector3, size_v: Vector3):
 	obstacle.position = p
 	obstacle.add_child(shape)
 	zone.add_child(obstacle)
+	return obstacle
 
 
 func fire(p: Vector3):
 	var fx := preload("res://world/hearth.gd").new()
-	fx.position=p
+	fx.position = p
 	zone.add_child(fx)
 	fires.append(fx)
 
 
 func load_greece():
 	var coast := greek == 1
-	var field: Node3D = load("res://art/dyrrhachium.glb" if coast else "res://art/pharsalus.glb").instantiate()
+	var field: Node3D = (
+		load("res://art/dyrrhachium.glb" if coast else "res://art/pharsalus.glb").instantiate()
+	)
 	zone.add_child(field)
 	for item in field.get_children():
 		item.material_override = land
@@ -233,7 +252,7 @@ func load_greece():
 	sun.light_energy = .78
 	sun.look_at(Vector3.ZERO)
 	env.fog_light_color = Color("dfd2b1") if coast else Color("efd1a0")
-	env.fog_density = .021 if coast else .013
+	env.fog_density = .016 if coast else .009
 	env.ambient_light_energy = .41
 	if coast:
 		var water := MeshInstance3D.new()

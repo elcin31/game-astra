@@ -318,7 +318,7 @@ def tent(x,y,s):
     face([(X-s*1.01,y-1.25,1.53),(X-s*1.01,y+1.25,1.53),(x-s*.64,y+1.25,1.92),(x-s*.64,y-1.25,1.92)],wine)
 for s in [-1,1]:
     for y in [-13,-6,1,7]:
-        tent(s*7,y,s)
+        if s!=-1 or y!=-6:tent(s*7,y,s)
     for i in range(66):
         x=s*(2.63+i*.245)
         h=U(1.47,1.92)
@@ -374,9 +374,9 @@ for d in [-1,1]:
     rod((6*d,42.37,7.42),(0,42.37,9.74),.193,'faf0c8',5)
 finish('Ariminum')
 # blade cluster for MultiMesh
-for i in range(26):
-    x=U(-.43,.43);y=U(-.39,.39);h=U(.13,.5)
-    face([(x-.026,y,0),(x+.026,y+.014,0),(x+U(-.12,.13),y+U(-.14,.14),h)],pick(['af9e42','797a36','777337','d4ad55','a4a345']))
+for i in range(15):
+    x=U(-.43,.43);y=U(-.39,.39);h=U(.11,.34)
+    face([(x-.021,y,0),(x+.026,y+.014,0),(x+U(-.12,.13),y+U(-.14,.14),h)],pick(['97894b','526435','627339','a68e58','948544']))
 finish('Tuft')
 export('valley')
 # Ariminum. A compact, fictional reconstruction of a late-Republican forum.
@@ -436,6 +436,13 @@ for d in (-1,1):
         column(d*10.47,y+.19,0,3.54,.285)
     slab((11.79*d,3,3.72),(3.36,40,.34),stone)
     slab((11.79*d,3,3.96),(3.62,40,.15),terra)
+    for j in range(6):
+        y=j*5.67-10.4
+        for sign in (-1,1):
+            slab((d*12.54,y+sign,2.2),(.08,1.54,.19),pale)
+            slab((d*12.5,y+sign,2.49),(.07,1.49,.14),wine)
+        for k in range(7):
+            slab((d*10.08,y+.44*k,3.52),(.291,.24,.226),'9d4c37' if k%2 else linen)
 finish('Porticus')
 for i in range(9):
     slab((0,23, .102+i*.205),(15.7-.41*i,12-.47*i,.211),stone)
@@ -739,6 +746,15 @@ for side in [-1,1]:
     for d in [-1,1]:
         face([(X+side*d*6.4,-24,9.72),(X+side*d*6.4,24,9.72),(X,24,12.74),(X,-24,12.74)],terra)
     slab((15*side,-18,8),(9,9,16),stone)
+    for j in range(-5,6):
+        x=side*12.23;y=j*3.1
+        slab((x,y,4.35),(.36,2.12,.18),pale)
+        for d in [-1,1]:
+            slab((x,d*.88+y,2.12),(.26,.17,4.18),linen)
+            slab((x-.14*side,d*.64+y,2.11),(.14,1.02,3.92),pick([wood,'905035','793a2d']),d*.12)
+            for h in [.4,2.,3.55]:slab((x-.27*side,d*.61+y,h),(.085,1.11,.117),brass)
+        for h in [5.06,5.86]:
+            slab((side*10.01,y,h),(.12,3.1,.14),wine)
 finish('Basilica')
 # Temple on a raised podium
 def shrine(x,y,sc):
@@ -860,3 +876,4 @@ for s in [-1,1]:
         ell((x,y,.106),(.073,.112,.098),black,7,4)
         finish(k,(x,y,.92))
 export('horse')
+exec(open(os.path.join(os.path.dirname(__file__),'workshops.py')).read())
