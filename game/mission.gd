@@ -386,11 +386,11 @@ func hud(view, cam):
 	var d := roundi(hero.position.distance_to(p))
 	if story.combat():
 		for e in enemies:
-			if e.hp > 0:
+			if e.hp > 0 and (e.position.distance_to(hero.position) < 12. or (not world.greek and e.position == p)):
 				pin(
 					view,
 					cam,
-					e.position + Vector3.UP * 2.08,
+					e.position + Vector3.UP * (2.91 if e.horse else 2.08),
 					Color.CRIMSON if e.windup > 0 else Color.CORAL,
 					("!  " if e.windup > 0 else "") + str(e.hp),
 					true
