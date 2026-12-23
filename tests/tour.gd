@@ -1,0 +1,148 @@
+extends SceneTree
+var g
+var checks := 0
+var failed := 0
+
+
+func _initialize():
+	if (
+		OS.get_environment("XDG_DATA_HOME") == ""
+		or OS.get_environment("ROMA_TEST_HOME") != OS.get_environment("XDG_DATA_HOME")
+	):
+		quit(2)
+		return
+	run.call_deferred()
+
+
+func verify(ok: bool, what: String):
+	checks += 1
+	if not ok:
+		failed += 1
+		printerr("FAIL ", what)
+
+
+var en := false
+var route := ""
+
+
+func run():
+	g = preload("res://game/main.tscn").instantiate()
+	root.add_child(g)
+	await process_frame
+	g.set_physics_process(false)
+	g.set_process(false)
+	var m = g.mission
+	en = "alt" in OS.get_cmdline_user_args()
+	g.options.english = en
+	var data = m.story.read_slot(98 if en else 97, 11)
+	if not data:
+		printerr("Requires the Pharsalus checkpoint from tests/run.gd")
+		quit(2)
+		return
+	g.launch(data)
+	# Fork the segment test at an actual completion of chapter I.
+	m.story.saga = m.story.Archive.begin("alt" if en else "hist")
+	m.story.path = m.story.Archive.PATHS[m.story.saga.mode]
+	g.act("sail_east")
+	var prior = ""
+	var steps = 0
+	var turns = 0
+	var pages = []
+	var time = 0
+	for iteration in range(52000):
+		await physics_frame
+		var s = m.story
+		var a = m.arc
+		if not a:
+			verify(false, "no arc")
+			break
+		var key = s.saga.place + " " + str(s.saga.step)
+		if prior != key:
+			time = 0
+			steps += 1
+			print(key, " ", a.task[0], " hp ", m.hero.hp, " ", g.hud.page)
+			prior = key
+			var saved = s.read_slot(0, 11)
+			verify(saved.get("saga", {}) == s.saga, "checkpoint " + key)
+			if not saved:
+				break
+			if s.saga.step > 0 and s.saga.step % 2:
+				g.launch(saved)
+				verify(m.story.saga == s.saga, "reload " + key)
+				continue
+		time += 1
+		if time > 2800 or g.hud.page == "lost":
+			verify(
+				false,
+				(
+					"blocked "
+					+ key
+					+ " "
+					+ g.hud.page
+					+ " "
+					+ str(m.hero.position)
+					+ " target "
+					+ str(m.objective())
+				)
+			)
+			break
+		if g.hud.page == "laurels":
+			verify(s.saga.get("done", false), "complete")
+			break
+		if g.hud.page == "cinema":
+			pages.append(s.saga.place)
+			if en:
+				g.act("skip")
+			else:
+				g.director.tick(g, 4.2)
+				g.director.tick(g, 3.9)
+			continue
+		if g.hud.page == "debate":
+			turns += 1
+			var vote = a.Book.vote(a.task[4])
+			var answer = 1 if en or s.saga.fund + vote[2][6] < 0 else 0
+			g.act("vote" + str(answer))
+			continue
+		if g.hud.page == "evidence":
+			g.act("record")
+			continue
+		if g.hud.page != "play":
+			verify(false, g.hud.page)
+			break
+		var h = m.hero
+		var goal: Vector3 = m.objective()
+		var move = (goal - h.position).limit_length()
+		var gap = h.position.distance_to(goal)
+		if a.task[0] == "escort":
+			var u = m.roster[a.task[1]]
+			if u.position.distance_to(h.position) > 4.1:
+				move = h.position.direction_to(u.position)
+		elif a.task[0] == "order":
+			if m.ai.order != a.task[5]:
+				g.act("orders")
+		elif s.combat():
+			if h.hp < 55:
+				g.act("heal")
+			if a.task[0] != "escape":
+				var foe = m.ai.nearest(h, m.enemies, 60.)
+				if foe:
+					var dist = h.position.distance_to(foe.position)
+					if dist > 3.:
+						g.act("pilum")
+					elif h.cooldown < .1:
+						g.act("heavy" if h.stamina > 35 else "hit")
+					move = h.position.direction_to(foe.position) if dist > 1.3 else Vector3.ZERO
+		elif gap < 1.86:
+			g.act("use")
+			continue
+		m.simulate(1. / 60, move, false, g.cam)
+		if g.hud.page == "play":
+			g.cam.follow(m.hero, 1. / 60)
+			m.hud(g.hud, g.cam)
+	verify(g.hud.page == "laurels", "finish")
+	print("TOUR ", steps, " tasks ", turns, " councils ", pages, " ", checks, " FAILED ", failed)
+	g.music._exit_tree()
+	OS.delay_msec(130)
+	for i in range(8):
+		await process_frame
+	quit(int(failed > 0))

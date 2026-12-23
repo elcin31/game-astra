@@ -11,6 +11,8 @@ signal cue(id: String)
 signal transition(id: String)
 signal message(id: String)
 const Service = preload("res://game/service.gd")
+const Annals = preload("res://game/annals.gd")
+var arc
 var yard = preload("res://game/arena.gd").new()
 var drill = preload("res://game/drill.gd").new()
 var ai = Tactics.new()
@@ -74,6 +76,19 @@ func prepare(land, data: Dictionary = {}):
 		remove_child(navy)
 		navy.queue_free()
 		navy = null
+	if arc:
+		world.remove_child(world.zone)
+		world.zone.queue_free()
+		world.zone = null
+		arc = null
+	if data.has("session"):
+		story = data.session
+	elif data.has("saga"):
+		story.saga = data.saga.duplicate(true)
+	if story.saga.get("place", ""):
+		arc = Annals.new()
+		arc.populate(self, data)
+		return
 	var stage: int = data.get("stage", 0)
 	world.change(
 		stage in range(5, 9) or stage in range(15, 19),
@@ -223,6 +238,8 @@ func depart():
 
 
 func objective():
+	if arc:
+		return arc.objective(self)
 	if drill.current(self) in [1, 2, 3]:
 		return roster[2].position
 	if world.greek:
@@ -256,6 +273,9 @@ func vendor() -> int:
 
 
 func interact():
+	if arc:
+		arc.interact(self)
+		return
 	if yard.style >= 0:
 		return
 	if Jobs.nearby(self) != "":
@@ -426,6 +446,9 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		else:
 			hero.face(dir, dt)
 	lance.tick(dt)
+	if arc:
+		arc.tick(self, dt, cam)
+		return
 	if yard.style >= 0:
 		yard.tick(self, dt)
 		return
@@ -513,6 +536,9 @@ func hud(view, cam):
 	)
 	if yard.style >= 0:
 		view.quest = "task" + str(yard.style)
+	view.region = arc.title(view.options.english) if arc else ""
+	if arc:
+		view.quest = arc.goal(self, view.options.english)
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)
@@ -585,6 +611,8 @@ func hud(view, cam):
 			true
 		)
 	var d := roundi(hero.position.distance_to(p))
+	if arc and arc.task[0] in ["guard", "escape"]:
+		pin(view, cam, p + Vector3.UP * 2.7, view.GOLD, str(d) + " m", true)
 	if story.combat():
 		for e in enemies:
 			if (

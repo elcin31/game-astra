@@ -46,4 +46,7 @@ static func valid(data: Dictionary) -> bool:
 	for k in ["step", "senate", "trust", "fund"]:
 		if not a.get(k) is int or a[k] < 0 or a[k] > 999:
 			return false
-	return (a.place == "" and a.step == 0 and not a.battle) or data.stage == 24
+	return (
+		(a.place == "" and a.step == 0 and not a.battle)
+		or (data.stage == 24 and preload("res://game/books/catalog.gd").valid(a))
+	)

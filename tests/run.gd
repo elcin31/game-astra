@@ -331,6 +331,7 @@ func run():
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "chapter ending")
 	g.act("continue")
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "reload completed chapter")
+	expect(m.save(98 if recruit else 97),"chapter boundary for continued play")
 	if recruit:
 		expect(
 			m.story.service.id == identity and m.story.service.face[0] == 1,

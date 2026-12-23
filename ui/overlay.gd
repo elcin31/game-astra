@@ -15,6 +15,7 @@ var options
 var page := "title"
 var panel: VBoxContainer
 var focus_button: Button
+var region := ""
 var quest := ""
 var prompt := ""
 var stats := Vector2(100, 100)
@@ -222,23 +223,27 @@ func _draw():
 		r.size.x *= stats[i] / 100.
 		draw_rect(r, Color("d65346") if i == 0 else Color("e1b779"))
 	text_at(
-		word(
-			(
-				"dyrr"
-				if quest in ["q19", "q20"]
-				else (
-					"phar"
-					if quest in ["q22", "q23"]
+		(
+			region
+			if region
+			else word(
+				(
+					"dyrr"
+					if quest in ["q19", "q20"]
 					else (
-						"capital"
-						if quest in ["q15", "q16", "q17", "q18"]
+						"phar"
+						if quest in ["q22", "q23"]
 						else (
-							"port"
-							if sailing
+							"capital"
+							if quest in ["q15", "q16", "q17", "q18"]
 							else (
-								"fort"
-								if quest in ["q9", "q10", "q11", "q12"]
-								else "city" if quest in ["q5", "q6", "q7", "q8"] else "title"
+								"port"
+								if sailing
+								else (
+									"fort"
+									if quest in ["q9", "q10", "q11", "q12"]
+									else "city" if quest in ["q5", "q6", "q7", "q8"] else "title"
+								)
 							)
 						)
 					)

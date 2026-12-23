@@ -86,9 +86,15 @@ func show(id: String, view, config, story, num: int):
 				and data.stage not in [15, 16, 17]
 			):
 				ui.button("armoury")
-			for key in [
-				"journal", "tasks", "inventory", "save", "slots", "settings", "guide", "leave"
-			]:
+			if data.saga.get("place", ""):
+				ui.button("atlas", "Chronicle and atlas" if opts.english else "Хроника и атлас")
+			for key in (
+				["inventory", "save", "slots", "settings", "guide", "leave"]
+				if data.saga.get("place", "")
+				else [
+					"journal", "tasks", "inventory", "save", "slots", "settings", "guide", "leave"
+				]
+			):
 				ui.button(key)
 		"confirm":
 			ui.label(id)
@@ -240,7 +246,14 @@ func show(id: String, view, config, story, num: int):
 								(
 									s.get("service", {}).get("name", "")
 									+ "   "
-									+ text("q" + str(s.stage))
+									+ (
+										(
+											preload("res://game/books/catalog.gd")
+											. scene(s.saga.place)[5][int(opts.english)]
+										)
+										if s.get("saga", {}).get("place", "")
+										else text("q" + str(s.stage))
+									)
 								)
 								. left(48)
 							)
@@ -371,7 +384,9 @@ func show(id: String, view, config, story, num: int):
 		"chapter":
 			heading("pharsalustitle")
 			ui.label("routed")
-			ui.label("ending", 20, true, ui.GOLD)
+			ui.button(
+				"sail_east", "II   /   Alexandria" if opts.english else "II   /   Александрия"
+			)
 			ui.button("journal")
 			ui.button("fresh", "new")
 			ui.button("leave")

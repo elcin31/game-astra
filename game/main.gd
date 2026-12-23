@@ -56,6 +56,9 @@ func resized():
 
 
 func page(id: String):
+	if mission.arc and id in ["arrival", "debate", "evidence", "laurels", "atlas"]:
+		preload("res://ui/annals.gd").show(self, id)
+		return
 	if id in ["emporium", "commission", "inventory", "map", "tasks"]:
 		quarter.open(self, id)
 		return
@@ -115,6 +118,9 @@ func launch(data: Dictionary = {}):
 	if not data:
 		mission.checkpoint()
 	options.apply(world)
+	if mission.arc:
+		page("laurels" if mission.story.saga.get("done", false) else "play")
+		return
 	page(
 		(
 			{
@@ -172,6 +178,29 @@ func stop_probe():
 
 
 func act(id: String):
+	if id == "sail_east" and hud.page == "chapter":
+		mission.Annals.travel(mission, "nile")
+		return
+	if mission.arc:
+		if id == "record" and hud.page == "evidence":
+			mission.arc.advance(mission)
+			return
+		if id in ["vote0", "vote1"] and hud.page == "debate":
+			mission.arc.choose(mission, int(id.right(1)))
+			return
+		if id == "atlas":
+			page("atlas")
+			return
+		if id.begins_with("replay") and hud.page == "atlas":
+			var entry = mission.story.read_slot(100 + int(id.substr(6)), mission.ROSTER_SIZE)
+			if entry:
+				launch(entry)
+				page("arrival")
+			return
+		if id == "escape" and hud.page in ["atlas", "debate", "evidence", "laurels"]:
+			if hud.page != "laurels":
+				page("pause" if hud.page == "atlas" else "play")
+			return
 	if hud.page == "cinema":
 		if id in ["escape", "skip"]:
 			director.finish(self)
