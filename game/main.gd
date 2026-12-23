@@ -49,13 +49,13 @@ func page(id:String):
 	elif id=="title":
 		intro_time=0.
 		title_camera()
-	elif id in ["brief","parley"]:
+	elif id in ["brief","parley","market","council"]:
 		mission.hero.picture.hide()
-		var other=mission.leader if id=="brief" else mission.enemies[0]
+		var other=mission.forum.objective(mission) if world.town else (mission.leader if id=="brief" else mission.enemies[0])
 		other.rotation.y=PI
-		cam.position=other.position+Vector3(-.72,1.58,2.4)
+		cam.position=other.position+Vector3(-.54,1.66,2.61)
 		cam.fov=46
-		cam.look_at(other.position+Vector3.UP*.96)
+		cam.look_at(other.position+Vector3.UP*1.16)
 	elif id=="end":
 		cam.position=Vector3(-4,3.8,-18)
 		cam.look_at(Vector3(3,1.3,-36))
@@ -69,14 +69,15 @@ func launch(data:Dictionary={}):
 	mission.prepare(world,data)
 	cam.reset(mission.hero.rotation.y)
 	if not data:mission.checkpoint()
-	page("end" if mission.story.stage==4 else "play")
+	options.apply(world)
+	page({4:"end",8:"finale"}.get(mission.story.stage,"play"))
 
 func act(id:String):
 	if id=="escape":
 		match hud.page:
 			"play":page("pause")
-			"pause","brief","parley":page("play")
-			"lost","end","title":return
+			"pause","brief","parley","market","council":page("play")
+			"lost","end","finale","title":return
 			_:page(menu.parent)
 		return
 	if id.begins_with("load") or id=="continue":
@@ -89,6 +90,11 @@ func act(id:String):
 		hud.toast("saved" if ok else "failed")
 		return
 	match id:
+		"onward":
+			mission.onward()
+			options.apply(world)
+			cam.reset(0.)
+			page("play")
 		"start":
 			if mission.story.read_slot(0,mission.ROSTER_SIZE):page("confirm")
 			else:launch()
@@ -96,6 +102,7 @@ func act(id:String):
 		"leave":
 			if hud.page=="pause":mission.checkpoint()
 			mission.prepare(world)
+			options.apply(world)
 			page("title")
 		"back":page(menu.parent)
 		"settings","guide","save","slots","pause","journal","play":
@@ -128,11 +135,16 @@ func _notification(what):
 
 func _process(dt):
 	if paused:return
-	music.mix(dt,mission.hero.position.z,mission.story.stage==2 and hud.page=="play",options.volume)
+	music.mix(dt,60. if world.town else mission.hero.position.z,mission.story.stage==2 and hud.page=="play",options.volume)
 	if hud.page=="title":
 		intro_time+=dt
 		title_camera()
 		mission.hero.motion.animate(mission.hero,dt,0.)
+	elif hud.page in ["brief","parley","market","council"]:
+		var other=mission.forum.objective(mission) if world.town else (mission.leader if hud.page=="brief" else mission.enemies[0])
+		other.motion.animate(other,dt,0)
+		other.motion.body.get_node("Head").rotation.x=.075*sin(other.motion.timer*4.4)
+		other.motion.arm.rotation.x=.1+.19*sin(other.motion.timer*2.7)
 	elif hud.page=="play":
 		options.sample(dt,world)
 		mission.hud(hud,cam)

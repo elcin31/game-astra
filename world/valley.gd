@@ -4,6 +4,9 @@ var cloth := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[GPUParticles3D] = []
+var zone:Node3D
+var town:=false
+var land := ShaderMaterial.new()
 var env := Environment.new()
 
 func _ready():
@@ -36,19 +39,42 @@ func _ready():
 	sun.directional_shadow_max_distance = 42
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.shadow_bias = .055
-	var land := ShaderMaterial.new()
 	land.shader = preload("res://world/land.gdshader")
 	land.set_shader_parameter("grain",GRAIN)
 	cloth = land.duplicate()
 	cloth.set_shader_parameter("actor",true)
-	var map = preload("res://art/valley.glb").instantiate()
-	add_child(map)
+	change(false)
+
+func change(city:bool):
+	if zone and town==city:return
+	town=city
+	if zone:
+		remove_child(zone)
+		zone.queue_free()
+	tufts.clear()
+	fires.clear()
+	zone=Node3D.new()
+	add_child(zone)
+	var scene:PackedScene=load("res://art/forum.glb" if town else "res://art/valley.glb")
+	var map=scene.instantiate()
+	env.fog_density=.007 if town else .010
+	sun.position=Vector3(12,21,5) if town else Vector3(14,12,-24)
+	sun.look_at(Vector3.ZERO)
+	zone.add_child(map)
 	for item in map.get_children():
 		item.material_override = land
 		if item.name in ["Apennines","Gravel","Earth"]:
 			item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if item.name == "Gravel":
 			item.visibility_range_end = 33
+	if town:
+		for side in [-1,1]:
+			box(Vector3(10.43*side,2,-2),Vector3(1,4,36))
+			for j in range(3):box(Vector3(side*8.81,1,-j*8+5.19),Vector3(2.46,2,4.35))
+		box(Vector3(0,1.1,-3),Vector3(4.1,2.2,4.1))
+		box(Vector3(0,2,-17.5),Vector3(24,4,1))
+		box(Vector3(0,2,13.2),Vector3(24,4,1))
+		return
 	var grass = land.duplicate()
 	grass.set_shader_parameter("grass",true)
 	map.get_node("Tuft").hide()
@@ -72,7 +98,7 @@ func _ready():
 			bunch.material_override = grass
 			bunch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			bunch.visibility_range_end = 31
-			add_child(bunch)
+			zone.add_child(bunch)
 	var river := MeshInstance3D.new()
 	var surface := PlaneMesh.new()
 	surface.size = Vector2(110,9)
@@ -84,7 +110,7 @@ func _ready():
 	mat.set_shader_parameter("flow", GRAIN)
 	river.material_override = mat
 	river.position = Vector3(0,-.224,-16)
-	add_child(river)
+	zone.add_child(river)
 	# Obstacles and camera blockers use the same static collision layer.
 	for s in [-1,1]:
 		for z in [13,6,-1,-7]:
@@ -107,7 +133,7 @@ func box(p: Vector3,size_v: Vector3):
 	shape.shape.size = size_v
 	obstacle.position = p
 	obstacle.add_child(shape)
-	add_child(obstacle)
+	zone.add_child(obstacle)
 
 func fire(p:Vector3):
 	var fx:= GPUParticles3D.new()
@@ -140,5 +166,5 @@ func fire(p:Vector3):
 	fx.lifetime = .66
 	fx.preprocess = .7
 	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(fx)
+	zone.add_child(fx)
 	fires.append(fx)

@@ -16,9 +16,8 @@ var enemies:Array=[]
 var hero
 var leader
 var world
-var marker:Node3D
+var forum=preload("res://game/forum.gd").new()
 var prompt:=""
-var locked_enemy
 var backed:=false
 
 func add_unit(kind,p,i):
@@ -41,16 +40,19 @@ func prepare(land,data:Dictionary={}):
 	roster=[]
 	friends=[]
 	enemies=[]
-	hero=add_unit("lucius",Vector3(0,0,7),0)
-	leader=add_unit("tribune",Vector3(1.08,0,-.8),7)
-	leader.rotation.y=PI
-	for i in range(6):
-		var x:float=1.81 if i%2 else -1.81
-		var z:float=[-3.1,-3.1,11.6,12.,-6.,-6.][i]
-		add_unit("guard",Vector3(x,0,z),i+1)
-	for i in range(3):add_unit("raider",Vector3([0.,-2.,2.][i],0,-25-i*.81),8+i)
+	world.change(data.get("stage",0)>=Campaign.Stage.COUNCIL)
+	if world.town:forum.populate(self)
+	else:
+		hero=add_unit("lucius",Vector3(0,0,7),0)
+		leader=add_unit("tribune",Vector3(1.08,0,-.8),7)
+		leader.rotation.y=PI
+		for i in range(6):
+			var x:float=1.81 if i%2 else -1.81
+			var z:float=[-3.1,-3.1,11.6,12.,-6.,-6.][i]
+			add_unit("guard",Vector3(x,0,z),i+1)
+		for i in range(3):add_unit("raider",Vector3([0.,-2.,2.][i],0,-25-i*.81),8+i)
 	assert(roster.size()==ROSTER_SIZE)
-	if data:
+	if data and not data.has("new_map"):
 		story.restore(data,roster)
 		ai.command(data.order,data.anchor)
 	prompt=""
@@ -62,7 +64,16 @@ func save(slot:=0)->bool:
 func checkpoint():
 	if not save():message.emit("failed")
 
+func onward():
+	if story.stage!=Campaign.Stage.END:return
+	var state=story
+	prepare(world,{"stage":Campaign.Stage.COUNCIL,"new_map":true})
+	story=state
+	story.stage=Campaign.Stage.COUNCIL
+	checkpoint()
+
 func objective():
+	if world.town:return forum.objective(self).position
 	match story.stage:
 		Campaign.Stage.CAMP:return leader.position
 		Campaign.Stage.BRIDGE:return enemies[0].position
@@ -72,6 +83,9 @@ func objective():
 	return SIGNAL
 
 func interact():
+	if world.town:
+		forum.interact(self)
+		return
 	if not story.herbs and hero.position.distance_to(SUPPLY)<2.:
 		story.herbs=true
 		story.bandages+=1
@@ -89,6 +103,8 @@ func interact():
 
 func act(id:String,dir:Vector3,cam):
 	match id:
+		"charter","levy","trade","portion","seize":
+			if world.town:forum.choose(self,id)
 		"use":interact()
 		"men","pay":
 			if hero.position.distance_to(leader.position)>2.65:return
@@ -125,6 +141,9 @@ func simulate(dt:float,dir:Vector3,guarding:bool,cam):
 	if hero.cooldown<=.17 and hero.evade<=0:
 		if cam.locked or hero.block:hero.face(Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),dt)
 		else:hero.face(dir,dt)
+	if world.town:
+		forum.simulate(self,dt)
+		return
 	var group:Array=friends if story.escort else [hero]
 	for u in roster:
 		if u==leader:
@@ -164,7 +183,7 @@ func hud(view,cam):
 	view.stats=Vector2(hero.hp,hero.stamina)
 	view.med=story.bandages
 	view.order=""
-	if story.escort:
+	if story.escort and not world.town:
 		var alive:=int(friends[1].hp>0)+int(friends[2].hp>0)
 		view.order=view.word("ally")+"  "+str(alive)+"   /   "+view.word("o"+str(ai.order))
 	view.prompt=prompt
@@ -176,5 +195,5 @@ func hud(view,cam):
 			if e.hp>0:pin(view,cam,e.position+Vector3.UP*2.08,Color.CRIMSON if e.windup>0 else Color.CORAL,("!  " if e.windup>0 else "")+str(e.hp),true)
 	else:
 		pin(view,cam,p+Vector3.UP*2.37,view.GOLD,("%d "%d)+view.word("meter") if d>2 else "",true)
-	if not story.herbs and hero.position.distance_to(SUPPLY)<9.:
+	if not world.town and not story.herbs and hero.position.distance_to(SUPPLY)<9.:
 		pin(view,cam,SUPPLY+Vector3.UP*1.14,Color.LIGHT_GREEN,"+",false)

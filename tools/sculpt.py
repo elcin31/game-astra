@@ -66,53 +66,92 @@ gold='edb75d'; brass='b77334'; trim='ffdb87'; leather='542d23'; iron='535459'; s
 def soldier(kind):
     officer=kind=='tribune'; enemy=kind=='raider'; hero=kind=='lucius'
     red='9c1724' if not enemy else '244966'
-    skin=['c1835d','ad6b49','d29365','bf7b53'][['lucius','tribune','guard','raider'].index(kind)]
+    civil=kind in ['baker','delegate','citizen']
+    skin={'lucius':'be835d','tribune':'b97c56','guard':'d29365','raider':'bf7b53','baker':'bc7956','delegate':'d49972','citizen':'ac6e47'}[kind]
+    if civil:red={'baker':'9c673b','delegate':'ebd8b2','citizen':'56867b'}[kind]
     # Tunic, mail cuirass, doubled shoulder pieces and cingulum
     lathe(0,0,[(.64,.265,.196),(.69,.256,.183),(1.05,.17,.12)],red,20)
     lathe(0,0,[(.65,.266,.197),(.669,.264,.196)],brass,20)
-    lathe(0,0,[(.84,.224,.16),(1.07,.167,.129),(1.32,.236,.153),(1.425,.209,.118),(1.47,.112,.1)],brass if officer else iron,20)
-    for i in range(22):
-        t=tau*i/22
-        def strip(h,r,s):return [(r*cos(t+j),s*sin(t+j),h) for j in [-.125,.125]]
-        join(strip(.72+.016*cos(t*5),.265,.19),strip(.97,.2,.16),leather,False)
-        join(strip(.736+.016*cos(t*5),.266,.191),strip(.753+.016*cos(t*5),.264,.19),gold,False)
-    for h,c in [(1.0,brass),(1.023,leather),(1.074,gold)]:
-        lathe(0,0,[(h,.19,.15),(h+.024,.188,.149)],c,16)
-    slab((0,.15,1.05),(.115,.023,.074),gold)
-    for s in [-1,1]:
-        ell((s*.193,0,1.414),(.111,.162,.065),iron,10,4)
-        rod((s*.18,.12,1.41),(s*.14,.16,1.34),.043,gold)
-        rod((s*.18,.138,1.39),(s*.14,.165,1.341),.023,trim)
-    rod((-.185,.104,1.42),(.18,.14,1.05),.036,leather,6)
+    if civil:
+        lathe(0,0,[(.62,.282,.217),(.86,.248,.197),(1.05,.186,.149),(1.16,.22,.172),(1.39,.245,.144),(1.46,.11,.11)],red,18)
+        for t in range(13):
+            a=t*tau/13
+            rod((.274*cos(a),.21*sin(a),.64),(.18*cos(a),.14*sin(a),1.04),.026,tint(red,.85),5,.013)
+        lathe(0,0,[(1.021,.213,.16),(1.078,.214,.167)],leather,18)
+        if kind=='delegate':
+            for j in range(5):rod((-.231,.121,1.426-j*.023),(.168,.131,1.149-j*.027),.052,tint(red,.83+j*.048),8)
+            rod((-.244,.15,1.33),(.157,.173,1.032),.025,'772035',8)
+        elif kind=='baker':
+            slab((0,.19,.897),(.323,.021,.461),'e3cb9c')
+            for j in range(4):slab((0,.203,.724+j*.017),(.315,.006,.007),'874720')
+    else:
+        lathe(0,0,[(.84,.224,.16),(1.07,.167,.129),(1.32,.236,.153),(1.425,.209,.118),(1.47,.112,.1)],brass if officer else iron,20)
+        for i in range(22):
+            t=tau*i/22
+            def strip(h,r,s):return [(r*cos(t+j),s*sin(t+j),h) for j in [-.125,.125]]
+            join(strip(.72+.016*cos(t*5),.265,.19),strip(.97,.2,.16),leather,False)
+            join(strip(.736+.016*cos(t*5),.266,.191),strip(.753+.016*cos(t*5),.264,.19),gold,False)
+        for h,c in [(1.0,brass),(1.023,leather),(1.074,gold)]:
+            lathe(0,0,[(h,.19,.15),(h+.024,.188,.149)],c,16)
+        slab((0,.15,1.05),(.115,.023,.074),gold)
+        for s in [-1,1]:
+            ell((s*.193,0,1.414),(.111,.162,.065),iron,10,4)
+            rod((s*.18,.12,1.41),(s*.14,.16,1.34),.043,gold)
+            rod((s*.18,.138,1.39),(s*.14,.165,1.341),.023,trim)
+        rod((-.185,.104,1.42),(.18,.14,1.05),.036,leather,6)
+        for i in range(11):
+            a=i*pi/10
+            ell((.196*cos(a),.155*sin(a),1.052),(.012,.012,.013),gold,5,3)
+        for side in (-1,1):
+            for i in range(3):
+                rod((side*.065,.139,1.343-i*.033),(side*.154,.109,1.347-i*.043),.011,brass if officer else silver,6)
+            rod((side*.196,-.134,1.39),(side*.103,-.154,1.08),.018,leather,6)
     rod((0,0,1.4),(0,0,1.58),.092,skin,10)
     if hero or officer:
         for i in range(3):ell((0,-.041,1.44+i*.023),(.25-i*.03,.168-i*.011,.054),red,16,4)
     body=finish('Body',(0,0,1))
     # Head, nose, jaw, cheeks, eyes, brows and bronze Montefortino-style helmet
-    lathe(0,0,[(1.495,.056,.068,.05),(1.54,.086,.099,.026),(1.64,.112,.117,.01),(1.741,.103,.106),(1.78,.06,.074)],skin,14)
+    jaw=.092 if officer or kind=='baker' else (.079 if enemy else .083)
+    lathe(0,0,[(1.485,jaw*.48,.042,.071),(1.502,jaw*.83,.067,.057),(1.538,jaw,.088,.035),(1.573,.098,.105,.019),(1.607,.111,.117,.012),(1.648,.109,.114,.011),(1.68,.112,.121,.011),(1.74,.102,.107),(1.782,.065,.066)],skin,18)
     lathe(0,.122,[(1.575,.019,.018),(1.59,.021,.032),(1.66,.011,.009)],skin,6)
     for s in [-1,1]:
-        ell((s*.046,.117,1.628),(.022,.007,.006),black,6,3)
+        ell((s*.046,.118,1.628),(.022,.007,.009),tint(skin,.53),8,4)
+        ell((s*.046,.122,1.627),(.017,.005,.005),'ebd0ab',8,3)
+        ell((s*.044,.126,1.627),(.006,.004,.006),black,6,3)
+        rod((s*.023,.122,1.607),(s*.058,.105,1.56),.003,tint(skin,.71),5)
         rod((s*.022,.128,1.643),(s*.076,.103,1.653),.007,black,5)
         ell((s*.104,0,1.6),(.023,.026,.046),skin,6,4)
     rod((-.027,.123,1.548),(.027,.123,1.548),.004,'73362d',5)
+    if kind in ['raider','baker']:
+        beard='4a3127'
+        lathe(0,.067,[(1.472,.047,.049),(1.524,.083,.061),(1.544,.073,.051)],beard,12)
+        for sign in (-1,1):
+            rod((0,.132,1.562),(sign*.061,.106,1.533),.01,beard,6)
+            rod((sign*.062,.078,1.51),(sign*.093,.052,1.605),.027,beard,7)
+    if civil:
+        hair='82736b' if kind=='delegate' else '3f2921'
+        ell((0,-.013,1.721),(.12,.133,.097),hair,13,6)
+        for j in range(13):
+            a=j*tau/13
+            ell((.095*cos(a),.106*sin(a),1.664+.042*sin(a)),(.032,.035,.057),hair,7,4)
     metal=gold if officer or hero else '998265'
-    lathe(0,0,[(1.664,.135,.152),(1.713,.132,.149),(1.777,.105,.119),(1.817,.06,.076),(1.83,.026,.026)],metal,18)
-    for h,c in [(1.658,leather),(1.669,trim),(1.69,brass)]:
-        lathe(0,0,[(h,.14,.16),(h+.011,.138,.159)],c,18)
-    lathe(0,-.063,[(1.622,.133,.16),(1.655,.129,.135)],metal,14)
-    for s in [-1,1]:
-        rod((s*.112,.055,1.67),(s*.089,.073,1.52),.043,metal,6,.026)
-        ell((s*.142,.052,1.629),(.01,.014,.014),trim,6,3)
-    rod((0,0,1.811),(0,0,1.879),.032,brass)
-    if hero or officer:
-        for i in range(26):
-            t=(i/25-.61)*2.1
-            r=.34+.009*sin(2*i)
-            a=(0,sin(t)*.18,1.69+cos(t)*.18)
-            b=(0,sin(t)*r,1.69+cos(t)*r)
-            rod(a,b,.025,pick([red,'801222','b52623']),5,.036)
-            ell(a,(.034,.024,.021),gold,6,3)
+    if not civil:
+        lathe(0,0,[(1.664,.135,.152),(1.713,.132,.149),(1.777,.105,.119),(1.817,.06,.076),(1.83,.026,.026)],metal,18)
+        for h,c in [(1.658,leather),(1.669,trim),(1.69,brass)]:
+            lathe(0,0,[(h,.14,.16),(h+.011,.138,.159)],c,18)
+        lathe(0,-.063,[(1.622,.133,.16),(1.655,.129,.135)],metal,14)
+        for s in [-1,1]:
+            rod((s*.112,.055,1.67),(s*.089,.073,1.52),.043,metal,6,.026)
+            ell((s*.142,.052,1.629),(.01,.014,.014),trim,6,3)
+        rod((0,0,1.811),(0,0,1.879),.032,brass)
+        if hero or officer:
+            for i in range(26):
+                t=(i/25-.61)*2.1
+                r=.34+.009*sin(2*i)
+                a=(0,sin(t)*.18,1.69+cos(t)*.18)
+                b=(0,sin(t)*r,1.69+cos(t)*r)
+                rod(a,b,.025,pick([red,'801222','b52623']),5,.036)
+                ell(a,(.034,.024,.021),gold,6,3)
     finish('Head',(0,0,1.49),body)
     if hero or officer:
         last=None
@@ -126,6 +165,18 @@ def soldier(kind):
                 for i in range(1,len(row)):
                     face([row[i-1],row[i],last[i],last[i-1]],tint(gold if i in (2,23) or j==9 else red,.92+.31*cos(i*1.45)))
             last=row
+        # Embroidered palmettes follow the folds in the mantle.
+        def thread(u,v):
+            return u*(.212+.105*v),-.142-v*.171+.026*cos(u*17+v*1.1)+.056*u*u,1.463-v*(.92-.13*u*u+.035*sin(6*u))
+        for sign in (-1,1):
+            for j in range(6):
+                a=.27+j*.046
+                face([thread(sign*.07,a+.088),thread(sign*(.75-j*.065),a),thread(sign*.158,a+.116)],gold)
+            for i in range(16):
+                u=sign*(i/16)
+                rod(thread(u,.77),thread(u+sign*.063,.77),.004,trim,4)
+        for j in range(10):
+            rod(thread(0,.292+j*.035),thread(0,.33+j*.035),.014,gold,6)
         finish('Cloak',(0,-.14,1.46),body)
     for s,key in [(-1,'L'),(1,'R')]:
         x=s*.112
@@ -142,6 +193,11 @@ def soldier(kind):
         rod((x,0,1.221),(x,.006,1.07),.077,skin,9,.055)
         rod((x,0,1.22),(x,0,1.234),.083,gold,9)
         arm=finish('Arm'+key,(s*.23,0,1.399),body)
+        if civil:
+            rod((x,0,1.079),(x,.044,.85),.063,skin,8,.041)
+            ell((x,.045,.821),(.049,.044,.072),skin,8,4)
+            finish('Hand'+key,(x,.006,1.07),arm)
+            continue
         rod((x,0,1.079),(x,.237,.996),.067,skin,8,.041)
         rod((x,.079,1.052),(x,.212,1.005),.068,leather,8,.053)
         rod((x,.2,1.009),(x,.22,1),.059,brass,8)
@@ -169,7 +225,7 @@ def soldier(kind):
             rod((x,.403,.57),(x,.403,1.43),.022,gold)
         finish('Hand'+key,(x,.006,1.07),arm)
     export(kind)
-for k in ['guard','raider','lucius','tribune']:soldier(k)
+for k in ['guard','raider','lucius','tribune','delegate','citizen','baker']:soldier(k)
 wood='71442b'; light='ab7140'; dark='4d3025'; linen='c99969'; wine='a22028'
 def hill(x,y):
     side=max(0,abs(x)-12,abs(y-13)-31)
@@ -208,10 +264,16 @@ def tree(x,y,s,pine):
             h=U(4.4,5.25)
             rod(p(0,0,U(2.2,3.75)),p(a,b,h),.106*s,wood,5,.042*s)
             ell(p(a,b,h),(1.6*s,1.46*s,.84*s),pick(['34452a','464f25','555922','63652c']),8,4)
+        for i in range(14):
+            a=i*tau/14
+            ell(p(2.17*cos(a),2.17*sin(a),U(4.54,5.76)),(.96*s,.88*s,.63*s),pick(['556633','314329','7a803b']),6,3)
         ell(p(0,0,5.34),(2*s,1.94*s,1*s),'56602d',9,4)
     else:
+        for i in range(8):
+            a=i*tau/8
+            ell(p(.35*cos(a),.35*sin(a),U(2.38,3.54)),(.34*s,.31*s,1.36*s),pick(['374925','2b3f24','455530']),5,3)
         lathe(x,y,[(z+h*s,r*s,r*s) for h,r in [(1,.21),(1.6,.6),(3,.54),(4,.43),(5.4,.2),(6,.01)]],pick(['203326','2e422e','384929']),9)
-for i in range(275):
+for i in range(160):
     x=pick([-1,1])*U(13.5,46);y=U(-22,56)
     if abs(y-16)<4.7:continue
     tree(x,y,U(.58,1.69),i%4==0)
@@ -237,6 +299,10 @@ for s in [-1,1]:
     for h in [.46,.91]:rod((s*1.64,11.56,h),(s*1.64,20.44,h),.073,light)
 finish('Pons')
 def tent(x,y,s):
+    for sy in (-1,1):
+        for sx in (-1,1):
+            rod((x+sx*1.72,y+sy*2.08,.88),(x+sx*2.23,y+sy*2.56,.09),.016,linen,5)
+            rod((x+sx*2.23,y+sy*2.56,0),(x+sx*2.23,y+sy*2.56,.19),.04,wood,5)
     for i in range(6):
         a=y-2.1+i*.7;b=a+.7
         for sign in [-1,1]:
@@ -319,3 +385,122 @@ for i in range(26):
     face([(x-.026,y,0),(x+.026,y+.014,0),(x+U(-.12,.13),y+U(-.14,.14),h)],pick(['af9e42','797a36','777337','d4ad55','a4a345']))
 finish('Tuft')
 export('valley')
+# Ariminum. A compact, fictional reconstruction of a late-Republican forum.
+stone='c9af84'; pale='ecd5ac'; terra='aa4f34'
+def column(x,y,z,h,r):
+    lathe(x,y,[(z,r*1.35,r*1.35),(z+.18,r*1.25,r*1.25),(z+.26,r,r),(z+h-.33,r*.84,r*.84),(z+h-.19,r*1.27,r*1.27),(z+h,r*1.27,r*1.27)],pale,14)
+    for t in range(10):
+        a=t*tau/10
+        rod((x+cos(a)*r,y+sin(a)*r,z+.32),(x+cos(a)*r*.85,y+sin(a)*r*.85,z+h-.33),.028,stone,4)
+    slab((x,y,z+h),(.98,.98,.12),pale)
+    for q in [.26,h-.31]:
+        rod((x,y,z+q),(x,y,z+q+.049),r*1.18,brass,14)
+def amphora(x,y,z,c):
+    lathe(x,y,[(z,.15,.15),(z+.39,.255,.255),(z+.58,.19,.19),(z+.67,.091,.091),(z+.77,.085,.085),(z+.81,.12,.12)],c,12)
+    rod((x,y,z+.804),(x,y,z+.815),.089,black,12)
+    for d in [-1,1]:
+        rod((x+d*.192,y,z+.54),(x+d*.13,y,z+.74),.027,c)
+        rod((x+d*.13,y,z+.74),(x+d*.085,y,z+.73),.023,c)
+for j in range(-22,36):
+    for i in range(-20,21):
+        x=i*1.18+.59*(j%2)
+        y=j*.88
+        slab((x,y,-.066),(1.172,.874,.123),tint('b19a79' if abs(x)>6 else 'ceb28b',U(.89,1.08)))
+slab((0,0,-.17),(55,68,.22),'665043')
+finish('Pavement')
+for d in (-1,1):
+    for i in range(7):
+        y=-13+i*5.67
+        x=15.5*d
+        h=pick([6.7,7.2,8.3,9.3])
+        slab((x,y,h*.5),(5.5,5.63,h),pick(['d49256','d1a26d','c47253','e7c89c','d8ac78']))
+        slab((x,y,.78),(5.56,5.67,1.56),pick(['a24b38','7e4835','88442d']))
+        for ht in [1.53,4.27,h-.25]:
+            slab((x,y,ht),(5.95,5.74,.19),pale)
+        # Roof ridges, ceramic imbrices, wooden shutters, lintels
+        for sign in (-1,1):
+            X=x+sign*3.23
+            face([(X,y-2.95,h),(X,y+2.95,h),(x,y+2.95,h+1.12),(x,y-2.95,h+1.12)],terra)
+            for k in range(20):
+                Y=y-2.87+k*.302
+                rod((X,Y,h),(x,Y,h+1.13),.082,'b86841',6)
+        for z in [1.4,5.49]:
+            for sy in (-1,1):
+                X=x-2.78*d;Y=y+sy*1.25
+                slab((X,Y,z),(.15,1.49,2.77 if z<2 else 1.68),dark)
+                slab((X-.19*d,Y,z+(1.44 if z<2 else .93)),(.52,1.86,.22),light)
+                for a in [-1,1]:
+                    slab((X-.06*d,Y+a*.86,z),(.27,.21,2.8 if z<2 else 1.71),wood)
+                if z>2:
+                    for m in range(5):slab((X-.08*d,Y-.56+m*.26,z),(.16,.18,1.36),pick([wood,light]))
+        if i%2==0:
+            slab((d*12.1,y,4.42),(1.44,4.5,.23),wood)
+            for j in range(15):rod((d*11.39,y-2.2+.31*j,4.51),(d*11.39,y-2.2+.31*j,5.36),.047,wood,5)
+            slab((d*11.4,y,5.4),(.151,4.59,.138),wood)
+        column(d*10.47,y-2.6,0,3.54,.285)
+        column(d*10.47,y+.19,0,3.54,.285)
+    slab((11.79*d,3,3.72),(3.36,40,.34),stone)
+    slab((11.79*d,3,3.96),(3.62,40,.15),terra)
+finish('Porticus')
+for i in range(9):
+    slab((0,23, .102+i*.205),(15.7-.41*i,12-.47*i,.211),stone)
+for x in [-5,-3,-1,1,3,5]:
+    column(x,19.65,1.845,6.6,.41)
+for d in [-1,1]:
+    for j in range(4):column(d*5,21.64+j*2,1.845,6.6,.41)
+    tree(d*9.15,18,1.61,False)
+    tree(d*8,22,1.94,True)
+slab((0,24,5.12),(9.42,5,6.74),stone)
+slab((0,21.43,4.55),(3.26,.24,5.52),dark)
+for i in range(6):
+    for j in range(7):
+        ell((-1.34+.53*i,21.28,2.21+j*.77),(.077,.061,.077),gold,6,3)
+for h,c,w in [(8.54,pale,11.86),(8.88,terra,11.68),(9.14,pale,12.02),(9.32,stone,12.37)]:
+    slab((0,24,h),(w,10.36,.27),c)
+for i in range(18):slab((i*.65-5.48,18.75,8.88),(.197,.2,.39),pale)
+face([(-6.19,18.83,9.42),(6.19,18.83,9.42),(0,18.83,11.97)],'923e27')
+for s in [-1,1]:
+    rod((s*6.37,18.73,9.38),(0,18.73,12),.217,pale,6)
+    face([(s*6.37,18.74,9.38),(s*6.37,29.3,9.38),(0,29.3,12),(0,18.74,12)],terra)
+    for j in range(7):
+        face([(0,18.7,10.3),(s*3.19,18.7,9.77),(s*(3-j*.36),18.7,9.8+j*.143)],brass)
+    for i in range(10):
+        a=i*.19
+        rod((s*(1.9+a),18.68,9.59),(s*(2.44+a*.34),18.68,10.37-.27*a),.095,gold,5)
+ell((0,18.59,10.56),(.746,.22,.746),gold,16,6)
+finish('Aedes')
+for d in [-1,1]:
+    for j in range(3):
+        x=d*8.81;y=j*8-5.19
+        for side in (-1,1):
+            for v in [-1,1]:
+                rod((x+side*1.08,y+v*1.99,0),(x+side*1.08,y+v*1.99,2.76),.066,wood)
+        for i in range(10):
+            a=y-2.25+i*.45
+            c=pale if i%2 else pick(['932923','94321c']) if d<0 else '375952'
+            face([(x-1.42,a,2.53),(x-1.42,a+.45,2.53),(x+1.42,a+.45,2.94),(x+1.42,a,2.94)],c)
+            X=x-d*1.42;Z=2.53 if d>0 else 2.94
+            face([(X,a,Z),(X,a+.45,Z),(X,a+.45,Z-.22),(X,a+.22,Z-.322),(X,a,Z-.22)],c)
+        for i in range(5):slab((x-.6*d,y,.62+.071*i),(.88,3.81,.062),wood)
+        for v in [-1,1]:slab((x-.6*d,y+v*1.69,.41),(.31,.18,.82),dark)
+        if j==1 or j==0:
+            for a in range(3):
+                for b in range(11):
+                    ell((x-d*.86+a*.25,y-1.6+b*.315,.99+U(0,.067)),(.155,.142,.094),pick(['c17d3b','e9b869'] if j==1 else ['8c331d','b4511f','688133']),7,4)
+        else:
+            for a in range(6):amphora(x-.62*d,y-1.6+a*.627,.95,pick([terra,linen]))
+        for i in range(3):amphora(x-1.04*d,y-2.68+i*.061,0,pick([terra,linen]))
+finish('Macellum')
+# Back street and small stone fountain
+for i in range(-3,4):
+    slab((i*5.6,-16,3),(5.59,4,6),pick([pale,stone,linen]))
+    slab((i*5.6,-16,6.11),(5.7,4.64,.42),terra)
+    slab((i*5.6,-13.93,1.72),(2.36,.24,3.45),dark)
+    column(i*5.6+2.6,-13,0,5.7,.37)
+lathe(0,3,[(.01,2.21,2.21),(.31,2,2),(.56,2,2),(.62,2.09,2.09)],stone,16)
+rod((0,3,.62),(0,3,.641),1.85,'438c8a',16)
+lathe(0,3,[(.63,.66,.66),(.86,.61,.61),(1.51,.27,.27),(1.83,.89,.89),(1.96,.97,.97)],pale,14)
+rod((0,3,1.96),(0,3,1.98),.82,'5fada6',16)
+ell((0,3,2.12),(.26,.26,.26),gold,10,5)
+finish('Fons')
+export('forum')

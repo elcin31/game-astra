@@ -55,7 +55,7 @@ func think(u,foes:Array,hero,engaged:bool,escort:bool):
 			speed=2.38
 			var gap:float=u.position.distance_to(goal)
 			if gap<1.73 and u.can_reach(enemy):
-				if u.cooldown<.0 and u.stamina>18:
+				if u.cooldown<=.0 and u.stamina>18:
 					u.attack(sin(clock*4+u.slot)>.48)
 				elif u.cooldown<.33 and u.stamina>12 and cos(clock*3+u.slot)>.13:
 					u.defend(true)

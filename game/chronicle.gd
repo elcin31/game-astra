@@ -1,8 +1,10 @@
 extends RefCounted
-enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END }
+enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED }
 const VERSION:=1
 var stage:=Stage.CAMP
 var escort:=false
+var grain:=0
+var levy:=false
 var coins:=4
 var loyalty:=0
 var people:=0
@@ -39,11 +41,13 @@ func capture(roster:Array,order:int,anchor:Vector3)->Dictionary:
 	var army:=[]
 	for unit in roster:
 		army.append([unit.position,unit.rotation.y,unit.hp,unit.stamina])
-	return {"version":VERSION,"stage":stage,"escort":escort,"coins":coins,"loyalty":loyalty,
+	return {"version":VERSION,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
 			"people":people,"herbs":herbs,"peace":peace,"bandages":bandages,
 			"army":army,"order":order,"anchor":anchor}
 
 func restore(data:Dictionary,roster:Array):
+	grain=data.get("grain",0)
+	levy=data.get("levy",false)
 	for k in ["stage","escort","coins","loyalty","people","herbs","peace","bandages"]:
 		set(k,data[k])
 	for i in range(roster.size()):
@@ -63,7 +67,10 @@ func valid(data:Variant,count:int)->bool:
 		if not data.get(k) is int or data[k]<0 or data[k]>999:return false
 	for k in ["escort","herbs","peace"]:
 		if not data.get(k) is bool:return false
-	if data.stage>Stage.END or data.order>3 or not data.get("anchor") is Vector3:return false
+	if data.stage>Stage.END:
+		if not data.get("grain") is int or not data.get("levy") is bool:return false
+		if data.grain<0 or data.grain>2:return false
+	if data.stage>Stage.FINISHED or data.order>3 or not data.get("anchor") is Vector3:return false
 	if not data.get("army") is Array or data.army.size()!=count:return false
 	for row in data.army:
 		if not row is Array or row.size()!=4 or not row[0] is Vector3 or not row[0].is_finite():return false
@@ -103,3 +110,34 @@ func save(slot:int,data:Dictionary)->bool:
 	elif FileAccess.file_exists(file):
 		if DirAccess.remove_absolute(file)!=OK:return false
 	return DirAccess.rename_absolute(tmp,file)==OK
+
+func city_action(id:String)->bool:
+	match stage:
+		Stage.COUNCIL:
+			if id not in ["charter","levy"]:return false
+			levy=id=="levy"
+			if levy:loyalty+=1
+			else:people+=1
+			stage=Stage.MARKET
+		Stage.MARKET:
+			var price:=8 if peace else 12
+			if id=="trade" and coins>=price:
+				coins-=price
+				grain=2
+				people+=1
+			elif id=="seize" and levy:
+				grain=2
+				people=maxi(0,people-2)
+			elif id=="portion":
+				grain=1
+				people+=2
+			else:return false
+			stage=Stage.DELIVERY
+		Stage.DELIVERY:
+			if id!="deliver":return false
+			loyalty+=grain-1
+			bandages+=grain
+			coins+=2*grain
+			stage=Stage.FINISHED
+		_:return false
+	return true

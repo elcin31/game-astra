@@ -11,7 +11,7 @@ func show(id:String,view,config,story,num:int):
 	opts=config
 	data=story
 	count=num
-	if ui.page in ["title","pause","lost","end"]:parent=ui.page
+	if ui.page in ["title","pause","lost","end","finale"]:parent=ui.page
 	ui.start(id)
 	match id:
 		"title":
@@ -44,11 +44,12 @@ func show(id:String,view,config,story,num:int):
 		"journal":
 			heading(id)
 			ui.label("q"+str(data.stage))
-			ui.label("found" if data.herbs else "optional",18,false,ui.GOLD)
+			if data.stage<5:ui.label("found" if data.herbs else "optional",18,false,ui.GOLD)
+			else:ui.label(text("grain")+"  "+str(data.grain),18,false,ui.GOLD)
 			ui.label("%s  %d     •     %s  %d" % [text("coins"),data.coins,text("aid"),data.bandages],18)
 			ui.label("%s  %d     •     %s  %d"%[text("loyalty"),data.loyalty,text("people"),data.people],18)
 			ui.label("history",23,true,ui.GOLD)
-			ui.label("fact",18)
+			ui.label("cityfact" if data.stage>=5 else "fact",18)
 			ui.button("back")
 		"slots","save":
 			heading(id)
@@ -76,6 +77,25 @@ func show(id:String,view,config,story,num:int):
 			heading("march")
 			ui.label("win")
 			ui.label("truce" if data.peace else "blood",20)
+			ui.button("onward")
+			ui.button("journal")
+			ui.button("leave")
+		"council":
+			ui.label("decurion",24,true,ui.GOLD)
+			ui.label("appeal",20)
+			ui.button("charter")
+			ui.button("levy")
+		"market":
+			ui.label("merchant",24,true,ui.GOLD)
+			ui.label("offer" if data.peace else "price",20)
+			var cost:=8 if data.peace else 12
+			ui.button("trade",text("trade")+"   ·   "+str(cost),data.coins>=cost)
+			ui.button("portion")
+			if data.levy:ui.button("seize")
+		"finale":
+			heading("bread")
+			ui.label("plenty" if data.grain==2 else "less")
+			ui.label("%s  %d    •    %s  %d    •    %s  %d"%[text("coins"),data.coins,text("people"),data.people,text("loyalty"),data.loyalty],19)
 			ui.label("ending",20,true,ui.GOLD)
 			ui.button("journal")
 			ui.button("fresh","new")

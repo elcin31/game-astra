@@ -63,7 +63,7 @@ func finish():
 	if not is_instance_valid(panel):return
 	panel.reset_size()
 	panel.position=Vector2(88,size.y*.525) if page=="title" else (size-panel.size)*.5
-	if page in ["brief","parley"]:panel.position=Vector2((size.x-panel.size.x)*.5,size.y-panel.size.y-44)
+	if page in ["brief","parley","market","council"]:panel.position=Vector2((size.x-panel.size.x)*.5,size.y-panel.size.y-44)
 	if focus_button and not get_viewport().gui_get_focus_owner():focus_button.grab_focus()
 	queue_redraw()
 
@@ -93,7 +93,7 @@ func button(id:String,caption:="",enabled:=true):
 	b.text=word(caption if caption!="" else id)
 	b.alignment=HORIZONTAL_ALIGNMENT_LEFT if page=="title" else HORIZONTAL_ALIGNMENT_CENTER
 	b.custom_minimum_size.y=50
-	b.add_theme_font_size_override("font_size",19 if page in ["brief","parley"] else 21)
+	b.add_theme_font_size_override("font_size",19 if page in ["brief","parley","market","council"] else 21)
 	b.add_theme_stylebox_override("normal",style(Color(.19,.2,.207,.65),Color(.71,.61,.43,.45)))
 	for state in ["focus","hover","pressed"]:
 		b.add_theme_stylebox_override(state,style(GOLD,Color.WHITE))
@@ -140,7 +140,7 @@ func _draw():
 		text_at("I    /    ALEA IACTA EST",Vector2(w-307,h-44),18,GOLD,SERIF)
 		return
 	if page!="play":
-		if page in ["brief","parley"]:
+		if page in ["brief","parley","market","council"]:
 			fade(Rect2(0,h*.26,w,h*.74),zero,Color(.02,.025,.03,1),true)
 			draw_rect(Rect2(panel.position-Vector2(24,18),panel.size+Vector2(48,36)),Color(.05,.06,.07,.87))
 		else:
@@ -153,7 +153,7 @@ func _draw():
 		draw_rect(r,Color(.09,.04,.034,.89))
 		r.size.x*=stats[i]/100.
 		draw_rect(r,Color("d65346") if i==0 else Color("e1b779"))
-	text_at(word("title"),Vector2(w*.5,37),15,GOLD,font,true)
+	text_at(word("city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
 	text_at(word(quest),Vector2(w*.5,71),24,IVORY,SERIF,true)
 	if order!="":text_at(order,Vector2(42,99),18)
 	for marker in hints:

@@ -24,7 +24,7 @@ func run():
 	var m=g.mission
 	for lang in [true,false]:
 		g.options.english=lang
-		for view in ["pause","journal","brief","parley","guide","settings","end","save","slots","lost","title"]:
+		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","save","slots","lost","title"]:
 			g.page(view)
 			await process_frame
 			await process_frame
@@ -67,7 +67,6 @@ func run():
 		await physics_frame
 		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
 	print("Crossed at ",m.hero.position)
-	print(m.roster.map(func(u):return u.position)," ",m.hero.velocity," ",m.hero.get_last_slide_collision().get_normal() if m.hero.get_slide_collision_count() else "none")
 	expect(m.hero.position.z< -21.9,"bridge")
 	g.act("use")
 	expect(g.hud.page=="parley","Sextus")
@@ -83,6 +82,32 @@ func run():
 	m.hero.position=m.SIGNAL
 	g.act("use")
 	expect(m.story.stage==4 and m.story.coins==12,"signal reward")
+	g.act("onward")
+	await physics_frame
+	expect(m.world.town and m.story.stage==5 and g.hud.page=="play","city transition")
+	expect(m.save(1),"forum manual save")
+	m.hero.position=Vector3(0,0,-12.5)
+	g.act("use")
+	expect(g.hud.page=="council","decurion")
+	g.act("charter")
+	m.hero.position=Vector3(-5,0,-3)
+	g.act("use")
+	expect(g.hud.page=="market","baker")
+	g.act("trade")
+	expect(m.story.stage==7 and m.story.grain==2 and m.story.coins==4,"Sextus discount")
+	m.hero.position=Vector3(5,0,4)
+	g.act("use")
+	expect(g.hud.page=="finale" and m.story.coins==8 and m.story.bandages==4,"delivery")
+	g.act("load1")
+	await physics_frame
+	expect(m.story.stage==5 and m.hero.position.z==8. and m.world.town,"restore forum")
+	m.hero.position=Vector3(0,0,-12.5)
+	g.act("use")
+	g.act("levy")
+	m.hero.position=Vector3(-5,0,-3)
+	g.act("use")
+	g.act("seize")
+	expect(m.story.levy and m.story.grain==2 and m.story.people==0,"requisition")
 	expect(m.save(2),"rotate slot")
 	var f:=FileAccess.open(m.story.path+"2",FileAccess.WRITE)
 	f.store_string("broken")

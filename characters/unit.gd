@@ -1,11 +1,15 @@
 extends CharacterBody3D
 signal sound(cue:String)
 const MODELS={
+	"citizen":preload("res://art/citizen.glb"),
+	"delegate":preload("res://art/delegate.glb"),
+	"baker":preload("res://art/baker.glb"),
 	"lucius":preload("res://art/lucius.glb"),
 	"tribune":preload("res://art/tribune.glb"),
 	"guard":preload("res://art/guard.glb"),
 	"raider":preload("res://art/raider.glb")}
 var motion = preload("res://characters/motion.gd").new()
+var in_city:=false
 var hp:=100
 var max_hp:=100
 var stamina:=100.0
@@ -58,6 +62,7 @@ func setup(kind:String,p:Vector3,mat:ShaderMaterial,index:int):
 	if kind!="lucius":
 		picture.scale=Vector3(1.+.045*sin(index),.98+.04*cos(index),1)
 	motion.setup(picture)
+	shadow()
 	motion.timer=index*1.37
 	rotation.y=PI if side==-1 else 0.
 
@@ -122,9 +127,9 @@ func can_reach(other)->bool:
 
 func tick(dt:float,opponents:Array,dist:float):
 	if hp<=0 and motion.fall>=1:return
-	cooldown-=dt
-	stun-=dt
-	evade-=dt
+	cooldown=maxf(0,cooldown-dt)
+	stun=maxf(0,stun-dt)
+	evade=maxf(0,evade-dt)
 	if flash>0:
 		flash-=dt
 		surface.set_shader_parameter("hurt",maxf(0,flash*5))
@@ -152,7 +157,7 @@ func tick(dt:float,opponents:Array,dist:float):
 	if stun>0 or hp<=0:velocity=Vector3.ZERO
 	if velocity.length_squared()>.001:move_and_slide()
 	position.y=0
-	picture.position.y=clampf(minf(-position.z-11.,position.z+21.)*.18,0,.088)
+	picture.position.y=0. if in_city else clampf(minf(-position.z-11.,position.z+21.)*.18,0,.088)
 	elapsed+=dt
 	travel+=position.distance_to(old)
 	pace+=position.distance_to(old)
@@ -163,3 +168,18 @@ func tick(dt:float,opponents:Array,dist:float):
 		motion.animate(self,elapsed,travel)
 		elapsed=0
 		travel=0
+
+static var shadow_mesh:PlaneMesh
+func shadow():
+	if not shadow_mesh:
+		shadow_mesh=PlaneMesh.new()
+		shadow_mesh.size=Vector2(1.34,1.18)
+		var material:=ShaderMaterial.new()
+		material.shader=preload("res://world/contact.gdshader")
+		shadow_mesh.material=material
+	var patch:=MeshInstance3D.new()
+	patch.mesh=shadow_mesh
+	patch.position.y=.014
+	patch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.visibility_range_end=22
+	picture.add_child(patch)
