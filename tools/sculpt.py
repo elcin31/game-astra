@@ -799,3 +799,82 @@ for x,y in [(-6.,-6.),(-5.4,6.6),(6.,-7.2)]:
             face([(x,y,5.62),(x+d*(1.71-j*.128),y,6.37-j*.13),(x+d*.57,y,5.44)],gold)
 finish('Rostra')
 export('rome')
+# Shore works near Dyrrachium and open Thessalian fields
+for coast in [True,False]:
+    for j in range(-19,54):
+        for i in range(-15 if coast else -30,31):
+            x=i*1.6;y=j*1.6
+            c=('b99d71' if x<4 else '837347') if coast else ('c09c54' if sin(x*.14)+cos(y*.16)>0 else 'ac914c')
+            face([(x,y,0),(x+1.6,y,0),(x+1.6,y+1.6,0),(x,y+1.6,0)],tint(c,U(.84,1.12)))
+    finish('Plain')
+    for s in [-1,1]:
+        for j in range(33):
+            x=(U(31,65) if coast else U(36,73))*s
+            y=U(-30,84)
+            z=U(4,17)
+            if s==-1 and coast:x-=64
+            lathe(x,y,[(-3,19,24),(z*.65,14,16),(z,4,5)],pick(['586039','5d6343','636f53','70704d']),7)
+            if not (s==-1 and coast):
+                tree(s*U(17,25),y,U(.7,1.49),j%4==0)
+    for j in range(19):
+        x=U(-53,53);y=U(66,86);z=U(9,24)
+        lathe(x,y,[(-3,21,24),(z*.66,12,16),(z,4,5)],pick(['626a56','69634e','5c6952']),8)
+    finish('Ridges')
+    if coast:
+        for x,start,end in [(10,-10,49),(-6,13,35)]:
+            for j in range(start*3,end*3):
+                h=U(1.63,2.38)
+                lathe(x,j/3,[(0,.195,.195),(h,.18,.18),(h+.35,.014,.014)],pick([wood,dark,light]),6)
+            for h in [.66,1.3]:rod((x-.19,start,h),(x-.19,end,h),.092,dark)
+            for y in range(start,end,7):
+                rod((x-.21,y,1.41),(x-1.09,y,0),.128,wood)
+        for x in [-12,5]:
+            for y in [-7,6,36,43]:tent(x,y,1)
+        for j in range(15):
+            x=U(-22,-17);y=U(-13,45)
+            ell((x,y,.04),(U(.7,2.1),1.2,.65),stone,7,3)
+        for j in range(3):flag(-2.2+j*4,40,4.7)
+    else:
+        for s in [-1,1]:
+            for j in range(7):
+                x=s*U(11,21);y=U(26,42)
+                tent(x,y,s)
+                flag(x-s*2.3,y,4.74)
+            for j in range(6):flag(s*(6+j*4),-8,4.49)
+    finish('Works')
+    export('dyrrhachium' if coast else 'pharsalus')
+flag(0,0,2.68)
+finish('Standard')
+export('standard')
+# Small Mediterranean cavalry mount, bridled, with saddle cloth and four joint pivots
+hide='7c4127'
+ell((0,0,1.245),(.376,.886,.411),hide,14,8)
+for y in [-.58,.59]:ell((0,y,1.22),(.366,.435,.436),hide,12,6)
+rod((0,.46,1.32),(0,1.,1.966),.306,hide,10,.173)
+ell((0,1.046,1.966),(.171,.238,.212),hide,12,6)
+rod((0,1.117,1.999),(0,1.387,1.667),.168,hide,10,.112)
+ell((0,1.395,1.66),(.132,.129,.114),'48302a',10,5)
+for s in [-1,1]:
+    rod((s*.083,1.032,2.071),(s*.127,1.084,2.301),.062,hide,6,.007)
+    ell((s*.159,1.161,1.98),(.028,.041,.039),black,6,4)
+    rod((s*.153,1.011,2.11),(s*.123,1.428,1.696),.018,leather,6)
+    rod((s*.129,1.384,1.69),(s*.157,1.398,1.72),.04,gold)
+    rod((s*.134,1.387,1.697),(s*.267,.29,1.871),.011,dark,5)
+    face([(s*.413,-.501,1.462),(s*.403,.35,1.458),(s*.413,.25,.914),(s*.421,-.406,.914)],'253859')
+    rod((s*.42,-.408,.919),(s*.421,.25,.919),.023,gold)
+    for y in [.57,-.62]:
+        ell((s*.224,y,.996),(.159,.196,.366),hide,9,6)
+rod((0,-.806,1.42),(0,-1.34,.433),.057,black,7,.139)
+for i in range(11):rod((0,.45+i*.042,1.521+i*.046),(0,.328+i*.043,1.774+i*.042),.061,black,6)
+ell((0,0,1.553),(.416,.46,.161),leather,10,5)
+finish('Mount')
+for s in [-1,1]:
+    x=s*.224
+    for y in [.57,-.62]:
+        k='L' if s<0 else 'R'
+        k+='Fore' if y>0 else 'Hind'
+        rod((x,y,.955),(x,y-.053,.445),.116,hide,7,.066)
+        rod((x,y-.053,.445),(x,y,.09),.066,hide,7,.047)
+        ell((x,y,.106),(.073,.112,.098),black,7,4)
+        finish(k,(x,y,.92))
+export('horse')

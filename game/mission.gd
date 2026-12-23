@@ -18,6 +18,7 @@ var leader
 var world
 var daylight=preload("res://world/daylight.gd").new()
 var navy
+var east=preload("res://game/greece.gd").new()
 var fort=preload("res://game/corfinium.gd").new()
 var lance=preload("res://game/pilum.gd").new()
 var forum=preload("res://game/forum.gd").new()
@@ -52,9 +53,10 @@ func prepare(land,data:Dictionary={}):
 		navy.queue_free()
 		navy=null
 	var stage:int=data.get("stage",0)
-	world.change(stage in range(5,9) or stage>=15,stage in range(9,13),stage in range(13,15),stage>=15)
+	world.change(stage in range(5,9) or stage in range(15,19),stage in range(9,13),stage in range(13,15),stage in range(15,19),2 if stage>=22 else (1 if stage>=19 else 0))
 	daylight.begin(world,data.get("hour",11. if world.town else (8. if world.siege else 16.5)))
-	if world.siege:fort.populate(self)
+	if world.greek:east.populate(self,stage)
+	elif world.siege:fort.populate(self)
 	elif world.town:forum.populate(self)
 	else:
 		hero=add_unit("lucius",Vector3(0,0,7),0)
@@ -130,6 +132,18 @@ func to_rome():
 	story.escort=false
 	checkpoint()
 
+func cross_adriatic():
+	if story.stage not in [18,21]:return
+	var state=story
+	var next:int=19 if state.stage==18 else 22
+	prepare(world,{"stage":next,"new_map":true})
+	story=state
+	story.stage=next
+	story.escort=true
+	story.pila=3
+	story.bandages+=1
+	checkpoint()
+
 func depart():
 	if story.stage!=Campaign.Stage.FINISHED:return
 	var state=story
@@ -141,6 +155,7 @@ func depart():
 	checkpoint()
 
 func objective():
+	if world.greek:return east.objective(self)
 	if world.siege:return fort.objective(self)
 	if world.town:return forum.objective(self).position
 	match story.stage:
@@ -152,6 +167,9 @@ func objective():
 	return SIGNAL
 
 func interact():
+	if world.greek:
+		east.interact(self)
+		return
 	if world.siege:return
 	if world.town:
 		forum.interact(self)
@@ -224,6 +242,9 @@ func simulate(dt:float,dir:Vector3,guarding:bool,cam):
 		if cam.locked or hero.block:hero.face(Vector3.FORWARD.rotated(Vector3.UP,cam.yaw),dt)
 		else:hero.face(dir,dt)
 	lance.tick(dt)
+	if world.greek:
+		east.tick(self,dt,cam)
+		return
 	if world.siege:
 		fort.tick(self,dt,cam)
 		return
@@ -297,5 +318,6 @@ func hud(view,cam):
 			if e.hp>0:pin(view,cam,e.position+Vector3.UP*2.08,Color.CRIMSON if e.windup>0 else Color.CORAL,("!  " if e.windup>0 else "")+str(e.hp),true)
 	else:
 		pin(view,cam,p+Vector3.UP*2.37,view.GOLD,("%d "%d)+view.word("meter") if d>2 else "",true)
-	if not world.town and not world.siege and not story.herbs and hero.position.distance_to(SUPPLY)<9.:
+	if story.stage in [19,20]:pin(view,cam,p+Vector3.UP*2.51,view.GOLD,("%d "%d)+view.word("meter"),true)
+	if not world.greek and not world.town and not world.siege and not story.herbs and hero.position.distance_to(SUPPLY)<9.:
 		pin(view,cam,SUPPLY+Vector3.UP*1.14,Color.LIGHT_GREEN,"+",false)

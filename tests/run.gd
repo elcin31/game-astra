@@ -24,7 +24,7 @@ func run():
 	var m=g.mission
 	for lang in [true,false]:
 		g.options.english=lang
-		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","harbour","victory","escaped","scribe","petition","decree","settled","save","slots","lost","title"]:
+		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","harbour","victory","escaped","scribe","petition","decree","settled","withdraw","chapter","save","slots","lost","title"]:
 			g.page(view)
 			await process_frame
 			await process_frame
@@ -184,6 +184,40 @@ func run():
 	g.act("use")
 	g.act("wages")
 	expect(m.story.treasury==4 and m.story.decree=="wages","pay legion")
+	g.act("east")
+	await physics_frame
+	expect(m.world.greek==1 and m.story.stage==19,"shore landing")
+	for j in range(670):
+		await physics_frame
+		var goal:Vector3=m.objective()
+		g.act("use")
+		if m.story.stage==21:break
+		if m.hero.hp<48:g.act("heal")
+		var d:Vector3=goal-m.hero.position
+		m.simulate(1./60,d.normalized(),false,g.cam)
+	print("Coast ",m.hero.position," stage ",m.story.stage," hp ",m.hero.hp)
+	expect(m.story.stage==21 and m.east.signum.get_parent()==m.hero,"extract standard")
+	g.act("plain")
+	await physics_frame
+	for i in range(145):
+		await physics_frame
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	g.act("use")
+	expect(m.story.stage==23 and m.enemies[0].horse!=null,"unlock fourth line")
+	for j in range(2100):
+		await physics_frame
+		if m.hero.hp==0 or m.story.stage!=23:break
+		var target=m.ai.nearest(m.hero,m.enemies,100.)
+		if not target:break
+		var offset:Vector3=target.position-m.hero.position
+		if offset.length()<1.82 and m.hero.cooldown<=0:g.act("hit")
+		elif offset.length()>3 and m.hero.cooldown<=0:g.act("pilum")
+		if m.hero.hp<48:g.act("heal")
+		m.simulate(1./60,offset.normalized() if offset.length()>1.4 else Vector3.ZERO,false,g.cam)
+	print("Pharsalus ",m.hero.hp," allies ",m.friends.map(func(u):return u.hp)," foes ",m.enemies.map(func(u):return u.hp))
+	expect(m.story.stage==24 and g.hud.page=="chapter","chapter ending")
+	g.act("continue")
+	expect(m.story.stage==24 and g.hud.page=="chapter","reload completed chapter")
 	g.act("load1")
 	await physics_frame
 	expect(m.story.stage==5 and m.hero.position.z==8. and m.world.town,"restore forum")

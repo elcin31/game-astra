@@ -141,7 +141,7 @@ func can_reach(other)->bool:
 
 func tick(dt:float,opponents:Array,dist:float):
 	if hp<=0 and motion.fall>=1:return
-	if distant:
+	if distant and not horse:
 		var far:bool=hp>0 and dist>(17. if distant.visible else 20.)
 		if far!=distant.visible:
 			distant.visible=far
@@ -176,7 +176,7 @@ func tick(dt:float,opponents:Array,dist:float):
 	if stun>0 or hp<=0:velocity=Vector3.ZERO
 	if velocity.length_squared()>.001:move_and_slide()
 	position.y=0
-	picture.position.y=0. if in_city else clampf(minf(-position.z-11.,position.z+21.)*.18,0,.088)
+	picture.position.y=.79 if horse else 0. if in_city else clampf(minf(-position.z-11.,position.z+21.)*.18,0,.088)
 	elapsed+=dt
 	travel+=position.distance_to(old)
 	pace+=position.distance_to(old)
@@ -188,6 +188,7 @@ func tick(dt:float,opponents:Array,dist:float):
 		elapsed=0.
 		travel=0.
 		return
+	if horse:horse.ride(dt,position.distance_to(old),hp)
 	if elapsed>=(.18 if dist>26 else (.066 if dist>12 else 0.)):
 		motion.animate(self,elapsed,travel)
 		elapsed=0
@@ -207,3 +208,12 @@ func shadow():
 	patch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	patch.visibility_range_end=22
 	picture.add_child(patch)
+
+var horse
+func mount_horse(mat):
+	horse=preload("res://characters/horse.gd").new()
+	add_child(horse)
+	horse.setup(self,mat)
+	get_child(0).shape.radius=.684
+	in_city=true
+	distant.hide()

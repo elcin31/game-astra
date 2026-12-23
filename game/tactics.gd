@@ -3,6 +3,7 @@ enum Order {FOLLOW, HOLD, ADVANCE, FLANK}
 var order:=Order.FOLLOW
 var anchor:=Vector3.ZERO
 var clock:=0.0
+var corridor:=true
 
 func command(n:int,p:Vector3):
 	order=n
@@ -21,6 +22,7 @@ func nearest(unit,others:Array,radius:float):
 
 # Route through the two narrow gates. Unit collision handles local separation.
 func route(p:Vector3,goal:Vector3)->Vector3:
+	if not corridor:return goal
 	var z:float=-p.z
 	var end:float=-goal.z
 	if (z<20.5 and end>10. or end<20.5 and z>10.) and absf(z-end)>.5:
@@ -52,7 +54,7 @@ func think(u,foes:Array,hero,engaged:bool,escort:bool):
 		var enemy=nearest(u,foes,48 if not ally or order>=Order.ADVANCE else 5)
 		if enemy and (order!=Order.HOLD or not ally or enemy.position.distance_to(anchor)<4.):
 			goal=enemy.position
-			speed=2.38
+			speed=5.28 if u.horse else 2.38
 			var gap:float=u.position.distance_to(goal)
 			if gap<1.73 and u.can_reach(enemy):
 				if u.cooldown<=.0 and u.stamina>18:

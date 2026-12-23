@@ -156,7 +156,7 @@ func _draw():
 		draw_rect(r,Color(.09,.04,.034,.89))
 		r.size.x*=stats[i]/100.
 		draw_rect(r,Color("d65346") if i==0 else Color("e1b779"))
-	text_at(word("capital" if quest in ["q15","q16","q17","q18"] else "port" if sailing else "fort" if quest in ["q9","q10","q11","q12"] else "city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
+	text_at(word("dyrr" if quest in ["q19","q20"] else "phar" if quest in ["q22","q23"] else "capital" if quest in ["q15","q16","q17","q18"] else "port" if sailing else "fort" if quest in ["q9","q10","q11","q12"] else "city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
 	text_at(word(quest),Vector2(w*.5,71),24,IVORY,SERIF,true)
 	if order!="":text_at(order,Vector2(42,99),18)
 	for marker in hints:
@@ -200,7 +200,7 @@ func controls()->Dictionary:
 		return result
 	if ammo>=0:result["pilum"]=Vector3(w-318*s,h-212*s,37*s)
 	if order=="":result.erase("orders")
-	if quest!="q2" and quest!="q10":result.erase("lock")
+	if ammo<0:result.erase("lock")
 	return result
 
 func icon(id:String,area:Vector3):

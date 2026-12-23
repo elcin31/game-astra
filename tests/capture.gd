@@ -76,6 +76,27 @@ func run():
 	game.cam.position=Vector3(10,4.2,17)
 	game.cam.look_at(Vector3(-2,3.8,8))
 	await shot("navis")
+	game.hud.hud_on=true
+	m.story.stage=14
+	game.act("rome")
+	game.set_physics_process(true)
+	await shot("rome")
+	m.daylight.hour=23.
+	m.daylight.next=0.
+	await shot("night")
+	game.act("journal")
+	await shot("codex")
+	m.story.stage=18
+	game.act("east")
+	await shot("coast")
+	m.story.stage=21
+	game.act("plain")
+	await shot("plain")
+	game.set_physics_process(false)
+	game.hud.hud_on=false
+	game.cam.position=Vector3(1.,2.23,-19.)
+	game.cam.look_at(Vector3(-2.,1.4,-25.1))
+	await shot("riders")
 	if "presets" in OS.get_cmdline_user_args():
 		game.launch()
 		game.hud.hud_on=false

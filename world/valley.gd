@@ -5,6 +5,7 @@ var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[GPUParticles3D] = []
 var zone:Node3D
+var greek:=0
 var rome:=false
 var harbour:=false
 var siege:=false
@@ -52,15 +53,15 @@ func _ready():
 	cloth.set_shader_parameter("actor",true)
 	change(false)
 
-func change(city:bool,fort:=false,at_sea:=false,capital:=false):
-	_load_zone(city,fort,at_sea,capital)
+func change(city:bool,fort:=false,at_sea:=false,capital:=false,theatre:=0):
+	_load_zone(city,fort,at_sea,capital,theatre)
 	base_sun=sun.position
 	light_energy=sun.light_energy
 	ambient_energy=env.ambient_light_energy
 	daylight_haze=env.fog_light_color
 
-func _load_zone(city:bool,fort:bool,at_sea:bool,capital:bool):
-	if zone and town==city and siege==fort and harbour==at_sea and rome==capital:
+func _load_zone(city:bool,fort:bool,at_sea:bool,capital:bool,theatre:int):
+	if zone and town==city and siege==fort and harbour==at_sea and rome==capital and greek==theatre:
 		for child in zone.get_children():
 			if child is OmniLight3D:child.free()
 		sun.position=base_sun
@@ -68,6 +69,7 @@ func _load_zone(city:bool,fort:bool,at_sea:bool,capital:bool):
 		env.ambient_light_energy=ambient_energy
 		env.fog_light_color=daylight_haze
 		return
+	greek=theatre
 	rome=capital
 	harbour=at_sea
 	siege=fort
@@ -86,6 +88,9 @@ func _load_zone(city:bool,fort:bool,at_sea:bool,capital:bool):
 		env.ambient_light_energy=.42
 		env.fog_density=.009
 		env.fog_light_color=Color("f2d2ab")
+		return
+	if greek:
+		load_greece()
 		return
 	var scene:PackedScene=load("res://art/rome.glb" if rome else "res://art/forum.glb" if town else "res://art/valley.glb")
 	var map=scene.instantiate()
@@ -225,3 +230,33 @@ func fire(p:Vector3):
 	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	zone.add_child(fx)
 	fires.append(fx)
+
+func load_greece():
+	var coast:=greek==1
+	var field:Node3D=load("res://art/dyrrhachium.glb" if coast else "res://art/pharsalus.glb").instantiate()
+	zone.add_child(field)
+	for item in field.get_children():item.material_override=land
+	sun.position=Vector3(-14,14,9)
+	sun.light_energy=.78
+	sun.look_at(Vector3.ZERO)
+	env.fog_light_color=Color("dfd2b1") if coast else Color("efd1a0")
+	env.fog_density=.021 if coast else .013
+	env.ambient_light_energy=.41
+	if coast:
+		var water:=MeshInstance3D.new()
+		water.mesh=PlaneMesh.new()
+		water.mesh.size=Vector2(120,176)
+		water.position=Vector3(-76,-.19,-18)
+		var mat:=ShaderMaterial.new()
+		mat.shader=preload("res://world/sea.gdshader")
+		mat.set_shader_parameter("flow",load("res://art/grain.png"))
+		water.material_override=mat
+		zone.add_child(water)
+		box(Vector3(10,1,-17),Vector3(.62,2,68))
+		box(Vector3(-6,1,-24),Vector3(.71,2,22))
+		box(Vector3(-16,.5,-10),Vector3(1,1,80))
+		for z in [7,-6,-36,-43]:
+			for x in [-12,5]:box(Vector3(x,1,z),Vector3(4.4,2,4.35))
+	else:
+		for x in [-15,15]:box(Vector3(x,.58,-15),Vector3(.7,1.18,62))
+	for z in [12,-42]:box(Vector3(0,.5,z),Vector3(48,1,.4))

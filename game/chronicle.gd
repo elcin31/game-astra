@@ -1,5 +1,5 @@
 extends RefCounted
-enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY, VOYAGE, ESCAPED, SCRIBE, PETITION, DECREE, SETTLED }
+enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY, VOYAGE, ESCAPED, SCRIBE, PETITION, DECREE, SETTLED, COLOURS, RETREAT, WITHDRAWN, RESERVE, CHARGE, CHAPTER }
 const VERSION:=1
 var stage:=Stage.CAMP
 var escort:=false
@@ -84,7 +84,7 @@ func valid(data:Variant,count:int)->bool:
 		if not data.get("treasury") is int or data.treasury not in [0,4,12]:return false
 		if data.get("decree") not in ["","wages","breadline","both"]:return false
 	if data.stage in [Stage.VOYAGE,Stage.ESCAPED] and not preload("res://game/naval.gd").valid(data.get("fleet")):return false
-	if data.stage>Stage.SETTLED or data.order>3 or not data.get("anchor") is Vector3:return false
+	if data.stage>Stage.CHAPTER or data.order>3 or not data.get("anchor") is Vector3:return false
 	if not data.get("army") is Array or data.army.size()!=count:return false
 	for row in data.army:
 		if not row is Array or row.size()!=4 or not row[0] is Vector3 or not row[0].is_finite():return false
@@ -182,4 +182,4 @@ func city_action(id:String)->bool:
 	return true
 
 func combat()->bool:
-	return stage in [Stage.BATTLE,Stage.SIEGE]
+	return stage in [Stage.BATTLE,Stage.SIEGE,Stage.COLOURS,Stage.RETREAT,Stage.CHARGE]

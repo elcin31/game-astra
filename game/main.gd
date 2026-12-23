@@ -71,14 +71,14 @@ func launch(data:Dictionary={}):
 	cam.reset(mission.hero.rotation.y)
 	if not data:mission.checkpoint()
 	options.apply(world)
-	page({4:"end",8:"finale",12:"victory",14:"escaped",18:"settled"}.get(mission.story.stage,"play"))
+	page({4:"end",8:"finale",12:"victory",14:"escaped",18:"settled",21:"withdraw",24:"chapter"}.get(mission.story.stage,"play"))
 
 func act(id:String):
 	if id=="escape":
 		match hud.page:
 			"play":page("pause")
 			"pause","brief","parley","market","council","scribe","petition","decree":page("play")
-			"lost","end","finale","victory","escaped","settled","title":return
+			"lost","end","finale","victory","escaped","settled","withdraw","chapter","title":return
 			_:page(menu.parent)
 		return
 	if id.begins_with("load") or id=="continue":
@@ -98,6 +98,11 @@ func act(id:String):
 			page("play")
 		"rome":
 			mission.to_rome()
+			options.apply(world)
+			cam.reset(0.)
+			page("play")
+		"east","plain":
+			mission.cross_adriatic()
 			options.apply(world)
 			cam.reset(0.)
 			page("play")
