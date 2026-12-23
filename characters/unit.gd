@@ -25,6 +25,8 @@ var combo := 0
 var pending := ""
 var buffer := 0.
 var perks: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+var practice := false
+var practised := false
 var nerve := 0.
 var archetype := "regular"
 var draw := true
@@ -261,6 +263,15 @@ func hit(by, damage: int, projectile := false):
 	if hp <= 0 or evade > 0:
 		return
 	var toward: Vector3 = (by.position - position).normalized()
+	if practice:
+		if slot != 0 or (block and toward.dot(-basis.z) > .1):
+			practised = true
+			recoil = .31
+			sound.emit("clang")
+		else:
+			sound.emit("hit")
+			stun = .17
+		return
 	impact_side = toward.dot(basis.x)
 	hit_feedback = .14
 	if block and toward.dot(-basis.z) > .1 - .018 * perks[4]:

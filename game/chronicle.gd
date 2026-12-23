@@ -26,7 +26,8 @@ enum Stage {
 	CHARGE,
 	CHAPTER
 }
-const VERSION := 1
+const VERSION := 2
+var service: Dictionary = {}
 var stage := Stage.CAMP
 var escort := false
 var pila := 2
@@ -86,6 +87,7 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 		"decree": decree,
 		"fleet": fleet,
 		"version": VERSION,
+		"service": service.duplicate(true),
 		"pila": pila,
 		"stage": stage,
 		"grain": grain,
@@ -104,6 +106,7 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 
 
 func restore(data: Dictionary, roster: Array):
+	service = data.get("service", {}).duplicate(true)
 	treasury = data.get("treasury", 0)
 	decree = data.get("decree", "")
 	fleet = data.get("fleet", {})
@@ -125,7 +128,9 @@ func restore(data: Dictionary, roster: Array):
 
 
 func valid(data: Variant, count: int) -> bool:
-	if not data is Dictionary or data.get("version") != VERSION:
+	if not data is Dictionary or data.get("version") not in [1, VERSION]:
+		return false
+	if not preload("res://game/service.gd").valid(data.get("service", {})):
 		return false
 	if (
 		data.has("hour")
@@ -150,7 +155,10 @@ func valid(data: Variant, count: int) -> bool:
 			return false
 		if data.get("decree") not in ["", "wages", "breadline", "both"]:
 			return false
-	if data.stage in [Stage.VOYAGE, Stage.ESCAPED] and not preload("res://game/naval.gd").valid(data.get("fleet")):
+	if (
+		data.stage in [Stage.VOYAGE, Stage.ESCAPED]
+		and not preload("res://game/naval.gd").valid(data.get("fleet"))
+	):
 		return false
 	if data.stage > Stage.CHAPTER or data.order > 3 or not data.get("anchor") is Vector3:
 		return false
@@ -159,7 +167,12 @@ func valid(data: Variant, count: int) -> bool:
 	for row in data.army:
 		if not row is Array or row.size() != 4 or not row[0] is Vector3 or not row[0].is_finite():
 			return false
-		if not row[1] is float or not is_finite(row[1]) or not row[2] is int or row[2] not in range(101):
+		if (
+			not row[1] is float
+			or not is_finite(row[1])
+			or not row[2] is int
+			or row[2] not in range(101)
+		):
 			return false
 		if not row[3] is float or not is_finite(row[3]) or row[3] < 0 or row[3] > 100:
 			return false

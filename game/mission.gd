@@ -8,6 +8,8 @@ const ROSTER_SIZE = 11
 signal cue(id: String)
 signal transition(id: String)
 signal message(id: String)
+const Service = preload("res://game/service.gd")
+var drill = preload("res://game/drill.gd").new()
 var ai = Tactics.new()
 var story = Campaign.new()
 var roster: Array = []
@@ -87,6 +89,7 @@ func prepare(land, data: Dictionary = {}):
 	if data and not data.has("new_map"):
 		story.restore(data, roster)
 		ai.command(data.order, data.anchor)
+	drill.setup(self)
 	if stage in [13, 14]:
 		start_fleet()
 	prompt = ""
@@ -139,6 +142,8 @@ func save(slot := 0) -> bool:
 
 
 func checkpoint():
+	if Service.reward(story, hero):
+		message.emit("newrank")
 	if not save():
 		message.emit("failed")
 
@@ -149,6 +154,7 @@ func onward():
 	var state = story
 	prepare(world, {"stage": Campaign.Stage.COUNCIL, "new_map": true})
 	story = state
+	Service.fit(hero, story.service)
 	story.stage = Campaign.Stage.COUNCIL
 	checkpoint()
 
@@ -159,6 +165,7 @@ func to_rome():
 	var state = story
 	prepare(world, {"stage": Campaign.Stage.SCRIBE, "new_map": true})
 	story = state
+	Service.fit(hero, story.service)
 	story.stage = Campaign.Stage.SCRIBE
 	story.fleet = {}
 	story.escort = false
@@ -172,6 +179,7 @@ func cross_adriatic():
 	var next: int = 19 if state.stage == 18 else 22
 	prepare(world, {"stage": next, "new_map": true})
 	story = state
+	Service.fit(hero, story.service)
 	story.stage = next
 	story.escort = true
 	story.pila = 3
@@ -185,6 +193,7 @@ func depart():
 	var state = story
 	prepare(world, {"stage": Campaign.Stage.VANGUARD, "new_map": true})
 	story = state
+	Service.fit(hero, story.service)
 	story.stage = Campaign.Stage.VANGUARD
 	story.pila = story.grain + 1
 	story.escort = true
@@ -192,6 +201,8 @@ func depart():
 
 
 func objective():
+	if drill.current(self) in [1, 2, 3]:
+		return roster[2].position
 	if world.greek:
 		return east.objective(self)
 	if world.siege:
@@ -234,7 +245,8 @@ func interact():
 		return
 	match story.stage:
 		Campaign.Stage.CAMP:
-			transition.emit("brief")
+			if not drill.interact(self):
+				transition.emit("brief")
 		Campaign.Stage.BRIDGE:
 			transition.emit("parley")
 		Campaign.Stage.ROAD:
@@ -251,6 +263,8 @@ func act(id: String, dir: Vector3, cam):
 		"listen", "ledger", "wages", "breadline", "both", "charter", "levy", "trade", "portion", "seize":
 			if world.town:
 				forum.choose(self, id)
+		"kit", "past", "spar":
+			drill.accept(self, id)
 		"use":
 			interact()
 		"men", "pay":
@@ -273,10 +287,14 @@ func act(id: String, dir: Vector3, cam):
 			):
 				story.pila -= 1
 		"hit", "heavy":
-			if world.rome:
+			if world.rome or drill.current(self) == 0:
 				return
 			if hero.attack(id == "heavy"):
-				var e = ai.nearest(hero, enemies, 2.4) if story.combat() else null
+				var e = (
+					roster[2]
+					if drill.active(self)
+					else (ai.nearest(hero, enemies, 2.4) if story.combat() else null)
+				)
 				hero.face(
 					(
 						e.position - hero.position
@@ -298,6 +316,9 @@ func act(id: String, dir: Vector3, cam):
 				cam.focus = ai.nearest(hero, enemies, 12)
 		"o0", "o1", "o2", "o3", "orders":
 			if story.escort:
+				for member in friends:
+					if member != hero and not story.combat():
+						member.gesture_for("salute", .72)
 				ai.command(
 					(ai.order + 1) % 4 if id == "orders" else int(id.right(1)), hero.position
 				)
@@ -332,10 +353,13 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		forum.simulate(self, dt)
 		return
 	var group: Array = friends if story.escort else [hero]
+	var pupil := drill.current(self) in [1, 2, 3]
+	if pupil:
+		drill.partner(self, dt)
 	for u in roster:
 		if u == leader:
 			leader.face(hero.position - u.position, dt)
-		elif u != hero:
+		elif u != hero and not (pupil and u == roster[2]):
 			if u.side > 0 and u.slot > 2 and not fight:
 				ai.camp(u, hero)
 			elif story.peace and u.side == -1:
@@ -352,7 +376,15 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 				)
 		u.tick(
 			dt,
-			(group if u.side < 0 else enemies) if fight else [],
+			(
+				(group if u.side < 0 else enemies)
+				if fight
+				else (
+					[roster[2] if u == hero else hero]
+					if drill.active(self) and u in [hero, roster[2]]
+					else []
+				)
+			),
 			hero.position.distance_to(u.position)
 		)
 	if hero.hp <= 0:
@@ -372,6 +404,8 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		prompt = "light" if story.stage == Campaign.Stage.ROAD else "talk"
 	if not story.herbs and hero.position.distance_to(SUPPLY) < 2.:
 		prompt = "take"
+	if drill.active(self):
+		prompt = ""
 	if world.dressing.near(hero.position):
 		prompt = "door"
 
@@ -386,7 +420,11 @@ func pin(view, cam, point: Vector3, tint: Color, caption: String, edge: bool):
 
 
 func hud(view, cam):
-	view.quest = "q" + str(story.stage)
+	view.quest = (
+		"drill" + str(story.service.drill)
+		if story.service and story.stage == 0
+		else "q" + str(story.stage)
+	)
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)

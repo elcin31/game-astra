@@ -1,6 +1,8 @@
 extends Control
 signal action(id: String)
 signal look(v: Vector2)
+var given := ""
+const EXTRA = preload("res://ui/enlistment.gd").LINES
 const WORDS = preload("res://ui/words.gd").LINES
 const SERIF = preload("res://art/DejaVuSerif.ttf")
 const EAGLE = preload("res://art/icon.svg")
@@ -37,7 +39,16 @@ func _ready():
 
 
 func word(key: String) -> String:
-	return WORDS[key][int(options.english)] if key in WORDS else key
+	var result: String = (
+		EXTRA[key][int(options.english)]
+		if key in EXTRA
+		else WORDS[key][int(options.english)] if key in WORDS else key
+	)
+	if given != "" and key in ["intro", "q15", "statement", "fact", "romefact", "eastfact"]:
+		result = result.replace("Луций", given).replace("Lucius", given)
+		if key == "eastfact":
+			result = result.replace("роль Луция", "роль легионера")
+	return result
 
 
 func clear_input():
@@ -55,7 +66,9 @@ func start(id: String):
 		panel = null
 	focus_button = null
 	Input.mouse_mode = (
-		Input.MOUSE_MODE_CAPTURED if page == "play" and not options.touch else Input.MOUSE_MODE_VISIBLE
+		Input.MOUSE_MODE_CAPTURED
+		if page == "play" and not options.touch
+		else Input.MOUSE_MODE_VISIBLE
 	)
 	if page != "play":
 		panel = VBoxContainer.new()
@@ -112,9 +125,16 @@ func button(id: String, caption := "", enabled := true):
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT if page == "title" else HORIZONTAL_ALIGNMENT_CENTER
 	b.custom_minimum_size.y = 50
 	b.add_theme_font_size_override(
-		"font_size", 19 if page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"] else 21
+		"font_size",
+		(
+			19
+			if page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]
+			else 21
+		)
 	)
-	b.add_theme_stylebox_override("normal", style(Color(.19, .2, .207, .65), Color(.71, .61, .43, .45)))
+	b.add_theme_stylebox_override(
+		"normal", style(Color(.19, .2, .207, .65), Color(.71, .61, .43, .45))
+	)
 	for state in ["focus", "hover", "pressed"]:
 		b.add_theme_stylebox_override(state, style(GOLD, Color.WHITE))
 		b.add_theme_color_override("font_" + state + "_color", INK)
@@ -142,14 +162,19 @@ func _process(dt):
 func text_at(s: String, pos: Vector2, pt: int, color := IVORY, face: Font = font, center := false):
 	if center:
 		pos.x -= face.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x * .5
-	draw_string_outline(face, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, pt, 4, Color(.04, .023, .023, .66))
+	draw_string_outline(
+		face, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, pt, 4, Color(.04, .023, .023, .66)
+	)
 	draw_string(face, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, pt, color)
 
 
 func fade(area: Rect2, a: Color, b: Color, vertical := false):
 	var p := area.position
 	var q := area.end
-	draw_polygon([p, Vector2(q.x, p.y), q, Vector2(p.x, q.y)], [a, a if vertical else b, b, b if vertical else a])
+	draw_polygon(
+		[p, Vector2(q.x, p.y), q, Vector2(p.x, q.y)],
+		[a, a if vertical else b, b, b if vertical else a]
+	)
 
 
 func _draw():
@@ -173,7 +198,8 @@ func _draw():
 		if page in ["brief", "parley", "market", "council", "scribe", "petition", "decree"]:
 			fade(Rect2(0, h * .26, w, h * .74), zero, Color(.02, .025, .03, 1), true)
 			draw_rect(
-				Rect2(panel.position - Vector2(24, 18), panel.size + Vector2(48, 36)), Color(.05, .06, .07, .87)
+				Rect2(panel.position - Vector2(24, 18), panel.size + Vector2(48, 36)),
+				Color(.05, .06, .07, .87)
 			)
 		else:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(.025, .035, .045, .86))
@@ -224,7 +250,9 @@ func _draw():
 		draw_colored_polygon(
 			[p + Vector2(0, -12), p + Vector2(9, 0), p + Vector2(0, 12), p + Vector2(-9, 0)], DARK
 		)
-		draw_colored_polygon([p + Vector2(0, -8), p + Vector2(6, 0), p + Vector2(0, 8), p + Vector2(-6, 0)], col)
+		draw_colored_polygon(
+			[p + Vector2(0, -8), p + Vector2(6, 0), p + Vector2(0, 8), p + Vector2(-6, 0)], col
+		)
 		if marker[2] != "":
 			text_at(marker[2], p + Vector2(0, -19), 16, IVORY, font, true)
 	if sailing:
@@ -232,7 +260,14 @@ func _draw():
 	if prompt != "":
 		draw_rect(Rect2(w * .5 - 151, h - 128, 302, 47), DARK)
 		var key := "A    " if pad else "E    "
-		text_at(("" if options.touch else key) + word(prompt), Vector2(w * .5, h - 97), 21, GOLD, font, true)
+		text_at(
+			("" if options.touch else key) + word(prompt),
+			Vector2(w * .5, h - 97),
+			21,
+			GOLD,
+			font,
+			true
+		)
 	if ttl > 0:
 		text_at(notice, Vector2(w * .5, h - 161), 21, GOLD, font, true)
 	if options.touch:
@@ -322,7 +357,9 @@ func icon(id: String, area: Vector3):
 			"heal": "+" + str(med),
 			"lock": "◎"
 		}
-		text_at(glyph[id], c + Vector2(0, 8), 21 if id in ["orders", "heal"] else 28, IVORY, font, true)
+		text_at(
+			glyph[id], c + Vector2(0, 8), 21 if id in ["orders", "heal"] else 28, IVORY, font, true
+		)
 
 
 func touch(event) -> bool:

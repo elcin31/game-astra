@@ -95,3 +95,26 @@ rod((0,0,.01),(0,0,1.61),.051,wood)
 lathe(0,0,[(1.36,.073,.073),(1.62,.19,.19),(1.67,.195,.195)],brass,9)
 finish('Lamp')
 export('dressing')
+# Covered courtyard for the portrait camera. Same metre scale as the playable kit.
+lathe(0,0,[(-.29,1.72,1.72),(-.21,1.72,1.72),(-.184,1.61,1.61),(-.064,1.61,1.61),(-.055,1.68,1.68),(0,1.68,1.68)],'907456',48)
+for j in range(48):
+    def band(k,r):return r*cos(k*tau/48),r*sin(k*tau/48),.002
+    for a,b,c in [(1.31,1.37,brass),(1.38,1.53,'723129' if j%2==0 else 'd7b785'),(1.55,1.61,brass)]:
+        face([band(j,a),band(j,b),band(j+1,b),band(j+1,a)],c)
+for i in range(-9,10):
+    for j in range(-8,8):
+        slab((i,j,-.352),(.991,.991,.1),pick(['766652','7b6451','755f48']))
+slab((0,5.08,3.8),(21,.34,9),'483126')
+for x in range(-8,9,2):
+    slab((x,4.87,2.4),(1.89,.114,5.4),'78332c' if x%4==0 else '524439')
+    for s in [-1,1]:
+        slab((x+.86*s,4.79,2.4),(.033,.041,5.4),brass)
+    column(x,3.27,-.32,5.88,.284)
+    for h in [.09,.42,1.09,3.96]:slab((x,4.73,h),(2,.07,.07),brass)
+for s in [-1,1]:
+    column(1.65*s,.94,-.32,5.16,.27)
+    flag(s*1.04,2.04,3.02)
+    amphora(s*1.43,1.39,-.32,terra)
+    amphora(s*1.21,1.14,-.32,wood)
+finish('Atrium')
+export('atrium')

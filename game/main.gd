@@ -10,6 +10,8 @@ var music = preload("res://game/audio.gd").new()
 var intro_time := 0.
 var paused := false
 var ready_for_input := false
+var atelier
+const Service = preload("res://game/service.gd")
 
 
 func _ready():
@@ -85,18 +87,60 @@ func launch(data: Dictionary = {}):
 		mission.checkpoint()
 	options.apply(world)
 	page(
-		{4: "end", 8: "finale", 12: "victory", 14: "escaped", 18: "settled", 21: "withdraw", 24: "chapter"}.get(
-			mission.story.stage, "play"
+		(
+			{
+				4: "end",
+				8: "finale",
+				12: "victory",
+				14: "escaped",
+				18: "settled",
+				21: "withdraw",
+				24: "chapter"
+			}
+			. get(mission.story.stage, "play")
 		)
 	)
 
 
+func edit_soldier(saved: Dictionary = {}):
+	hud.start("editor")
+	hud.hide()
+	atelier = preload("res://ui/atelier.gd").new()
+	hud.get_parent().add_child(atelier)
+	atelier.setup(world, hud, saved)
+	atelier.closed.connect(close_editor)
+
+
+func close_editor(ok: bool, record: Dictionary):
+	var changing: bool = atelier.editing
+	atelier.get_parent().remove_child(atelier)
+	atelier.queue_free()
+	atelier = null
+	cam.current = true
+	hud.show()
+	if not ok:
+		page("pause" if changing else "paths")
+		return
+	if not changing:
+		mission.prepare(world)
+		cam.reset(0.)
+		options.apply(world)
+	mission.story.service = record.duplicate(true)
+	Service.fit(mission.hero, record)
+	mission.checkpoint()
+	page("pause" if changing else "play")
+
+
 func act(id: String):
+	if atelier:
+		if id == "escape":
+			atelier.finish(false)
+		return
 	if id == "escape":
 		match hud.page:
 			"play":
 				page("pause")
-			"pause", "brief", "parley", "market", "council", "scribe", "petition", "decree":
+			"pause", "training", "recruit", "brief", "parley", "market", "council", "scribe", "petition", "decree":
 				page("play")
 			"lost", "end", "finale", "victory", "escaped", "settled", "withdraw", "chapter", "title":
 				return
@@ -146,9 +190,26 @@ func act(id: String):
 			if mission.story.read_slot(0, mission.ROSTER_SIZE):
 				page("confirm")
 			else:
-				launch()
+				page("paths")
 		"fresh":
+			page("paths")
+		"canon":
 			launch()
+		"create":
+			edit_soldier()
+		"armoury":
+			edit_soldier(mission.story.service)
+		"repair":
+			if (
+				mission.story.coins >= 2
+				and mission.story.service
+				and mission.story.service.wear > 0
+			):
+				mission.story.coins -= 2
+				mission.story.service.wear = 0
+				Service.fit(mission.hero, mission.story.service)
+				mission.checkpoint()
+			page("journal")
 		"leave":
 			if hud.page == "pause":
 				mission.checkpoint()
@@ -187,7 +248,11 @@ func _notification(what):
 		act("escape")
 	if (
 		what
-		in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST]
+		in [
+			NOTIFICATION_APPLICATION_PAUSED,
+			NOTIFICATION_APPLICATION_FOCUS_OUT,
+			NOTIFICATION_WM_CLOSE_REQUEST
+		]
 	):
 		if hud.page == "play":
 			if mission.hero.hp > 0:

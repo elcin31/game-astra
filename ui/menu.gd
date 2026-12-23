@@ -21,9 +21,21 @@ func show(id: String, view, config, story, num: int):
 	count = num
 	if (
 		ui.page
-		in ["title", "pause", "lost", "end", "finale", "victory", "escaped", "settled", "withdraw", "chapter"]
+		in [
+			"title",
+			"pause",
+			"lost",
+			"end",
+			"finale",
+			"victory",
+			"escaped",
+			"settled",
+			"withdraw",
+			"chapter"
+		]
 	):
 		parent = ui.page
+	ui.given = story.service.get("name", "")
 	ui.start(id)
 	match id:
 		"title":
@@ -33,9 +45,32 @@ func show(id: String, view, config, story, num: int):
 			ui.button("slots")
 			ui.button("settings")
 			ui.button("guide")
+		"paths":
+			heading("paths")
+			ui.button("canon")
+			ui.label("canoninfo", 19)
+			ui.button("create")
+			ui.label("createinfo", 19)
+			ui.button("back")
+		"recruit":
+			heading("captain")
+			ui.label("oath", 21)
+			ui.button("kit")
+			ui.button("past", "past" + (str(data.service.trade) if data.service.trade else ""))
+		"training":
+			heading("partner")
+			ui.label("training", 21)
+			ui.button("spar")
 		"pause":
 			heading("pause")
 			ui.button("play", "continue")
+			if (
+				data.service
+				and data.service.drill > 0
+				and data.stage != 13
+				and data.stage not in [15, 16, 17]
+			):
+				ui.button("armoury")
 			for key in ["journal", "save", "slots", "settings", "guide", "leave"]:
 				ui.button(key)
 		"confirm":
@@ -57,13 +92,53 @@ func show(id: String, view, config, story, num: int):
 			ui.button("back")
 		"journal":
 			heading(id)
-			ui.label("q" + str(data.stage))
+			ui.label(
+				(
+					"q" + str(data.stage)
+					if data.stage or not data.service
+					else "drill" + str(data.service.drill)
+				)
+			)
+			if data.service:
+				var svc = data.service
+				ui.label(
+					(
+						svc.name
+						+ " "
+						+ svc.family
+						+ "  ·  "
+						+ preload("res://game/service.gd").DUTIES[svc.rank]
+						+ "  ·  "
+						+ text("exp")
+						+ " "
+						+ str(svc.xp)
+						+ "  ·  "
+						+ text("trustoff")
+						+ " "
+						+ str(svc.trust)
+					),
+					18,
+					true,
+					ui.GOLD
+				)
+				ui.label("duties", 16)
+				if svc.wear > 0 and data.stage in [5, 6, 7, 15, 16, 17]:
+					ui.button("repair", "repair" if data.coins >= 2 else "nomoney", data.coins >= 2)
 			if data.stage < 5:
 				ui.label("found" if data.herbs else "optional", 18, false, ui.GOLD)
 			else:
 				ui.label(text("grain") + "  " + str(data.grain), 18, false, ui.GOLD)
-			ui.label("%s  %d     •     %s  %d" % [text("coins"), data.coins, text("aid"), data.bandages], 18)
-			ui.label("%s  %d     •     %s  %d" % [text("loyalty"), data.loyalty, text("people"), data.people], 18)
+			ui.label(
+				"%s  %d     •     %s  %d" % [text("coins"), data.coins, text("aid"), data.bandages],
+				18
+			)
+			ui.label(
+				(
+					"%s  %d     •     %s  %d"
+					% [text("loyalty"), data.loyalty, text("people"), data.people]
+				),
+				18
+			)
 			ui.label("history", 23, true, ui.GOLD)
 			ui.label(
 				(
@@ -75,7 +150,11 @@ func show(id: String, view, config, story, num: int):
 						else (
 							"portfact"
 							if data.stage >= 13
-							else "fortfact" if data.stage >= 9 else "cityfact" if data.stage >= 5 else "fact"
+							else (
+								"fortfact"
+								if data.stage >= 9
+								else "cityfact" if data.stage >= 5 else "fact"
+							)
 						)
 					)
 				),
@@ -89,7 +168,22 @@ func show(id: String, view, config, story, num: int):
 				var title := text("checkpoint") if i == 0 else text("slot") + " " + str(i)
 				ui.button(
 					("load" if id == "slots" else "write") + str(i),
-					title + "    •    " + (text("q" + str(s.stage)) if s else text("empty")),
+					(
+						title
+						+ "    •    "
+						+ (
+							(
+								(
+									s.get("service", {}).get("name", "")
+									+ "   "
+									+ text("q" + str(s.stage))
+								)
+								. left(48)
+							)
+							if s
+							else text("empty")
+						)
+					),
 					id == "save" or not s.is_empty()
 				)
 			ui.button("back")
@@ -135,7 +229,14 @@ func show(id: String, view, config, story, num: int):
 			ui.label(
 				(
 					"%s  %d    •    %s  %d    •    %s  %d"
-					% [text("coins"), data.coins, text("people"), data.people, text("loyalty"), data.loyalty]
+					% [
+						text("coins"),
+						data.coins,
+						text("people"),
+						data.people,
+						text("loyalty"),
+						data.loyalty
+					]
 				),
 				19
 			)
@@ -183,7 +284,14 @@ func show(id: String, view, config, story, num: int):
 			ui.label(
 				(
 					"%s  %d    •    %s  %d    •    %s  %d"
-					% [text("civic"), data.treasury, text("people"), data.people, text("loyalty"), data.loyalty]
+					% [
+						text("civic"),
+						data.treasury,
+						text("people"),
+						data.people,
+						text("loyalty"),
+						data.loyalty
+					]
 				),
 				19
 			)

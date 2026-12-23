@@ -8,3 +8,6 @@ godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/run.gd
 for action in write read; do
     godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/restart.gd -- "$action"
 done
+for action in write read; do
+    godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/service.gd -- "$action"
+done
