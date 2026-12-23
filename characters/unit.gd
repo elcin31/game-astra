@@ -21,7 +21,32 @@ var move_id := ""
 var action_time := 0.
 var action_duration := 0.
 var contact := 0.
+enum Phase { FREE, PREPARE, CONTACT, RECOVER, GUARD, STAGGER, STEP, DOWN }
+var chain_left := 0.
+var dodge_queue := 0.
+var next_step := Vector3.ZERO
+var reach := 2.05
+var drive := 0.
 var combo := 0
+var zone_hits := 0
+
+
+func phase() -> Phase:
+	if hp <= 0:
+		return Phase.DOWN
+	if stun > 0:
+		return Phase.STAGGER
+	if evade > 0:
+		return Phase.STEP
+	if block:
+		return Phase.GUARD
+	if windup > 0:
+		return Phase.PREPARE
+	if action_time > 0 and action_duration - action_time < contact + .085:
+		return Phase.CONTACT
+	return Phase.RECOVER if cooldown > 0 else Phase.FREE
+
+
 var pending := ""
 var buffer := 0.
 var perks: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -115,10 +140,11 @@ func setup(kind: String, p: Vector3, mat: ShaderMaterial, index: int):
 	skeleton.assemble(picture, parts, surface, kind)
 	outfit.setup(self, kind)
 	if kind in ["guard", "raider"]:
-		archetype = ["regular", "veteran", "regular", "recruit", "centurion", "regular", "spearman"][
+		archetype = ["regular", "veteran", "regular", "recruit", "centurion", "shield", "spearman"][
 			index % 7
 		]
 		if archetype == "spearman":
+			reach = 2.52
 			outfit.kit[6] = 2
 			outfit.blade.mesh = outfit.pieces.Hasta
 	if index > 0:
@@ -207,62 +233,105 @@ func action(id: String, point: float, recovery: float):
 
 
 func attack(heavy: bool, variant := "") -> bool:
+	if hp <= 0 or stun > 0 or evade > 0 or dodge_queue > 0:
+		return false
+	if cooldown > 0:
+		if slot == 0 and cooldown <= .24 and pending == "":
+			pending = "heavy" if heavy else "hit"
+			buffer = .25
+		return false
 	var counter := riposte > 0
-	if not outfit.civil and not draw and cooldown > 0:
+	var bash := block and not heavy and not counter
+	var weapon: int = outfit.kit[6]
+	var stride: float = intent.length()
+	var charge: bool = (
+		slot == 0
+		and not practice
+		and stride > 3.8
+		and intent.dot(-basis.z) > 2.4
+		and chain_left <= 0
+		and not heavy
+	)
+	var cost: int = ([16, 13, 20][weapon] if not heavy else [31, 27, 36][weapon]) - int(perks[1])
+	if bash:
+		cost = 18 + (2 if outfit.kit[8] == 0 else -2)
+	elif charge:
+		cost += 5
+	if stamina < cost:
 		return false
 	if not draw:
 		draw_weapon(true)
-	var bash := block and not heavy and not counter
-	var cost := 31 if heavy else 16
-	cost -= int(perks[1])
-	if hp <= 0 or stamina < cost or stun > 0 or evade > 0:
-		return false
-	if cooldown > 0:
-		if slot == 0 and cooldown < .24:
-			pending = "heavy" if heavy else "hit"
-			buffer = .245
-		return false
 	stamina -= cost
 	defend(false)
-	combo = (combo + 1) % 4
-	var id: String = variant if variant != "" else ["quick", "right", "left", "thrust"][combo]
-	if outfit.kit[6] == 2 or archetype == "spearman":
+	combo = (combo + 1) % 3 if chain_left > 0 else 0
+	var id: String = variant if variant != "" else ["right", "left", "quick"][combo]
+	if weapon == 2 or archetype == "spearman":
 		id = "thrust"
-	if bash:
-		id = "bash"
+	if charge:
+		id = "charge"
 	if heavy:
 		id = "heavy" if combo % 2 else "vertical"
+	if bash:
+		id = "bash"
 	if counter:
 		id = "riposte" if riposte > .47 else "thrust"
-	var lead: float = .44 if heavy else (.16 if id in ["quick", "riposte", "bash"] else .23)
+	var lead := .44 if heavy else (.16 if id in ["quick", "riposte", "bash"] else .23)
+	var recovery := .65 if heavy else .38
 	if side == -1:
 		lead += .17 if archetype == "veteran" else .23
-	action(id, lead, .65 if heavy else .38)
+	if slot == 0:
+		if not bash:
+			lead *= [1., .84, 1.23][weapon]
+			recovery *= [1., .86, 1.16][weapon]
+		if id == "charge":
+			lead = .21
+			recovery = .5
+		if combo == 2:
+			recovery += .19
+	reach = [2.05, 1.84, 2.52][weapon] if not bash else 1.63
+	drive = 0.
+	if slot == 0 and not practice and not outfit.civil:
+		drive = 1.9 if id == "charge" else (1.25 if heavy else .8)
+	action(id, lead, recovery)
 	windup = contact
 	cooldown = action_duration
+	chain_left = cooldown + .48 if combo != 2 and not heavy and not bash else 0.
 	power = (46 if heavy else (14 if bash else 25)) + perks[0] + perks[3] + (7 if counter else 0)
-	if side == -1:
+	if slot == 0:
+		power += [0, -3, 4][weapon] if not bash else [5, 2, 0][outfit.kit[8]]
+		if id == "charge":
+			power += 8
+	elif side == -1:
 		power = 22 if heavy else 14
-	if side == 1 and slot > 0:
+	else:
 		power = 13
 	riposte = 0
 	return true
 
 
 func dodge(dir: Vector3):
-	if cooldown > .25 or stamina < 24 or stun > 0 or evade > 0 or hp <= 0:
+	if stamina < 24 - perks[2] or stun > 0 or evade > 0 or hp <= 0:
+		return
+	if cooldown > .33 or windup > 0:
+		# One short intent wins over a queued strike, never over an active hit.
+		if slot == 0 and cooldown <= .51:
+			next_step = dir
+			dodge_queue = .2
+			pending = ""
 		return
 	stamina -= 24 - perks[2]
 	action_time = 0
 	pending = ""
+	dodge_queue = 0
+	chain_left = 0
 	direction = dir.normalized() if dir.length() > .1 else basis.z
-	evade = .29
-	cooldown = .48
+	evade = .32
+	cooldown = .53
 	defend(false)
 
 
 func hit(by, damage: int, projectile := false):
-	if hp <= 0 or evade > 0:
+	if hp <= 0 or evade > .095:
 		return
 	var toward: Vector3 = (by.position - position).normalized()
 	if practice:
@@ -310,13 +379,7 @@ func hit(by, damage: int, projectile := false):
 
 func can_reach(other) -> bool:
 	var offset: Vector3 = other.position - position
-	if (
-		(
-			offset.length_squared()
-			> (6.34 if outfit.kit[6] == 2 else (2.68 if move_id == "bash" else 4.2))
-		)
-		or -basis.z.dot(offset.normalized()) < .38
-	):
+	if (offset.length_squared() > reach * reach) or -basis.z.dot(offset.normalized()) < .38:
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(
 		position + Vector3.UP, other.position + Vector3.UP, 1
@@ -350,6 +413,11 @@ func tick(dt: float, opponents: Array, dist: float):
 		gesture -= dt
 		if gesture <= 0:
 			activity = ""
+	chain_left = maxf(0., chain_left - dt)
+	if dodge_queue > 0:
+		dodge_queue -= dt
+		if cooldown <= .33 and windup <= 0:
+			dodge(next_step)
 	if pending != "":
 		buffer -= dt
 		if buffer <= 0:
@@ -392,14 +460,21 @@ func tick(dt: float, opponents: Array, dist: float):
 					nearest = other
 					best = d
 			if nearest:
+				var before: int = nearest.hp
 				nearest.hit(self, power)
+				if nearest.hp < before:
+					zone_hits += 1
 				hit_feedback = .085
 				if move_id == "bash":
 					nearest.stun = maxf(.44, nearest.stun)
 	var old := position
-	velocity = intent * (.42 if block or windup > 0 else 1.)
+	velocity = intent * (.61 if block else (1. if slot == 0 or windup <= 0 else .42))
+	if slot == 0 and action_time > 0 and drive > 0 and windup > 0 and intent.dot(-basis.z) >= -.1:
+		velocity -= basis.z * drive * sin(PI * (1. - windup / contact))
+	if slot == 0 and hp > 0:
+		collision_mask = 13 if evade > 0 else 9
 	if evade > 0:
-		velocity = direction * (6.6 + perks[2] * .17)
+		velocity = direction * (2. + sin(PI * evade / .32) * (6.1 + perks[2] * .21))
 	if stun > 0 or hp <= 0:
 		velocity = Vector3.ZERO
 	velocity += knock

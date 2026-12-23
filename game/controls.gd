@@ -79,21 +79,26 @@ func analog(index):
 	return raw if absf(raw) > .17 else 0.
 
 
-func poll(dt: float):
+func direction() -> Vector3:
 	var xy: Vector2 = (
 		Vector2(axis(KEY_D, KEY_A), axis(KEY_S, KEY_W)) + Vector2(analog(0), analog(1)) + view.stick
 	)
-	cam.turn(Vector2(analog(2), analog(3)) * opts.sensitivity * dt * 830.)
-	move = Vector3(xy.x, 0, xy.y).limit_length().rotated(Vector3.UP, cam.yaw)
+	var wanted := Vector3(xy.x, 0, xy.y).limit_length().rotated(Vector3.UP, cam.yaw)
 	if not view.sailing:
 		if Input.is_key_pressed(KEY_CTRL):
-			move *= .34
+			wanted *= .34
 		elif (
 			view.sprint
 			or Input.is_key_pressed(KEY_SHIFT)
 			or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK)
 		):
-			move *= 1.32
+			wanted *= 1.32
+	return wanted
+
+
+func poll(dt: float):
+	cam.turn(Vector2(analog(2), analog(3)) * opts.sensitivity * dt * 830.)
+	move = direction()
 
 
 func guarding():

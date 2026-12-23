@@ -9,6 +9,7 @@ signal cue(id: String)
 signal transition(id: String)
 signal message(id: String)
 const Service = preload("res://game/service.gd")
+var yard = preload("res://game/arena.gd").new()
 var drill = preload("res://game/drill.gd").new()
 var ai = Tactics.new()
 var story = Campaign.new()
@@ -59,6 +60,7 @@ func prepare(land, data: Dictionary = {}):
 	for u in roster:
 		remove_child(u)
 		u.queue_free()
+	yard.style = -1
 	world = land
 	ai = Tactics.new()
 	story = Campaign.new()
@@ -147,6 +149,8 @@ func embark():
 
 
 func save(slot := 0) -> bool:
+	if yard.style >= 0:
+		return false
 	if navy:
 		story.fleet = navy.snapshot()
 	var data: Dictionary = story.capture(roster, ai.order, ai.anchor)
@@ -155,6 +159,8 @@ func save(slot := 0) -> bool:
 
 
 func checkpoint():
+	if yard.style >= 0:
+		return
 	if Service.reward(story, hero):
 		message.emit("newrank")
 	if not save():
@@ -234,6 +240,8 @@ func objective():
 
 
 func interact():
+	if yard.style >= 0:
+		return
 	if world.dressing.near(hero.position):
 		world.dressing.toggle()
 		hero.gesture_for("work", .58)
@@ -318,7 +326,9 @@ func act(id: String, dir: Vector3, cam):
 		"hit", "heavy":
 			if world.rome or drill.current(self) == 0:
 				return
-			if hero.attack(id == "heavy"):
+			var lateral := dir.dot(hero.basis.x)
+			var strike := ("left" if lateral < 0 else "right") if absf(lateral) > .58 else ""
+			if hero.attack(id == "heavy", strike):
 				var e = (
 					roster[2]
 					if drill.active(self)
@@ -328,7 +338,11 @@ func act(id: String, dir: Vector3, cam):
 					(
 						e.position - hero.position
 						if e
-						else Vector3.FORWARD.rotated(Vector3.UP, cam.yaw)
+						else (
+							dir
+							if dir.length() > .1 and not cam.locked
+							else Vector3.FORWARD.rotated(Vector3.UP, cam.yaw)
+						)
 					),
 					.4
 				)
@@ -382,6 +396,9 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		else:
 			hero.face(dir, dt)
 	lance.tick(dt)
+	if yard.style >= 0:
+		yard.tick(self, dt)
+		return
 	if world.greek:
 		east.tick(self, dt, cam)
 		return
@@ -464,6 +481,8 @@ func hud(view, cam):
 		if story.service and story.stage == 0
 		else "q" + str(story.stage)
 	)
+	if yard.style >= 0:
+		view.quest = "task" + str(yard.style)
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)

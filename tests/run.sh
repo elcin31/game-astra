@@ -14,3 +14,6 @@ for action in write read; do
 done
 godot --headless --resolution 1280x720 -s tests/diagnostics.gd
 godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/mechanics.gd
+godot --headless --fixed-fps 60 -s tests/stride.gd
+godot --headless -s tests/wardrobe.gd
+godot --headless --fixed-fps 60 -s tests/combat.gd

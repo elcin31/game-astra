@@ -4,6 +4,7 @@ var order := Order.FOLLOW
 var anchor := Vector3.ZERO
 var clock := 0.0
 var corridor := true
+var next_attack := 0.
 
 
 func command(n: int, p: Vector3):
@@ -76,6 +77,20 @@ func think(u, foes: Array, hero, engaged: bool, escort: bool):
 			var approach: Vector3 = u.position.direction_to(goal)
 			var risk: bool = enemy.windup > 0 and enemy.windup < .17 and gap < 2.
 			var role: String = u.archetype
+			if u.hp < 17 and role not in ["centurion", "rider"] and sin(clock * 2. + u.slot) > .2:
+				u.defend(true)
+				u.intent = -approach * 1.32
+				u.face(approach, .18)
+				return
+			if role == "shield" and gap < 3. and (risk or fmod(clock + u.slot, 2.3) < 1.):
+				u.defend(true)
+				u.intent = approach * (.78 if gap > 1.55 else 0.)
+				u.face(approach, .18)
+				return
+			if not ally and enemy == hero and gap < 3.3 and clock < next_attack and u.windup <= 0:
+				u.intent = u.basis.x * sign_x * .76 + approach * (-1.25 if gap < 1.72 else .1)
+				u.face(approach, .15)
+				return
 			if u.nerve > clock or u.stamina < 12:
 				u.intent = -approach * 1.67
 				u.face(approach, .12)
@@ -96,7 +111,8 @@ func think(u, foes: Array, hero, engaged: bool, escort: bool):
 				if role == "recruit" and sin(clock * 2. + u.slot) > .57:
 					u.defend(true)
 				elif u.cooldown <= 0 and u.stamina > 18 and not guarding:
-					u.attack(sin(clock * 4 + u.slot) > .48)
+					if u.attack(sin(clock * 4 + u.slot) > .48) and not ally and enemy == hero:
+						next_attack = clock + (.65 if u.archetype == "centurion" else .85)
 				elif u.cooldown < .33 and u.stamina > 12 and cos(clock * 3 + u.slot) > .13:
 					u.defend(true)
 				if gap < (1.51 if role == "spearman" else 1.05) or u.stamina < 14:

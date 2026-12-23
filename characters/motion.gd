@@ -80,6 +80,8 @@ func setup(model: Node3D):
 	rig.add_child(player)
 	player.add_animation_library("", library)
 	var space := AnimationNodeBlendSpace1D.new()
+	# Keep inactive gait clips aligned to the same contact phase during acceleration.
+	space.sync = true
 	space.min_space = 0
 	space.max_space = 2
 	for i in range(3):
@@ -91,6 +93,8 @@ func setup(model: Node3D):
 	blend.anim_player = blend.get_path_to(player)
 	blend.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	blend.active = true
+	# The initial seek consumes the first advance. Prime it before measuring travel.
+	blend.advance(0.)
 
 
 func gait(unit, dt: float, dist: float):
@@ -108,9 +112,10 @@ func gait(unit, dt: float, dist: float):
 	var advance := (
 		(dist + absf(ang) * .14) / maxf(.67, 1.19 * minf(1, pace) + .99 * maxf(0, pace - 1))
 	)
+	advance += .0000001
 	phase = fmod(phase + TAU * advance, TAU)
 	blend.set("parameters/blend_position", pace)
-	blend.advance(advance + .0000001)
+	blend.advance(advance)
 	if speed > .06:
 		stride = stride.lerp(unit.basis.inverse() * unit.velocity.normalized(), 1 - exp(-16 * dt))
 	var amount := minf(1, pace)
@@ -216,8 +221,12 @@ func animate(unit, dt: float, dist: float):
 	body.rotation.z += unit.impact_side * unit.stun * .5
 	hips.position.z += unit.recoil * .12
 	if unit.evade > 0:
-		hips.position.y -= .13 * sin(PI * unit.evade / .29)
-		body.rotation.z += unit.basis.x.dot(unit.direction) * .37
+		hips.position.y -= .13 * sin(PI * unit.evade / .32)
+		var pressure := sin(PI * unit.evade / .32)
+		body.rotation.z -= unit.basis.x.dot(unit.direction) * .26 * pressure
+		body.rotation.x += unit.basis.z.dot(unit.direction) * .21 * pressure
+		b.x += .54 * pressure
+		a.z += .48 * pressure
 	if unit.action_time > 0:
 		var t: float = unit.action_duration - unit.action_time
 		var point: float = unit.contact
@@ -232,14 +241,21 @@ func animate(unit, dt: float, dist: float):
 		body.rotation.x += strength * (load * .22 - follow * .41)
 		hips.position.z += strength * (.08 * load - .154 * follow)
 		hips.position.y -= .053 * (load + follow)
-		legs[0][0].rotation.x += .22 * follow
-		legs[1][0].rotation.x -= .2 * follow
+		legs[0][0].rotation.x += .22 * follow * (1. - minf(pace, 1.))
+		legs[1][0].rotation.x -= .2 * follow * (1. - minf(pace, 1.))
 		match unit.move_id:
 			"bow":
 				b.x = 1.25
 				l.x = -1.05
 				a.z = load * 1.45
 				e.x = .82 * load
+			"charge":
+				body.rotation.x -= .24 * follow
+				body.rotation.y -= .44 * follow
+				a.x += .36 * load + 1.77 * follow
+				a.z += .42 * load
+				e.x -= 1.22 * follow
+				b.x += .36
 			"bash":
 				b.x += .17 * load + .93 * follow
 				l.x -= .72 * follow

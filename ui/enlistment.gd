@@ -1,5 +1,24 @@
 extends RefCounted
 const LINES = {
+	"yard": ["Учебное поле", "Practice yard"],
+	"rematch": ["Повторить бой", "Retry bout"],
+	"return_title": ["Главное меню", "Main menu"],
+	"bout0": ["I   Парирование и ответ", "I   Parry and counter"],
+	"bout1": ["II   Обход щитоносца", "II   Outflank a shield bearer"],
+	"bout2": ["III   Дистанция копья", "III   Inside the spear"],
+	"bout3": ["IV   Дуэль с ветераном", "IV   Veteran duel"],
+	"bout4": ["V   Рывок к лучнику", "V   Rush the archer"],
+	"bout5": ["VI   Против троих", "VI   Three against one"],
+	"task0":
+	[
+		"Поднимите щит перед ударом и ответьте",
+		"Raise the shield just before impact and strike back"
+	],
+	"task1": ["Обойдите щит или ударьте тяжёлым клинком", "Circle the shield or use heavy blows"],
+	"task2": ["Шагните в сторону и сократите дистанцию", "Sidestep the point and close in"],
+	"task3": ["Меняйте ритм ударов и направление шага", "Vary your timing and footwork"],
+	"task4": ["Защититесь от стрел и атакуйте с разбега", "Block arrows and attack at a run"],
+	"task5": ["Сохраняйте проход для отхода", "Keep a line of retreat open"],
 	"overlay": ["Показатели в игре", "In-game counters"],
 	"probe": ["Замер в лагере  ·  44 с", "Camp test  ·  44 s"],
 	"result": ["Скопировать отчёт", "Copy report"],

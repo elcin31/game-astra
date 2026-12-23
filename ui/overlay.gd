@@ -391,7 +391,7 @@ func touch(event) -> bool:
 	if not options.touch or page != "play":
 		return false
 	if event is InputEventScreenTouch:
-		if event.pressed:
+		if event.pressed and not event.canceled:
 			var id := "look"
 			var all := controls()
 			for k in all:

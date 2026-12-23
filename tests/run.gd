@@ -70,9 +70,31 @@ func run():
 		expect(g.options.scale >= .6 and g.options.scale <= 1., "scale")
 	g.options.profile = 0
 	g.options.configure(g.world)
-	for j in range(170):
-		g.options.sample(.06, g.world)
-	expect(g.options.scale < .7, "Auto sustained pressure")
+	# Exercise the same adaptive controller starting on each hardware tier.
+	for tier in [0, 1, 2, 3]:
+		g.options.profile = 0
+		g.options.level = tier
+		g.options.scale = g.options.SCALES[tier]
+		g.options.bad = 0
+		g.options.good = 0
+		g.options.frames = 0
+		g.options.time = 0.
+		g.options.apply(g.world)
+		var initial: float = g.options.scale
+		for j in range(90):
+			g.options.sample(.06, g.world)
+		expect(is_equal_approx(g.options.scale, initial), "Auto rejects short pressure")
+		for j in range(80):
+			g.options.sample(.06, g.world)
+		expect(
+			(
+				g.options.scale < initial
+				and g.options.scale >= .6
+				and is_equal_approx(root.scaling_3d_scale, g.options.scale)
+			),
+			"Auto sustained pressure " + str(tier)
+		)
+	g.options.configure(g.world)
 	g.launch()
 	var recruit := "service" in OS.get_cmdline_user_args()
 	var bonus := 0
@@ -262,7 +284,7 @@ func run():
 	g.act("east")
 	await physics_frame
 	expect(m.world.greek == 1 and m.story.stage == 19, "shore landing")
-	for j in range(670):
+	for j in range(900):
 		await physics_frame
 		var goal: Vector3 = m.objective()
 		g.act("use")

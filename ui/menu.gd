@@ -43,9 +43,22 @@ func show(id: String, view, config, story, num: int):
 			if data.read_slot(0, count):
 				ui.button("continue")
 			ui.button("start")
+			ui.button("yard")
 			ui.button("slots")
 			ui.button("settings")
 			ui.button("guide")
+		"yard":
+			heading("yard")
+			for i in range(6):
+				ui.button("bout" + str(i))
+			ui.button("return_title")
+		"yard_pause", "yard_end":
+			heading("yard")
+			if id == "yard_pause":
+				ui.button("play", "continue")
+			ui.button("rematch")
+			ui.button("yard")
+			ui.button("return_title")
 		"paths":
 			heading("paths")
 			ui.button("canon")

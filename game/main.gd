@@ -52,7 +52,16 @@ func resized():
 
 
 func page(id: String):
+	if id == "pause" and mission.yard.style >= 0:
+		id = "yard_pause"
 	menu.show(id, hud, options, mission.story, mission.ROSTER_SIZE)
+	if id == "yard_end":
+		hud.label(
+			(
+				("Hit count" if options.english else "Попадания")
+				+ "  %d    ·    %.1f s" % [mission.yard.hits, mission.yard.total]
+			)
+		)
 	if id == "play":
 		for actor in mission.roster:
 			if actor.activity == "talk":
@@ -156,6 +165,20 @@ func act(id: String):
 	if diagnostic.active:
 		if id == "escape":
 			stop_probe()
+		return
+	if id in ["yard", "return_title"] or (id == "escape" and hud.page in ["yard", "yard_end"]):
+		mission.prepare(world)
+		page("yard" if id == "yard" else "title")
+		return
+	if id.begins_with("bout") or id == "rematch":
+		var style: int = mission.yard.style if id == "rematch" else int(id.right(1))
+		mission.prepare(world)
+		mission.yard.enter(mission, style)
+		cam.reset(0.)
+		page("play")
+		return
+	if id == "escape" and hud.page == "yard_pause":
+		page("play")
 		return
 	if id == "probe":
 		hud.start("benchmark")
@@ -279,7 +302,10 @@ func act(id: String):
 				if b is Button and b.text.begins_with(hud.word(id)):
 					b.grab_focus()
 		_:
-			mission.act(id, controller.move, cam)
+			# Input events can land together before the first physics tick.
+			if id == "hit" and controller.guarding():
+				mission.hero.defend(true)
+			mission.act(id, controller.direction(), cam)
 
 
 func _input(event):
