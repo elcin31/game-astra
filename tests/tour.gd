@@ -34,15 +34,15 @@ func run():
 	var m = g.mission
 	en = "alt" in OS.get_cmdline_user_args()
 	g.options.english = en
-	var data = m.story.read_slot(98 if en else 97, 11)
+	route = "alt" if en else "hist"
+	m.story.path = m.story.Archive.PATHS[route]
+	var data = m.story.read_slot(97, 11)
 	if not data:
 		printerr("Requires the Pharsalus checkpoint from tests/run.gd")
 		quit(2)
 		return
 	g.launch(data)
-	# Fork the segment test at an actual completion of chapter I.
-	m.story.saga = m.story.Archive.begin("alt" if en else "hist")
-	m.story.path = m.story.Archive.PATHS[m.story.saga.mode]
+	verify(m.story.saga.mode == route, "campaign path")
 	g.act("sail_east")
 	var prior = ""
 	var steps = 0
@@ -101,6 +101,8 @@ func run():
 			turns += 1
 			var vote = a.Book.vote(a.task[4])
 			var answer = 1 if en or s.saga.fund + vote[2][6] < 0 else 0
+			if a.task[4] == "rescue":
+				answer = 0
 			g.act("vote" + str(answer))
 			continue
 		if g.hud.page == "evidence":
@@ -158,6 +160,14 @@ func run():
 			g.cam.follow(m.hero, 1. / 60)
 			m.hud(g.hud, g.cam)
 	verify(g.hud.page == "laurels", "finish")
+	verify("procession" in pages, "AD 17")
+	verify(("refuge" in pages) == en and ("will" in pages) != en, "different route")
+	for i in range(2, 11):
+		var start = m.story.read_slot(100 + i, 11)
+		verify(start.get("saga", {}).get("mode") == route, "unlocked " + str(i))
+	g.act("leave")
+	g.act("resume_" + route)
+	verify(g.hud.page == "laurels", "end in persistent slot")
 	print("TOUR ", steps, " tasks ", turns, " councils ", pages, " ", checks, " FAILED ", failed)
 	g.music._exit_tree()
 	OS.delay_msec(130)

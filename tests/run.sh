@@ -20,4 +20,7 @@ godot --headless --fixed-fps 60 -s tests/combat.gd
 godot --headless --fixed-fps 60 -s tests/trade.gd
 godot --headless --fixed-fps 60 -s tests/helm.gd
 godot --headless --fixed-fps 60 -s tests/director.gd
-for way in hist alt; do godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/tour.gd -- "$way"; done
+for way in hist alt; do
+    godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/run.gd -- "$way"
+    godot --headless --resolution 1280x720 --fixed-fps 60 -s tests/tour.gd -- "$way"
+done

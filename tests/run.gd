@@ -96,6 +96,14 @@ func run():
 		)
 	g.options.configure(g.world)
 	g.launch()
+	var strategic = "hist" in OS.get_cmdline_user_args() or "alt" in OS.get_cmdline_user_args()
+	if strategic:
+		g.page("title")
+		g.act("chronicles")
+		g.act("new_alt" if "alt" in OS.get_cmdline_user_args() else "new_hist")
+		g.act("scouts")
+		expect(g.hud.page == "cinema", "strategic intro")
+		g.act("skip")
 	var recruit := "service" in OS.get_cmdline_user_args()
 	var bonus := 0
 	var identity := ""
@@ -134,6 +142,9 @@ func run():
 	g.act("use")
 	expect(g.hud.page == "brief", "centurion interaction")
 	g.act("pay")
+	if strategic:
+		expect(g.hud.page == "cinema", "river shot")
+		g.act("skip")
 	expect(m.story.coins == 16 + bonus and m.story.stage == 1, "enlisted")
 	for j in range(362):
 		await physics_frame
@@ -331,7 +342,15 @@ func run():
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "chapter ending")
 	g.act("continue")
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "reload completed chapter")
-	expect(m.save(98 if recruit else 97),"chapter boundary for continued play")
+	expect(m.save(98 if recruit else 97), "chapter boundary for continued play")
+	if strategic:
+		print("COMMANDER CHECKS ", checks, " FAILED ", errors)
+		g.music._exit_tree()
+		OS.delay_msec(130)
+		for i in range(8):
+			await process_frame
+		quit(int(errors > 0))
+		return
 	if recruit:
 		expect(
 			m.story.service.id == identity and m.story.service.face[0] == 1,

@@ -19,6 +19,7 @@ static func travel(m, id: String):
 	var next = Book.scene(id)
 	if not next:
 		return
+	s.saga.erase("done")
 	s.saga.merge({"place": id, "step": 0, "time": 0., "battle": false}, true)
 	s.escort = true
 	s.pila = mini(5, 2 + int(s.loyalty >= 4) + int(s.saga.trust >= 3))
@@ -27,14 +28,15 @@ static func travel(m, id: String):
 	m.prepare(m.world, {"stage": 24, "session": s, "new_map": true})
 	m.checkpoint()
 	if not old or old[0] != next[0]:
-		if not s.read_slot(100 + next[0], 11):
+		var earlier = s.read_slot(100 + next[0], 11)
+		if not earlier or earlier.saga.flags.get("rescue") != s.saga.flags.get("rescue"):
 			m.save(100 + next[0])
 	m.transition.emit("arrival")
 
 
 func populate(m, data: Dictionary):
 	state = m.story.saga
-	place = Book.scene(state.place)
+	place = Book.route(state)
 	var zone: String = place[1]
 	preload("res://world/theatre.gd").build(m.world, zone)
 	m.daylight.begin(m.world, data.get("hour", place[2]))
@@ -101,6 +103,8 @@ func setup(m, restored := false):
 		n = task[5]
 		if state.place == "rhine" and state.flags.get("stipend") == 0:
 			n -= 1
+		if state.place == "mutiny" and state.flags.get("amnesty") == 0:
+			n -= 2
 		if state.place == "philippi" and state.flags.get("pact") == 0:
 			n -= 1
 		if state.flags.get("court") == 0 and state.place == "nile":
@@ -271,7 +275,9 @@ func advance(m):
 		m.transition.emit("play")
 	elif place[4]:
 		active = false
-		travel(m, place[4])
+		travel(
+			m, "refuge" if state.place == "ides" and state.flags.get("rescue") == 0 else place[4]
+		)
 	else:
 		active = false
 		state.done = true
