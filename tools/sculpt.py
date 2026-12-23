@@ -244,7 +244,11 @@ for i in range(1250):
     y=U(-17,42);x=U(-3.1,3.1)
     if abs(y-16)<4.5:continue
     a=U(.027,.123)
-    ell((x,y,.005),(a,a*U(.45,1.1),a*.19),pick(['916742','a67c59','d5ae80','c29668']),5,2)
+    b=a*U(.45,1.1)
+    c=pick(['916742','a67c59','d5ae80','c29668'])
+    for k in range(5):
+        face([(x+a*cos(k*tau/5),y+b*sin(k*tau/5),.004),(x+a*cos((k+1)*tau/5),y+b*sin((k+1)*tau/5),.004),(x,y,.005+a*.19)],c)
+    for k in range(10):U(0,1)
 finish('Gravel')
 for j in range(2):
     for i in range(32):
@@ -276,7 +280,15 @@ def tree(x,y,s,pine):
 for i in range(160):
     x=pick([-1,1])*U(13.5,46);y=U(-22,56)
     if abs(y-16)<4.7:continue
-    tree(x,y,U(.58,1.69),i%4==0)
+    size=U(.58,1.69)
+    if abs(x)>23 or y>41:
+        z=hill(x,y)-.12
+        if i%4==0:
+            rod((x,y,z),(x,y,z+size*5),.14*size,wood,5)
+            ell((x,y,z+5.25*size),(2.87*size,2.77*size,1.08*size),pick(['42502a','51562e','646739']),8,4)
+        else:
+            lathe(x,y,[(z,.12,.12),(z+1.6*size,.68*size,.62*size),(z+4.1*size,.48*size,.45*size),(z+6.1*size,.035,.035)],pick(['2c4128','364928','424d2d']),6)
+    else:tree(x,y,size,i%4==0)
 for s in [-1,1]:
     for j in [8,22,32,39,47,51]:
         tree(s*U(6.6,10),j,U(.86,1.33),j in [8,32])
@@ -405,7 +417,8 @@ for j in range(-22,36):
     for i in range(-20,21):
         x=i*1.18+.59*(j%2)
         y=j*.88
-        slab((x,y,-.066),(1.172,.874,.123),tint('b19a79' if abs(x)>6 else 'ceb28b',U(.89,1.08)))
+        face([(x-.586,y-.437,0),(x+.586,y-.437,0),(x+.586,y+.437,0),(x-.586,y+.437,0)],tint('968363' if abs(x)>6 else 'b69a76',U(.89,1.08)))
+        for k in range(4):U(0,1)
 slab((0,0,-.17),(55,68,.22),'665043')
 finish('Pavement')
 for d in (-1,1):
@@ -656,3 +669,41 @@ for d in [-1,1]:
         lathe(x,y,[(-1,34,32),(11,19,24),(U(14,32),7,8)],pick(['756a51','485640','61674a']),8)
 finish('Port')
 export('port')
+# Compact distant silhouettes. One draw each.
+for kind,c in [('legion',wine),('blue','244966'),('local','b7936c')]:
+    civ=kind=='local'
+    for d in (-1,1):
+        rod((d*.106,-d*.067,.04),(d*.112,0,.81),.063,'b68159',6,.093)
+        rod((d*.106,-d*.067,.04),(d*.108,-d*.047,.19),.076,leather,6)
+        rod((d*.218,0,1.39),(d*.29,.031,1.09),.087,c,6)
+        rod((d*.29,.031,1.09),(d*.278,.22,.93),.061,'b68159',6)
+    lathe(0,0,[(.62,.26,.192),(.96,.174,.151),(1.36,.26,.167),(1.448,.135,.11)],c if civ else iron,8)
+    lathe(0,0,[(.65,.27,.198),(.88,.211,.162)],c,8)
+    ell((0,0,1.623),(.117,.139,.149),'be8864',8,4)
+    ell((0,0,1.719),(.148,.159,.103),dark if civ else brass,8,4)
+    if not civ:
+        ell((-.268,.281,.98),(.29,.089,.51),c,9,6)
+        rod((-.268,.38,.54),(-.268,.38,1.421),.022,gold,5)
+        rod((.27,.21,.9),(.33,.31,1.63),.028,silver,5)
+    finish(kind)
+export('distant')
+# Spruce, deciduous oak and understory for the forest load test.
+rod((0,0,-.3),(0,0,10.2),.277,dark,7,.074)
+for j in range(7):
+    z=1.2+j*1.17
+    r=2.3-j*.227
+    lathe(0,0,[(z+.35,r*.48,r*.48),(z,r,r),(z+1.83,r*.51,r*.48),(z+3,.016,.016)],pick(['203326','223a2a','30462b','425530']),9)
+finish('Spruce')
+rod((0,0,-.32),(.11,0,6.45),.4,dark,7,.128)
+for j in range(7):
+    a=j*tau/7
+    p=V((2.44*sin(a),2.44*cos(a),U(4.44,7.27)))
+    rod((0,0,2.38),p,.17,dark,5,.084)
+    ell(p,(2.21,2.31,1.61),pick(['3b4e23','556226','576328']),6,3)
+finish('Oak')
+for j in range(12):
+    a=j*tau/12
+    x=cos(a);y=sin(a)
+    face([(.03*y,-.03*x,0),(.48*x+.09*y,.48*y-.09*x,.41),(.68*x,.68*y,.29),(.48*x-.09*y,.48*y+.09*x,.41)],pick(['6e7436','9a933f','5f692d']))
+finish('Fern')
+export('forest')

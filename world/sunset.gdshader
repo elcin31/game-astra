@@ -1,5 +1,6 @@
 shader_type sky;
 uniform sampler2D clouds : repeat_enable, filter_linear_mipmap;
+uniform float day=1.;
 void sky(){
     vec3 d=EYEDIR;
     float y=max(.001,d.y);
@@ -10,5 +11,5 @@ void sky(){
     col=mix(col,vec3(1.,.806,.616)*(1.-.33*c),smoothstep(.43,.75,c)*smoothstep(.01,.17,y)*.84);
     col+=vec3(1.,.58,.205)*(.043/(s+.052)+.5*exp(-s*9.));
     col+=vec3(2.,2.,1.4)*(1.-smoothstep(.035,.039,s));
-    COLOR=col;
+    COLOR=mix(mix(vec3(.108,.151,.239),vec3(.014,.028,.079),smoothstep(.0,.52,y)),col,day);
 }

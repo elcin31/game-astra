@@ -16,6 +16,7 @@ var enemies:Array=[]
 var hero
 var leader
 var world
+var daylight=preload("res://world/daylight.gd").new()
 var navy
 var fort=preload("res://game/corfinium.gd").new()
 var lance=preload("res://game/pilum.gd").new()
@@ -52,6 +53,7 @@ func prepare(land,data:Dictionary={}):
 		navy=null
 	var stage:int=data.get("stage",0)
 	world.change(stage in range(5,9),stage in range(9,13),stage>=13)
+	daylight.begin(world,data.get("hour",11. if world.town else (8. if world.siege else 16.5)))
 	if world.siege:fort.populate(self)
 	elif world.town:forum.populate(self)
 	else:
@@ -59,7 +61,7 @@ func prepare(land,data:Dictionary={}):
 		leader=add_unit("tribune",Vector3(1.08,0,-.8),7)
 		leader.rotation.y=PI
 		for i in range(6):
-			var x:float=1.81 if i%2 else -1.81
+			var x:float=-1.81 if i%2 else 1.81
 			var z:float=[-3.1,-3.1,11.6,12.,-6.,-6.][i]
 			add_unit("guard",Vector3(x,0,z),i+1)
 		for i in range(3):add_unit("raider",Vector3([0.,-2.,2.][i],0,-25-i*.81),8+i)
@@ -95,6 +97,7 @@ func sea_event(id:String):
 func embark():
 	if story.stage!=Campaign.Stage.VICTORY:return
 	world.change(false,false,true)
+	daylight.begin(world,14.)
 	story.stage=Campaign.Stage.VOYAGE
 	lance.reset()
 	start_fleet()
@@ -102,7 +105,9 @@ func embark():
 
 func save(slot:=0)->bool:
 	if navy:story.fleet=navy.snapshot()
-	return story.save(slot,story.capture(roster,ai.order,ai.anchor))
+	var data:Dictionary=story.capture(roster,ai.order,ai.anchor)
+	data.hour=daylight.hour
+	return story.save(slot,data)
 
 func checkpoint():
 	if not save():message.emit("failed")
@@ -195,6 +200,7 @@ func act(id:String,dir:Vector3,cam):
 			if story.escort:ai.command((ai.order+1)%4 if id=="orders" else int(id.right(1)),hero.position)
 
 func simulate(dt:float,dir:Vector3,guarding:bool,cam):
+	daylight.tick(dt,world,navy.lead.position if navy else hero.position)
 	if navy:
 		navy.throttle=Vector2(dir.x,dir.z)
 		navy.tick(dt)

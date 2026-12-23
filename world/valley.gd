@@ -9,6 +9,10 @@ var harbour:=false
 var siege:=false
 var town:=false
 var land := ShaderMaterial.new()
+var base_sun:Vector3
+var light_energy:float
+var ambient_energy:float
+var daylight_haze:Color
 var env := Environment.new()
 
 func _ready():
@@ -48,7 +52,21 @@ func _ready():
 	change(false)
 
 func change(city:bool,fort:=false,at_sea:=false):
-	if zone and town==city and siege==fort and harbour==at_sea:return
+	_load_zone(city,fort,at_sea)
+	base_sun=sun.position
+	light_energy=sun.light_energy
+	ambient_energy=env.ambient_light_energy
+	daylight_haze=env.fog_light_color
+
+func _load_zone(city:bool,fort:bool,at_sea:bool):
+	if zone and town==city and siege==fort and harbour==at_sea:
+		for child in zone.get_children():
+			if child is OmniLight3D:child.free()
+		sun.position=base_sun
+		sun.light_energy=light_energy
+		env.ambient_light_energy=ambient_energy
+		env.fog_light_color=daylight_haze
+		return
 	harbour=at_sea
 	siege=fort
 	town=city

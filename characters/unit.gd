@@ -31,6 +31,8 @@ var pace:=0.0
 var elapsed:=0.0
 var travel:=0.0
 var start:Vector3
+static var silhouettes:Dictionary={}
+var distant:MeshInstance3D
 var picture:Node3D
 var parts:Array[Node]
 var flash:=0.0
@@ -61,6 +63,18 @@ func setup(kind:String,p:Vector3,mat:ShaderMaterial,index:int):
 		item.material_override=surface
 	if kind!="lucius":
 		picture.scale=Vector3(1.+.045*sin(index),.98+.04*cos(index),1)
+	if slot>0:
+		if silhouettes.is_empty():
+			var source=preload("res://art/distant.glb").instantiate()
+			for piece in source.get_children():silhouettes[piece.name]=piece.mesh
+			source.free()
+		distant=MeshInstance3D.new()
+		distant.mesh=silhouettes["blue" if side<0 else ("legion" if kind in ["tribune","guard"] else "local")]
+		distant.material_override=surface
+		distant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		distant.visibility_range_end=55
+		add_child(distant)
+		distant.hide()
 	motion.setup(picture)
 	shadow()
 	motion.timer=index*1.37
@@ -127,6 +141,11 @@ func can_reach(other)->bool:
 
 func tick(dt:float,opponents:Array,dist:float):
 	if hp<=0 and motion.fall>=1:return
+	if distant:
+		var far:bool=hp>0 and dist>(17. if distant.visible else 20.)
+		if far!=distant.visible:
+			distant.visible=far
+			picture.visible=not far
 	cooldown=maxf(0,cooldown-dt)
 	stun=maxf(0,stun-dt)
 	evade=maxf(0,evade-dt)
@@ -164,6 +183,11 @@ func tick(dt:float,opponents:Array,dist:float):
 	if slot==0 and pace>.94:
 		pace=0
 		sound.emit("board" if picture.position.y>0 else "step")
+	if distant and distant.visible:
+		distant.position.y=picture.position.y+.017*absf(sin(pace*3.1))
+		elapsed=0.
+		travel=0.
+		return
 	if elapsed>=(.18 if dist>26 else (.066 if dist>12 else 0.)):
 		motion.animate(self,elapsed,travel)
 		elapsed=0

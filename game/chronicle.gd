@@ -67,6 +67,7 @@ func restore(data:Dictionary,roster:Array):
 
 func valid(data:Variant,count:int)->bool:
 	if not data is Dictionary or data.get("version")!=VERSION:return false
+	if data.has("hour") and (not data.hour is float or not is_finite(data.hour) or data.hour<0 or data.hour>=24):return false
 	for k in ["stage","coins","loyalty","people","bandages","order"]:
 		if not data.get(k) is int or data[k]<0 or data[k]>999:return false
 	for k in ["escort","herbs","peace"]:

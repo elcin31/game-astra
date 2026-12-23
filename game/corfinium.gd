@@ -1,7 +1,7 @@
 extends RefCounted
 # Small vanguard action near the bridge, Caesar, Civil War I.16.
 const GOAL:=Vector3(0,0,-24.4)
-const FORMATION=[Vector2(0,5),Vector2(-1.35,6.6),Vector2(1.35,6.6),Vector2(-1.35,8.3),Vector2(1.35,8.3)]
+const FORMATION=[Vector2(0,5),Vector2(2.42,5.86),Vector2(-2.42,5.86),Vector2(2.42,8.8),Vector2(-2.42,8.8)]
 const POST=[Vector2(-1.,-9.6),Vector2(1.,-9.6),Vector2(-.64,-13),Vector2(.64,-13),Vector2(.72,-19.5),Vector2(-.72,-19.5)]
 
 func populate(m):
