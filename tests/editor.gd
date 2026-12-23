@@ -11,6 +11,8 @@ func _ready():
 	if OS.get_cmdline_user_args():
 		duration = float(OS.get_cmdline_user_args()[0])
 	cam.free()
+	# The inherited valley has not yet parented its light in _ready.
+	world.sun.free()
 	world.free()
 	instance = preload("res://game/main.tscn").instantiate()
 	add_child(instance)
