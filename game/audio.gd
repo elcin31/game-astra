@@ -1,5 +1,7 @@
 extends Node
 const CUES = {
+	"draw": preload("res://art/sound/sword.wav"),
+	"parry": preload("res://art/sound/clang.wav"),
 	"hit": preload("res://art/sound/hit.wav"),
 	"sword": preload("res://art/sound/sword.wav"),
 	"step": preload("res://art/sound/step.wav"),
@@ -43,7 +45,9 @@ func play(key: String):
 
 func mix(dt: float, z: float, battle: bool, volume: float):
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, .00001)))
-	var levels := [-58 if battle else -13, -10 if battle else -58, -19, -11 - minf(50, absf(z + 16) * 3)]
+	var levels := [
+		-58 if battle else -13, -10 if battle else -58, -19, -11 - minf(50, absf(z + 16) * 3)
+	]
 	for i in range(4):
 		loops[i].volume_db = move_toward(loops[i].volume_db, levels[i], dt * 42)
 

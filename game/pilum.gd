@@ -30,11 +30,16 @@ func aim(hero, foe) -> bool:
 	soldier.face(foe.position - hero.position, .3)
 	soldier.stamina -= 17
 	soldier.cooldown = 1.13
+	soldier.action("throw", .33, .8)
+	soldier.outfit.blade.hide()
+	soldier.outfit.spear.show()
 	delay = .33
 	active = true
 	age = 0
 	destination = (
-		foe.position + Vector3.UP * 1.1 + foe.velocity * minf(.45, hero.position.distance_to(foe.position) / 17.)
+		foe.position
+		+ Vector3.UP * 1.1
+		+ foe.velocity * minf(.45, hero.position.distance_to(foe.position) / 17.)
 	)
 	return true
 
@@ -48,6 +53,8 @@ func tick(dt: float):
 		if delay > 0:
 			return
 		soldier.swing = 1.
+		soldier.outfit.blade.show()
+		soldier.outfit.spear.hide()
 		soldier.sound.emit("sword")
 		position = soldier.position + Vector3.UP * 1.63 - soldier.basis.z * .45
 		var seconds := maxf(.14, position.distance_to(destination) / 17.5)
@@ -58,12 +65,13 @@ func tick(dt: float):
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if result:
 		if result.collider is CharacterBody3D:
-			result.collider.hit(soldier, 54)
+			result.collider.hit(soldier, 54 + soldier.perks[5] * 2, true)
 		reset()
 		return
 	position = next
 	velocity += G * dt
 	look_at(position + velocity)
+	rotate_object_local(Vector3.RIGHT, -PI / 2)
 	age += dt
 	if age > 1.67 or position.y < 0:
 		reset()

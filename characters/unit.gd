@@ -9,7 +9,32 @@ const MODELS = {
 	"guard": preload("res://art/guard.glb"),
 	"raider": preload("res://art/raider.glb")
 }
-var outfit=preload("res://characters/outfit.gd").new()
+var outfit = preload("res://characters/outfit.gd").new()
+var activity := ""
+var gesture := 0.
+var combat_ready := false
+var look_angle := 0.
+var impact_side := 0.
+var recoil := 0.
+var riposte := 0.
+var move_id := ""
+var action_time := 0.
+var action_duration := 0.
+var contact := 0.
+var combo := 0
+var pending := ""
+var buffer := 0.
+var perks: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+var archetype := "regular"
+var draw := true
+var draw_time := 0.
+var knock := Vector3.ZERO
+var archer_target
+var bolt: MeshInstance3D
+var shot_age := 0.
+var shot_dir := Vector3.ZERO
+var hit_feedback := 0.
+var animation_rate := 1.
 var motion = preload("res://characters/motion.gd").new()
 var in_city := false
 var hp := 100
@@ -75,13 +100,15 @@ func setup(kind: String, p: Vector3, mat: ShaderMaterial, index: int):
 				silhouettes[piece.name] = piece.mesh
 			source.free()
 		distant = MeshInstance3D.new()
-		distant.mesh = silhouettes["blue" if side < 0 else ("legion" if kind in ["tribune", "guard"] else "local")]
+		distant.mesh = silhouettes[
+			"blue" if side < 0 else ("legion" if kind in ["tribune", "guard"] else "local")
+		]
 		distant.material_override = surface
 		distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		distant.visibility_range_end = 55
 		add_child(distant)
 		distant.hide()
-	outfit.setup(self,kind)
+	outfit.setup(self, kind)
 	motion.setup(picture)
 	shadow()
 	motion.timer = index * 1.37
@@ -94,55 +121,156 @@ func face(vec: Vector3, dt: float):
 
 
 func defend(active: bool):
-	block = active and hp > 0 and stamina > 2 and stun <= 0 and windup <= 0 and cooldown < .35 and evade <= 0
+	block = (
+		active
+		and hp > 0
+		and stamina > 2
+		and stun <= 0
+		and windup <= 0
+		and cooldown < .35
+		and evade <= 0
+	)
 	if not block:
 		guard_time = 0
 
 
-func attack(heavy: bool) -> bool:
+func gesture_for(id: String, seconds: float):
+	activity = id
+	gesture = seconds
+
+
+func draw_weapon(active: bool):
+	if outfit.civil or draw == active:
+		return
+	draw = active
+	draw_time = .44
+	sound.emit("draw")
+
+
+func set_archer():
+	archetype = "archer"
+	outfit.bow = outfit.part(outfit.guard.get_parent(), surface, "Bow")
+	outfit.guard.hide()
+	outfit.blade.hide()
+	bolt = outfit.part(self, surface, "Hasta")
+	bolt.scale = Vector3(.34, .34, .36)
+	bolt.top_level = true
+	bolt.hide()
+
+
+func shoot(foe):
+	if cooldown > 0 or stun > 0 or shot_age > 0 or stamina < 18:
+		return
+	archer_target = foe
+	action("bow", .69, .99)
+	windup = contact
+	cooldown = action_duration
+	stamina -= 18
+
+
+func arrow(dt: float, foes: Array):
+	var next := bolt.global_position + shot_dir * dt
+	for u in foes:
+		if u.hp > 0 and u.position.distance_squared_to(next - Vector3.UP) < .32:
+			u.hit(self, 9, true)
+			shot_age = 0.
+			bolt.hide()
+			return
+	var query := PhysicsRayQueryParameters3D.create(bolt.global_position, next, 1)
+	shot_age -= dt
+	if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		shot_age = 0.
+	bolt.global_position = next
+	bolt.visible = shot_age > 0
+
+
+func action(id: String, point: float, recovery: float):
+	move_id = id
+	contact = point
+	action_duration = point + recovery
+	action_time = action_duration
+
+
+func attack(heavy: bool, variant := "") -> bool:
+	var counter := riposte > 0
+	if not draw:
+		draw_weapon(true)
+	var bash := block and not heavy and not counter
 	var cost := 31 if heavy else 16
-	if hp <= 0 or cooldown > 0 or stamina < cost or stun > 0 or evade > 0:
+	cost -= int(perks[1])
+	if hp <= 0 or stamina < cost or stun > 0 or evade > 0:
+		return false
+	if cooldown > 0:
+		if slot == 0 and cooldown < .24:
+			pending = "heavy" if heavy else "hit"
+			buffer = .245
 		return false
 	stamina -= cost
 	defend(false)
-	windup = .44 if heavy else .21
+	combo = (combo + 1) % 4
+	var id: String = variant if variant != "" else ["quick", "right", "left", "thrust"][combo]
+	if outfit.kit[6] == 2 or archetype == "spearman":
+		id = "thrust"
+	if bash:
+		id = "bash"
+	if heavy:
+		id = "heavy" if combo % 2 else "vertical"
+	if counter:
+		id = "riposte" if riposte > .47 else "thrust"
+	var lead: float = .44 if heavy else (.16 if id in ["quick", "riposte", "bash"] else .23)
 	if side == -1:
-		windup += .23
-	cooldown = windup + (.65 if heavy else .38)
-	power = 46 if heavy else 25
+		lead += .17 if archetype == "veteran" else .23
+	action(id, lead, .65 if heavy else .38)
+	windup = contact
+	cooldown = action_duration
+	power = (46 if heavy else (14 if bash else 25)) + perks[0] + perks[3] + (7 if counter else 0)
 	if side == -1:
 		power = 22 if heavy else 14
 	if side == 1 and slot > 0:
 		power = 13
+	riposte = 0
 	return true
 
 
 func dodge(dir: Vector3):
 	if cooldown > .25 or stamina < 24 or stun > 0 or evade > 0 or hp <= 0:
 		return
-	stamina -= 24
+	stamina -= 24 - perks[2]
+	action_time = 0
+	pending = ""
 	direction = dir.normalized() if dir.length() > .1 else basis.z
 	evade = .29
 	cooldown = .48
 	defend(false)
 
 
-func hit(by, damage: int):
+func hit(by, damage: int, projectile := false):
 	if hp <= 0 or evade > 0:
 		return
 	var toward: Vector3 = (by.position - position).normalized()
-	if block and toward.dot(-basis.z) > .1:
+	impact_side = toward.dot(basis.x)
+	hit_feedback = .14
+	if block and toward.dot(-basis.z) > .1 - .018 * perks[4]:
+		recoil = .31
 		sound.emit("clang")
-		if guard_time < .24:
+		if guard_time < .24 + perks[4] * .009 and not projectile:
+			riposte = .83
+			sound.emit("parry")
+			by.action_time = 0
 			by.stun = .95
 			by.windup = 0
 			by.swing = 0
 			return
-		stamina = maxf(0, stamina - damage * 1.3)
+		stamina = maxf(0, stamina - damage * (1.3 - .06 * perks[4]))
 		if stamina > 0:
+			riposte = .36
+			if damage >= 30:
+				knock = -toward * 2.7
 			return
 		stun = .71
 	sound.emit("hit")
+	knock = -toward * (2.62 if damage >= 30 or by.move_id == "bash" else .72)
+	action_time = 0
 	hp = maxi(0, hp - damage)
 	stun = maxf(stun, .36 if damage > 30 else .21)
 	windup = 0
@@ -156,13 +284,23 @@ func hit(by, damage: int):
 
 func can_reach(other) -> bool:
 	var offset: Vector3 = other.position - position
-	if offset.length_squared() > 4.2 or -basis.z.dot(offset.normalized()) < .38:
+	if (
+		(
+			offset.length_squared()
+			> (6.34 if outfit.kit[6] == 2 else (2.68 if move_id == "bash" else 4.2))
+		)
+		or -basis.z.dot(offset.normalized()) < .38
+	):
 		return false
-	var ray := PhysicsRayQueryParameters3D.create(position + Vector3.UP, other.position + Vector3.UP, 1)
+	var ray := PhysicsRayQueryParameters3D.create(
+		position + Vector3.UP, other.position + Vector3.UP, 1
+	)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func tick(dt: float, opponents: Array, dist: float):
+	if shot_age > 0:
+		arrow(dt, opponents)
 	if hp <= 0 and motion.fall >= 1:
 		return
 	if distant and not horse:
@@ -171,6 +309,27 @@ func tick(dt: float, opponents: Array, dist: float):
 			distant.visible = far
 			picture.visible = not far
 	cooldown = maxf(0, cooldown - dt)
+	riposte = maxf(0, riposte - dt)
+	action_time = maxf(0, action_time - dt)
+	recoil = maxf(0, recoil - dt)
+	hit_feedback = maxf(0, hit_feedback - dt)
+	if draw_time > 0:
+		draw_time = maxf(0, draw_time - dt)
+		if draw_time < .26:
+			outfit.blade.visible = draw
+			outfit.sheath.visible = not draw
+	if gesture > 0:
+		gesture -= dt
+		if gesture <= 0:
+			activity = ""
+	if pending != "":
+		buffer -= dt
+		if buffer <= 0:
+			pending = ""
+		elif cooldown <= 0:
+			var heavy := pending == "heavy"
+			pending = ""
+			attack(heavy)
 	stun = maxf(0, stun - dt)
 	evade = maxf(0, evade - dt)
 	if flash > 0:
@@ -179,12 +338,20 @@ func tick(dt: float, opponents: Array, dist: float):
 	if block:
 		guard_time += dt
 	elif cooldown < .16:
-		stamina = minf(100, stamina + dt * 21)
+		stamina = minf(100, stamina + dt * (21 + perks[1] + perks[6]))
 	swing = move_toward(swing, 0, dt * 3)
 	if windup > 0:
 		windup -= dt
 		swing = -.59
-		if windup <= 0:
+		if windup <= 0 and move_id == "bow" and is_instance_valid(archer_target):
+			shot_age = 1.2
+			bolt.global_position = position + Vector3.UP * 1.35
+			shot_dir = bolt.global_position.direction_to(archer_target.position + Vector3.UP) * 15.
+			bolt.show()
+			bolt.look_at(bolt.global_position + shot_dir)
+			bolt.rotate_object_local(Vector3.RIGHT, -PI / 2)
+			sound.emit("sword")
+		elif windup <= 0:
 			swing = 1.
 			sound.emit("sword")
 			var nearest = null
@@ -198,17 +365,24 @@ func tick(dt: float, opponents: Array, dist: float):
 					best = d
 			if nearest:
 				nearest.hit(self, power)
+				hit_feedback = .085
+				if move_id == "bash":
+					nearest.stun = maxf(.44, nearest.stun)
 	var old := position
 	velocity = intent * (.42 if block or windup > 0 else 1.)
 	if evade > 0:
-		velocity = direction * 6.6
+		velocity = direction * (6.6 + perks[2] * .17)
 	if stun > 0 or hp <= 0:
 		velocity = Vector3.ZERO
+	velocity += knock
+	knock = knock.move_toward(Vector3.ZERO, dt * 11.)
 	if velocity.length_squared() > .001:
 		move_and_slide()
 	position.y = 0
 	picture.position.y = (
-		.79 if horse else 0. if in_city else clampf(minf(-position.z - 11., position.z + 21.) * .18, 0, .088)
+		.79
+		if horse
+		else 0. if in_city else clampf(minf(-position.z - 11., position.z + 21.) * .18, 0, .088)
 	)
 	elapsed += dt
 	travel += position.distance_to(old)
@@ -223,7 +397,13 @@ func tick(dt: float, opponents: Array, dist: float):
 		return
 	if horse:
 		horse.ride(dt, position.distance_to(old), hp)
-	if elapsed >= (.18 if dist > 26 else (.066 if dist > 12 else 0.)):
+	if (
+		elapsed
+		>= (
+			(.135 if dist > 15 else (.066 if dist > 9 else (.033 if dist > 4 else 0.)))
+			* animation_rate
+		)
+	):
 		motion.animate(self, elapsed, travel)
 		elapsed = 0
 		travel = 0

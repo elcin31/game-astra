@@ -260,14 +260,25 @@ func act(id: String, dir: Vector3, cam):
 				checkpoint()
 				transition.emit("play")
 		"pilum":
-			if story.combat() and story.pila > 0 and lance.aim(hero, ai.nearest(hero, enemies, 19.5)):
+			if (
+				story.combat()
+				and story.pila > 0
+				and lance.aim(hero, ai.nearest(hero, enemies, 19.5))
+			):
 				story.pila -= 1
 		"hit", "heavy":
 			if world.rome:
 				return
 			if hero.attack(id == "heavy"):
 				var e = ai.nearest(hero, enemies, 2.4) if story.combat() else null
-				hero.face(e.position - hero.position if e else Vector3.FORWARD.rotated(Vector3.UP, cam.yaw), .4)
+				hero.face(
+					(
+						e.position - hero.position
+						if e
+						else Vector3.FORWARD.rotated(Vector3.UP, cam.yaw)
+					),
+					.4
+				)
 		"roll":
 			hero.dodge(dir)
 		"heal":
@@ -281,7 +292,9 @@ func act(id: String, dir: Vector3, cam):
 				cam.focus = ai.nearest(hero, enemies, 12)
 		"o0", "o1", "o2", "o3", "orders":
 			if story.escort:
-				ai.command((ai.order + 1) % 4 if id == "orders" else int(id.right(1)), hero.position)
+				ai.command(
+					(ai.order + 1) % 4 if id == "orders" else int(id.right(1)), hero.position
+				)
 
 
 func simulate(dt: float, dir: Vector3, guarding: bool, cam):
@@ -292,6 +305,7 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		return
 	ai.clock += dt
 	var fight: bool = story.combat()
+	hero.combat_ready = fight
 	hero.intent = dir * 4.32
 	hero.defend(guarding and not world.rome)
 	if hero.cooldown <= .17 and hero.evade <= 0:
@@ -317,12 +331,20 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 			if story.peace and u.side == -1:
 				var away := Vector3(8.4, 0, -34. + u.slot * .52)
 				u.intent = (
-					u.position.direction_to(away) * 2.1 if u.position.distance_to(away) > .32 else Vector3.ZERO
+					u.position.direction_to(away) * 2.1
+					if u.position.distance_to(away) > .32
+					else Vector3.ZERO
 				)
 				u.face(u.intent, dt)
 			else:
-				ai.think(u, group if u.side < 0 else enemies, hero, fight, story.escort and u.slot <= 2)
-		u.tick(dt, (group if u.side < 0 else enemies) if fight else [], hero.position.distance_to(u.position))
+				ai.think(
+					u, group if u.side < 0 else enemies, hero, fight, story.escort and u.slot <= 2
+				)
+		u.tick(
+			dt,
+			(group if u.side < 0 else enemies) if fight else [],
+			hero.position.distance_to(u.position)
+		)
 	if hero.hp <= 0:
 		if hero.motion.fall >= 1.:
 			transition.emit("lost")
@@ -363,7 +385,14 @@ func hud(view, cam):
 		view.hints = []
 		var aim: int = navy.target_for(navy.lead)
 		if aim >= 0:
-			pin(view, cam, navy.booms[aim].position + Vector3.UP * 7., Color.CORAL, str(navy.life[aim]), true)
+			pin(
+				view,
+				cam,
+				navy.booms[aim].position + Vector3.UP * 7.,
+				Color.CORAL,
+				str(navy.life[aim]),
+				true
+			)
 		view.status = (
 			("%d m   •   " % ceili(navy.lead.position.z - navy.EXIT))
 			+ view.word("ballista")
@@ -379,14 +408,22 @@ func hud(view, cam):
 		for u in friends:
 			if u != hero and u.hp > 0:
 				alive += 1
-		view.order = view.word("ally") + "  " + str(alive) + "   /   " + view.word("o" + str(ai.order))
+		view.order = (
+			view.word("ally") + "  " + str(alive) + "   /   " + view.word("o" + str(ai.order))
+		)
 	view.prompt = prompt
 	view.hints = []
 	var p: Vector3 = objective()
 	var d := roundi(hero.position.distance_to(p))
 	if story.combat():
 		for e in enemies:
-			if e.hp > 0 and (e.position.distance_to(hero.position) < 12. or (not world.greek and e.position == p)):
+			if (
+				e.hp > 0
+				and (
+					e.position.distance_to(hero.position) < 12.
+					or (not world.greek and e.position == p)
+				)
+			):
 				pin(
 					view,
 					cam,
@@ -396,7 +433,14 @@ func hud(view, cam):
 					true
 				)
 	else:
-		pin(view, cam, p + Vector3.UP * 2.37, view.GOLD, ("%d " % d) + view.word("meter") if d > 2 else "", true)
+		pin(
+			view,
+			cam,
+			p + Vector3.UP * 2.37,
+			view.GOLD,
+			("%d " % d) + view.word("meter") if d > 2 else "",
+			true
+		)
 	if story.stage in [19, 20]:
 		pin(view, cam, p + Vector3.UP * 2.51, view.GOLD, ("%d " % d) + view.word("meter"), true)
 	if (
