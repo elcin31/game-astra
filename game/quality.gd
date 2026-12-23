@@ -64,7 +64,7 @@ func apply(world):
 	for mm in world.tufts:
 		mm.visible_instance_count = [102, 175, 245, 300][level]
 	for fx in world.fires:
-		fx.amount_ratio = [.4, .65, .85, 1.][level]
+		fx.detail(level)
 
 
 func sample(dt: float, world):

@@ -3,6 +3,7 @@ const Unit = preload("res://characters/unit.gd")
 var world = preload("res://world/valley.gd").new()
 var ai = preload("res://game/tactics.gd").new()
 var cam := Camera3D.new()
+@export var count := 20
 var units = []
 var red = []
 var blue = []
@@ -40,13 +41,17 @@ func spawn():
 	units.clear()
 	red.clear()
 	blue.clear()
-	for i in range(20):
+	for i in range(count):
 		var u = Unit.new()
 		add_child(u)
-		var p := Vector3((i % 5 - 2) * 1.24, 0, -29 + (1.6 + i % 10 / 5 * 1.3) * (1 if i < 10 else -1))
-		u.setup("guard" if i < 10 else "raider", p, world.cloth, i % 2 + 1)
+		var p := Vector3(
+			(i % 5 - 2) * 1.24,
+			0,
+			-29 + (1.6 + i % (count / 2) / 5 * 1.3) * (1 if i < count / 2 else -1)
+		)
+		u.setup("guard" if i < count / 2 else "raider", p, world.cloth, i % (count / 2) + 1)
 		units.append(u)
-		if i < 10:
+		if i < count / 2:
 			red.append(u)
 		else:
 			blue.append(u)
@@ -90,7 +95,9 @@ func _process(_dt):
 		return
 	frames.append((now - last) * .001)
 	last = now
-	rendered = maxi(rendered, int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)))
+	rendered = maxi(
+		rendered, int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
+	)
 	calls = maxi(calls, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	memory = maxf(memory, Performance.get_monitor(Performance.MEMORY_STATIC))
 	var sec: float = (now - begin) / 1e6
@@ -119,7 +126,10 @@ func _process(_dt):
 					"static_peak_MB": memory / 1e6,
 					"nodes": get_tree().get_node_count(),
 					"rounds": rounds,
-					"setup_ms": load_ms
+					"setup_ms": load_ms,
+					"actors": units.size(),
+					"adapter": RenderingServer.get_video_adapter_name(),
+					"renderer": RenderingServer.get_current_rendering_method()
 				}
 			)
 		)

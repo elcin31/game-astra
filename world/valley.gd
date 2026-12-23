@@ -3,7 +3,7 @@ const GRAIN = preload("res://art/grain.png")
 var cloth := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
-var fires: Array[GPUParticles3D] = []
+var fires: Array[Node3D] = []
 var zone: Node3D
 var greek := 0
 var rome := false
@@ -215,36 +215,8 @@ func box(p: Vector3, size_v: Vector3):
 
 
 func fire(p: Vector3):
-	var fx := GPUParticles3D.new()
-	var pm := ParticleProcessMaterial.new()
-	pm.direction = Vector3.UP
-	pm.spread = 21
-	pm.initial_velocity_min = .7
-	pm.initial_velocity_max = 1.6
-	pm.gravity = Vector3(.3, .4, 0)
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = .14
-	var curve := CurveTexture.new()
-	curve.curve = Curve.new()
-	curve.curve.add_point(Vector2(0, 1))
-	curve.curve.add_point(Vector2(1, 0))
-	pm.scale_curve = curve
-	var mesh := SphereMesh.new()
-	mesh.radial_segments = 5
-	mesh.rings = 2
-	mesh.radius = .1
-	mesh.height = .39
-	var flame := StandardMaterial3D.new()
-	flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flame.albedo_color = Color(2, .52, .06)
-	mesh.material = flame
-	fx.draw_pass_1 = mesh
-	fx.position = p
-	fx.process_material = pm
-	fx.amount = 30
-	fx.lifetime = .66
-	fx.preprocess = .7
-	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var fx := preload("res://world/hearth.gd").new()
+	fx.position=p
 	zone.add_child(fx)
 	fires.append(fx)
 
