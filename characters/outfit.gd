@@ -124,6 +124,8 @@ func apply(u, f: Array, g: Array, wear := 0):
 		if heads.size() >= 36:
 			heads.erase(heads.keys()[0])
 		heads[key] = st.commit()
+	compact = false
+	detailed = null
 	head.mesh = heads[key]
 	mat.set_shader_parameter("skin", Color(SKIN[f[5]]))
 	mat.set_shader_parameter("eyes", Color(IRIS[f[4]]))
@@ -142,3 +144,19 @@ func apply(u, f: Array, g: Array, wear := 0):
 	sheath.visible = false
 	spare.visible = g[7] > 0
 	guard.mesh = pieces["Shield" + str(g[8])]
+
+
+var detailed: Mesh
+var compact := false
+
+
+func lod(distance: float):
+	var simplify := distance > (6.6 if compact else 8.3)
+	if simplify == compact:
+		return
+	compact = simplify
+	if simplify:
+		detailed = head.mesh
+		head.mesh = pieces["FarHead" + str(0 if civil else mini(kit[0], 2))]
+	else:
+		head.mesh = detailed

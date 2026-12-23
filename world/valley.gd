@@ -137,6 +137,11 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 	zone.add_child(map)
 	for item in map.get_children():
 		item.material_override = land
+		if item.name == "Earth":
+			var path_material := ShaderMaterial.new()
+			path_material.shader = preload("res://world/path.gdshader")
+			path_material.set_shader_parameter("grain", GRAIN)
+			item.material_override = path_material
 		if item.name in ["Apennines", "Gravel", "Earth"]:
 			item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if item.name == "Gravel":

@@ -44,7 +44,7 @@ func _ready():
 
 func readings(w, m, opts) -> Dictionary:
 	var viewport = w.get_viewport()
-	var pixels: Vector2 = viewport.get_texture().get_size()
+	var pixels := Vector2(get_window().size)
 	var lights := int(w.sun.is_visible_in_tree())
 	for lamp in m.daylight.lanterns:
 		if lamp.is_visible_in_tree():
@@ -65,6 +65,8 @@ func readings(w, m, opts) -> Dictionary:
 		"profile": opts.PRESETS[opts.profile],
 		"level": opts.PRESETS[opts.level + 1],
 		"pixels": str(Vector2i((pixels * scale).round())),
+		"window": str(get_window().size),
+		"scale": scale,
 		"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"objects": int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 		"memory_mb": OS.get_static_memory_usage() / 1e6

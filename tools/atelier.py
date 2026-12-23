@@ -23,12 +23,16 @@ def catalog():
             x=s*(.042+.001*(i%4))
             ell((x,.114,.137),(.025,.007,.010),'b28679',12,4)
             tag=1
-            ell((x,.118,.136),(.018,.005,.006),'d5b9a2',10,4)
+            ell((x,.118,.136),(.017,.0048,.0055),'d5b9a2',10,4)
             tag=.3
-            ell((x,.122,.136),(.0065,.0029,.0065),'ffffff',10,4)
+            ell((x,.122,.136),(.0065,.0031,.0059),'dbd6cd',10,4)
             tag=1
-            ell((x,.1245,.136),(.003,.001,.0035),'251e19',7,3)
+            ell((x,.1245,.136),(.0037,.001,.004),'171313',7,3)
             ell((x-.001,.126,.138),(.0011,.001,.0011),'fff7d9',5,3)
+            tag=.1
+            for u in [-1,1]:
+                rod((x,.124,.141),(x+.018*u,.12,.136),.0014,'ae8470',5,.0011)
+                rod((x,.123,.131),(x+.018*u,.12,.136),.0013,'d9ab98',5,.0011)
             tag=.2
             rod((s*.019,.124,brow),(s*.047,.118,brow+.005),.0056,'efdacf',7,.006)
             rod((s*.047,.118,brow+.005),(s*.078,.095,.15),.0056,'efdacf',7,.002)
@@ -46,19 +50,33 @@ def catalog():
     tag=.2
     for i in range(1,8):
         ell((0,-.01,.231),(.115,.131,.08+i*.001),'e6d5bd',16,7)
-        for j in range(20):
-            a=j*tau/20
-            h=.161+.064*sin(a)+.008*sin(j*4.2)
-            if i==1:h+=.023
-            if i==2:h-=.018
-            if i==6 and sin(a)<-.3:h-=.061
-            rod((.086*cos(a+.34),.091*sin(a+.34),.265),(.103*cos(a),.111*sin(a),h),.036,
-                pick(['ebdbca','d7c5b2','fff5e0']),7,.015 if i%2 else .024)
-            if i in (3,5,7):
-                ell((.1*cos(a),.113*sin(a),h+.018),(.025,.024,.024+i*.002),'eee4d9',7,4)
+        # Swept tapered locks following the curved crown instead of straight pegs.
+        for j in range(28):
+            a=j*tau/28
+            depth=.226+.016*sin(i*1.6)+.012*sin(a*3+i)
+            tip=.144+.057*sin(a)+.008*sin(j*4.2)
+            if i==1:tip+=.035
+            if i==2:tip-=.012
+            if i==6 and sin(a)<-.3:tip-=.055
+            last=None
+            c=pick(['ebe0d7','deccbd','ffebd4','e7cdb5'])
+            for k in range(7):
+                t=k/6
+                r=.117*sin(t*1.48)+.018*sin(t*2.7)
+                phi=a+(.71 if i in (3,5) else -.53)*(1-t)**1.5
+                z=tip+(.317-tip)*cos(t*pi/2)
+                width=.022*(1.12-.98*t**5)
+                mid=V((r*cos(phi),(r+.008)*sin(phi),z))
+                u=V((cos(phi),sin(phi),.55*(1.-t)))
+                v=V((-sin(phi),cos(phi),0))
+                row=[mid+width*(.72*cos(l*tau/6)*u+sin(l*tau/6)*v) for l in range(6)]
+                if last:join(row,last,c,jitter=.015)
+                last=row
+            if i in (3,7):
+                ell((.103*cos(a),.111*sin(a),tip+.026),(.024,.024,.027),'eee4d9',7,4)
         for j in range(13):
             x=(j-6)*.014
-            rod((x,-.042,.287),(x+.017*cos(i),.083,.264+i*.005),.018,'fff0d6',6,.022)
+            ell((x,.035,.288+i*.0017-2.94*x*x),(.023,.054,.023),'e8d8c4',8,4)
         finish('Hair'+str(i))
     for i in range(1,7):
         if i!=1:
@@ -71,7 +89,9 @@ def catalog():
                     pick(['d5c1a8','fff0de','e8d2ba']),7,.012)
         if i!=3:
             for s in [-1,1]:
-                rod((0,.131,.077),(s*.044,.119,.058),.009,'ffeedd',8,.012)
+                for k in range(8):
+                    t=k/7
+                    rod((s*.036*t,.13-.007*t,.079-.009*t*t),(s*(.009+.035*t),.133-.015*t,.067-.015*t*t),.0058,tint('fff1e0',1-.3*t),6,.0023)
         finish('Beard'+str(i))
     tag=.1
     for s in [-1,1]:
@@ -147,4 +167,18 @@ def catalog():
                 face([sc(0,.06*j,.022),sc(.78*s,.23+j*.096,.027),sc(.3*s,.074*j-.06,.019)],trim)
                 face([sc(0,-.05*j,.019),sc(.61*s,-.22-j*.07,.026),sc(.21*s,-.05*j+.05,.017)],gold)
         finish('Shield'+str(i))
+    for i in range(3):
+        tag=.1
+        lathe(0,0,[(.003,.064,.062,.032),(.108,.11,.114),(.213,.106,.114),(.285,.063,.071)],'ffe5d2',9)
+        # Medium LOD still needs the main planes of the face in a group shot.
+        lathe(0,.109,[(.087,.018,.025),(.111,.016,.029),(.154,.007,.008)],'eed1bf',5)
+        for side in (-1,1):
+            rod((side*.024,.116,.14),(side*.067,.097,.142),.008,'67433a',4)
+        rod((-.026,.11,.06),(.026,.11,.06),.005,'8e5247',4)
+        tag=.4 if i else .2
+        lathe(0,-.014,[(.151,.13,.143),(.23,.132,.156),(.306,.078,.091),(.336,.019,.02)],['dda974','ae8c5a','adac96'][i],9)
+        if i:
+            for d in [-1,1]:rod((d*.106,.054,.184),(d*.083,.079,.03),.033,'b28d5d',5)
+        finish('FarHead'+str(i))
+    tag=1
     export('fittings')

@@ -322,6 +322,9 @@ func areas() -> Dictionary:
 		for id in ["block", "heavy", "use", "lock", "heal"]:
 			result.erase(id)
 		return result
+	if quest == "drill0":
+		for k in ["heavy", "hit", "block", "heal"]:
+			result.erase(k)
 	if quest != "drill0":
 		result.swap = Vector3(w - 203 * s, h - 304 * s, 32 * s)
 	if ammo < 0 and quest not in ["drill0", "drill2", "drill3"]:

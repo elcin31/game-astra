@@ -54,6 +54,9 @@ func resized():
 func page(id: String):
 	menu.show(id, hud, options, mission.story, mission.ROSTER_SIZE)
 	if id == "play":
+		for actor in mission.roster:
+			if actor.activity == "talk":
+				actor.activity = ""
 		cam.far = world.horizon
 		cam.fov = 55
 		if mission.navy:
@@ -71,6 +74,10 @@ func page(id: String):
 			if world.town
 			else (mission.leader if id == "brief" else mission.enemies[0])
 		)
+		other.picture.show()
+		other.outfit.lod(0.)
+		if other.distant:
+			other.distant.hide()
 		other.rotation.y = PI
 		cam.position = other.position + Vector3(-.54, 1.66, 2.61)
 		cam.fov = 46

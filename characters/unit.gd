@@ -208,6 +208,8 @@ func action(id: String, point: float, recovery: float):
 
 func attack(heavy: bool, variant := "") -> bool:
 	var counter := riposte > 0
+	if not outfit.civil and not draw and cooldown > 0:
+		return false
 	if not draw:
 		draw_weapon(true)
 	var bash := block and not heavy and not counter
@@ -327,8 +329,10 @@ func tick(dt: float, opponents: Array, dist: float):
 		arrow(dt, opponents)
 	if hp <= 0 and motion.fall >= 1:
 		return
+	if slot > 0:
+		outfit.lod(dist)
 	if distant and not horse:
-		var far: bool = hp > 0 and dist > (17. if distant.visible else 20.)
+		var far: bool = hp > 0 and dist > (13. if distant.visible else 15.)
 		if far != distant.visible:
 			distant.visible = far
 			picture.visible = not far
@@ -411,6 +415,8 @@ func tick(dt: float, opponents: Array, dist: float):
 	elapsed += dt
 	travel += position.distance_to(old)
 	pace += position.distance_to(old)
+	if pace > 1000:
+		pace = fmod(pace, TAU)
 	if slot == 0 and pace > .94:
 		pace = 0
 		sound.emit("board" if picture.position.y > 0 else "step")

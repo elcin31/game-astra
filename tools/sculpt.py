@@ -213,16 +213,15 @@ def hill(x,y):
     side=max(0,abs(x)-12,abs(y-13)-31)
     bank=max(0,4-abs(y-16))
     return (-min(1,bank*.52) if bank else min(1,side*.116)*(.65+.4*sin(x/6+y/5)+.22*cos(x/3-y))*(min(30,side)*.48))
-# terrain mosaic
-for j in range(-42,73):
-    for i in range(-52,52):
+# Denser near the bank, larger polygons on the distant slopes.
+X=list(range(-52,-12,3))+list(range(-12,13,2))+list(range(15,54,3))
+Y=list(range(-42,10,3))+list(range(10,23))+list(range(25,75,3))
+for j,y in enumerate(Y[:-1]):
+    for i,x in enumerate(X[:-1]):
         def pt(x,y):return (x,y,hill(x,y))
-        road=abs(i+.5+.48*sin(j*.26))<2.1+U(-.31,.31)
-        meadow=sin(i*.46+j*.21)+cos(j*.37-i*.2)+U(-.52,.52)
-        c='ba9164' if road or abs(j-15.5)<4.8 else ('72713b' if meadow<0 else '908144')
-        face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],tint(c,U(.89,1.08)))
+        face([pt(x,y),pt(X[i+1],y),pt(X[i+1],Y[j+1]),pt(x,Y[j+1])],'967856')
 finish('Earth')
-for i in range(1250):
+for i in range(790):
     y=U(-17,42);x=U(-3.1,3.1)
     if abs(y-16)<4.5:continue
     a=U(.027,.123)
@@ -259,6 +258,12 @@ def tree(x,y,s,pine):
             a=i*tau/8
             ell(p(.35*cos(a),.35*sin(a),U(2.38,3.54)),(.34*s,.31*s,1.36*s),pick(['374925','2b3f24','455530']),5,3)
         lathe(x,y,[(z+h*s,r*s,r*s) for h,r in [(1,.21),(1.6,.6),(3,.54),(4,.43),(5.4,.2),(6,.01)]],pick(['203326','2e422e','384929']),9)
+        # Small sprays break up the cut edge of the cypress canopy.
+        for j in range(12):
+            t=j*tau/12
+            a,b=.51*cos(t),.51*sin(t)
+            z0=U(1.7,3.8)
+            face([p(a,b,z0),p(a*1.36,b*1.36,z0+.42),p(a*.74,b*.74,z0+.99),p(a-.12,b,z0+.31)],pick(['4a5a32','465632','293f29']))
 for i in range(160):
     x=pick([-1,1])*U(13.5,46);y=U(-22,56)
     if abs(y-16)<4.7:continue
@@ -276,7 +281,7 @@ for s in [-1,1]:
         tree(s*U(6.6,10),j,U(.86,1.33),j in [8,32])
 finish('Grove')
 for s in (-1,1):
-    for i in range(190):
+    for i in range(128):
         x=U(-36,36);y=16+s*U(3.35,4.47)
         if abs(x)<2:continue
         d=U(.16,.76)
