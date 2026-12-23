@@ -6,6 +6,8 @@ func _ready():
 	started = Time.get_ticks_msec()
 	if OS.get_cmdline_user_args():
 		duration = float(OS.get_cmdline_user_args()[0])
+	cam.free()
+	cam = preload("res://game/orbit.gd").new()
 	add_child(world)
 	add_child(cam)
 	add_child(mission)

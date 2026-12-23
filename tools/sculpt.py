@@ -16,11 +16,12 @@ def rgb(c):
     if isinstance(c,str):return tuple((x/255)**2.2 for x in bytes.fromhex(c))
     return c
 def tint(c,m):return tuple(min(1,v*m) for v in rgb(c))
+tag=1
 verts=[]; faces=[]; colors=[]
 def face(points,c):
     faces.append(tuple(range(len(verts),len(verts)+len(points))))
     verts.extend([V(p) for p in points])
-    colors.extend([(*rgb(c),1)]*len(points))
+    colors.extend([(*rgb(c),tag)]*len(points))
 def finish(name,anchor=(0,0,0),parent=None):
     data=bpy.data.meshes.new(name)
     data.from_pydata([v-V(anchor) for v in verts],[],faces)
@@ -63,15 +64,24 @@ def slab(p,size,c,heading=0):
     lo,hi=[[V(p)+R@V((x,y,z)) for x,y in [(-a,-b),(a,-b),(a,b),(-a,b)]] for z in (-h,h)]
     join(lo,hi,c);face(lo[::-1],c);face(hi,c)
 gold='edb75d'; brass='b77334'; trim='ffdb87'; leather='542d23'; iron='535459'; silver='afb0a4'; black='2b2222'
+exec(open(os.path.join(os.path.dirname(__file__),'atelier.py')).read())
+catalog()
+random.seed(49)
 def soldier(kind):
+    global tag
     officer=kind=='tribune'; enemy=kind=='raider'; hero=kind=='lucius'
     red='9c1724' if not enemy else '244966'
     civil=kind in ['baker','delegate','citizen']
     skin={'lucius':'be835d','tribune':'b97c56','guard':'d29365','raider':'bf7b53','baker':'bc7956','delegate':'d49972','citizen':'ac6e47'}[kind]
     if civil:red={'baker':'9c673b','delegate':'ebd8b2','citizen':'56867b'}[kind]
+    tag=.6
     # Tunic, mail cuirass, doubled shoulder pieces and cingulum
     lathe(0,0,[(.64,.265,.196),(.69,.256,.183),(1.05,.17,.12)],red,20)
     lathe(0,0,[(.65,.266,.197),(.669,.264,.196)],brass,20)
+    for j in range(24):
+        t=tau*j/24
+        rod((.248*cos(t),.189*sin(t),.658),(.176*cos(t+.05),.129*sin(t+.05),.99),.012,tint(red,.71),4,.005)
+    body=finish('Body',(0,0,1))
     if civil:
         lathe(0,0,[(.62,.282,.217),(.86,.248,.197),(1.05,.186,.149),(1.16,.22,.172),(1.39,.245,.144),(1.46,.11,.11)],red,18)
         for t in range(13):
@@ -85,19 +95,24 @@ def soldier(kind):
             slab((0,.19,.897),(.323,.021,.461),'e3cb9c')
             for j in range(4):slab((0,.203,.724+j*.017),(.315,.006,.007),'874720')
     else:
+        tag=.5 if not officer else .4
         lathe(0,0,[(.84,.224,.16),(1.07,.167,.129),(1.32,.236,.153),(1.425,.209,.118),(1.47,.112,.1)],brass if officer else iron,20)
+        tag=1
         for i in range(22):
             t=tau*i/22
             def strip(h,r,s):return [(r*cos(t+j),s*sin(t+j),h) for j in [-.125,.125]]
             join(strip(.72+.016*cos(t*5),.265,.19),strip(.97,.2,.16),leather,False)
             join(strip(.736+.016*cos(t*5),.266,.191),strip(.753+.016*cos(t*5),.264,.19),gold,False)
+        tag=.7
         for h,c in [(1.0,brass),(1.023,leather),(1.074,gold)]:
             lathe(0,0,[(h,.19,.15),(h+.024,.188,.149)],c,16)
+        tag=.4
         slab((0,.15,1.05),(.115,.023,.074),gold)
         for s in [-1,1]:
             ell((s*.193,0,1.414),(.111,.162,.065),iron,10,4)
             rod((s*.18,.12,1.41),(s*.14,.16,1.34),.043,gold)
             rod((s*.18,.138,1.39),(s*.14,.165,1.341),.023,trim)
+        tag=1
         rod((-.185,.104,1.42),(.18,.14,1.05),.036,leather,6)
         for i in range(11):
             a=i*pi/10
@@ -106,54 +121,24 @@ def soldier(kind):
             for i in range(3):
                 rod((side*.065,.139,1.343-i*.033),(side*.154,.109,1.347-i*.043),.011,brass if officer else silver,6)
             rod((side*.196,-.134,1.39),(side*.103,-.154,1.08),.018,leather,6)
-    rod((0,0,1.4),(0,0,1.58),.092,skin,10)
+    tag=.1
+    skin='f6d7c6'
+    rod((0,0,1.4),(0,0,1.56),.078,skin,12)
+    tag=.6
     if hero or officer:
         for i in range(3):ell((0,-.041,1.44+i*.023),(.25-i*.03,.168-i*.011,.054),red,16,4)
-    body=finish('Body',(0,0,1))
-    # Head, nose, jaw, cheeks, eyes, brows and bronze Montefortino-style helmet
-    jaw=.092 if officer or kind=='baker' else (.079 if enemy else .083)
-    lathe(0,0,[(1.485,jaw*.48,.042,.071),(1.502,jaw*.83,.067,.057),(1.538,jaw,.088,.035),(1.573,.098,.105,.019),(1.607,.111,.117,.012),(1.648,.109,.114,.011),(1.68,.112,.121,.011),(1.74,.102,.107),(1.782,.065,.066)],skin,18)
-    lathe(0,.122,[(1.575,.019,.018),(1.59,.021,.032),(1.66,.011,.009)],skin,6)
-    for s in [-1,1]:
-        ell((s*.046,.118,1.628),(.022,.007,.009),tint(skin,.53),8,4)
-        ell((s*.046,.122,1.627),(.017,.005,.005),'ebd0ab',8,3)
-        ell((s*.044,.126,1.627),(.006,.004,.006),black,6,3)
-        rod((s*.023,.122,1.607),(s*.058,.105,1.56),.003,tint(skin,.71),5)
-        rod((s*.022,.128,1.643),(s*.076,.103,1.653),.007,black,5)
-        ell((s*.104,0,1.6),(.023,.026,.046),skin,6,4)
-    rod((-.027,.123,1.548),(.027,.123,1.548),.004,'73362d',5)
-    if kind in ['raider','baker']:
-        beard='4a3127'
-        lathe(0,.067,[(1.472,.047,.049),(1.524,.083,.061),(1.544,.073,.051)],beard,12)
-        for sign in (-1,1):
-            rod((0,.132,1.562),(sign*.061,.106,1.533),.01,beard,6)
-            rod((sign*.062,.078,1.51),(sign*.093,.052,1.605),.027,beard,7)
-    if civil:
-        hair='82736b' if kind=='delegate' else '3f2921'
-        ell((0,-.013,1.721),(.12,.133,.097),hair,13,6)
-        for j in range(13):
-            a=j*tau/13
-            ell((.095*cos(a),.106*sin(a),1.664+.042*sin(a)),(.032,.035,.057),hair,7,4)
-    metal=gold if officer or hero else '998265'
+    torso=finish('Torso',(0,0,1.055),body)
+    tag=1
     if not civil:
-        lathe(0,0,[(1.664,.135,.152),(1.713,.132,.149),(1.777,.105,.119),(1.817,.06,.076),(1.83,.026,.026)],metal,18)
-        for h,c in [(1.658,leather),(1.669,trim),(1.69,brass)]:
-            lathe(0,0,[(h,.14,.16),(h+.011,.138,.159)],c,18)
-        lathe(0,-.063,[(1.622,.133,.16),(1.655,.129,.135)],metal,14)
-        for s in [-1,1]:
-            rod((s*.112,.055,1.67),(s*.089,.073,1.52),.043,metal,6,.026)
-            ell((s*.142,.052,1.629),(.01,.014,.014),trim,6,3)
-        rod((0,0,1.811),(0,0,1.879),.032,brass)
-        if hero or officer:
-            for i in range(26):
-                t=(i/25-.61)*2.1
-                r=.34+.009*sin(2*i)
-                a=(0,sin(t)*.18,1.69+cos(t)*.18)
-                b=(0,sin(t)*r,1.69+cos(t)*r)
-                rod(a,b,.025,pick([red,'801222','b52623']),5,.036)
-                ell(a,(.034,.024,.021),gold,6,3)
-    finish('Head',(0,0,1.49),body)
-    if hero or officer:
+        # Drawn from a suspension belt at the hip
+        for sign in (-1,1):
+            x=.207*sign
+            rod((x,-.021,1.054),(x,-.125,.767),.026,leather,7)
+            for h in (.99,1.015,1.04):
+                ell((x,.023,h),(.009,.013,.012),gold,6,3)
+        finish('Belt',(0,0,1),body)
+    tag=.6
+    if not civil:
         last=None
         for j in range(11):
             v=j/10
@@ -177,55 +162,52 @@ def soldier(kind):
                 rod(thread(u,.77),thread(u+sign*.063,.77),.004,trim,4)
         for j in range(10):
             rod(thread(0,.292+j*.035),thread(0,.33+j*.035),.014,gold,6)
-        finish('Cloak',(0,-.14,1.46),body)
+        finish('Cloak',(0,-.14,1.46),torso)
     for s,key in [(-1,'L'),(1,'R')]:
-        x=s*.112
+        tag=.1
+        x=s*.105
         rod((x,0,.829),(x,.017,.463),.106,skin,9,.074)
         thigh=finish('Thigh'+key,(x,0,.84),body)
         lathe(x,0,[(.085,.051,.056),(.32,.08,.08,-.012),(.46,.065,.067,.017),(.493,.059,.069,.015)],skin,9)
+        tag=.8
         lathe(x,0,[(.048,.069,.082),(.217,.068,.071)],leather,9)
         for h in [.095,.14,.196]:rod((x,0,h),(x,0,h+.016),.081,'92502d',9)
+        shin=finish('Shin'+key,(x,.017,.466),thigh)
         ell((x,.046,.062),(.075,.143,.061),leather,10,4)
         lathe(x,.048,[(.003,.078,.147),(.031,.078,.147)],black,10)
-        finish('Shin'+key,(x,.017,.466),thigh)
+        for j in range(4):rod((x-.063,.038+j*.033,.087),(x+.063,.038+j*.033,.087),.019,'955933',6)
+        finish('Foot'+key,(x,0,.085),shin)
+        tag=.6
         x=s*.269
         rod((s*.235,0,1.392),(x,0,1.209),.092,red,9,.079)
+        tag=.1
         rod((x,0,1.221),(x,.006,1.07),.077,skin,9,.055)
+        tag=.4
         rod((x,0,1.22),(x,0,1.234),.083,gold,9)
-        arm=finish('Arm'+key,(s*.23,0,1.399),body)
+        arm=finish('Arm'+key,(s*.23,0,1.399),torso)
+        tag=.1
         if civil:
             rod((x,0,1.079),(x,.044,.85),.063,skin,8,.041)
             ell((x,.045,.821),(.049,.044,.072),skin,8,4)
             finish('Hand'+key,(x,.006,1.07),arm)
             continue
         rod((x,0,1.079),(x,.237,.996),.067,skin,8,.041)
+        tag=1
         rod((x,.079,1.052),(x,.212,1.005),.068,leather,8,.053)
         rod((x,.2,1.009),(x,.22,1),.059,brass,8)
-        ell((x,.26,1),(.063,.064,.071),skin,8,4)
-        if s==1:
-            rod((x,.26,.867),(x,.26,1.14),.026,leather)
-            ell((x,.26,.89),(.053,.056,.043),brass,8,4)
-            ell((x,.26,1.096),(.052,.09,.033),gold,8,4)
-            for sign in (-1,1):
-                X=x+sign*.012
-                for d in (-1,1):
-                    face([(X,.26,1.119),(x,.26+.039*d,1.12),(x,.26+.034*d,1.57),(X,.26,1.57)],silver if d==1 else 'e6d9c2')
-                    face([(X,.26,1.57),(x,.26+.034*d,1.57),(x,.26,1.73)],silver)
-        else:
-            def shield(u,v):return (x+.311*u,.394-.128*u*u,1+.559*v)
-            for k in range(28):
-                a=tau*k/28;b=tau*(k+1)/28
-                def rim(t,r):return shield(r*cos(t),r*sin(t))
-                face([shield(0,0),rim(a,1),rim(b,1)],red)
-                rod(rim(a,1),rim(b,1),.015,gold,5)
-            ell((x,.399,1),(.107,.067,.114),brass,10,5)
-            for d in [-1,1]:
-                for j in range(4):
-                    face([(x,.413,1+.036*j),(x+.24*d,.341,1+.08*j),(x+.087*d,.412,1+.048*j-.04)],trim)
-            rod((x,.403,.57),(x,.403,1.43),.022,gold)
-        finish('Hand'+key,(x,.006,1.07),arm)
+        for j in range(4):
+            ell((x+s*.056,.104+j*.027,1.049-j*.009),(.01,.01,.01),gold,5,3)
+        elbow=finish('Hand'+key,(x,.006,1.07),arm)
+        tag=.1
+        ell((x,.253,1),(.048,.051,.056),skin,9,5)
+        for j in range(4):
+            rod((x-.034,.288,.963+j*.022),(x+.036,.288,.963+j*.022),.013,skin,7)
+        rod((x+s*.046,.24,1.04),(x+s*.033,.297,1.017),.019,skin,7)
+        finish('Grip'+key,(x,.26,1),elbow)
+    tag=1
     export(kind)
 for k in ['guard','raider','lucius','tribune','delegate','citizen','baker']:soldier(k)
+random.seed(122)
 wood='71442b'; light='ab7140'; dark='4d3025'; linen='c99969'; wine='a22028'
 def hill(x,y):
     side=max(0,abs(x)-12,abs(y-13)-31)

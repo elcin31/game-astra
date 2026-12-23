@@ -9,6 +9,7 @@ const MODELS = {
 	"guard": preload("res://art/guard.glb"),
 	"raider": preload("res://art/raider.glb")
 }
+var outfit=preload("res://characters/outfit.gd").new()
 var motion = preload("res://characters/motion.gd").new()
 var in_city := false
 var hp := 100
@@ -80,6 +81,7 @@ func setup(kind: String, p: Vector3, mat: ShaderMaterial, index: int):
 		distant.visibility_range_end = 55
 		add_child(distant)
 		distant.hide()
+	outfit.setup(self,kind)
 	motion.setup(picture)
 	shadow()
 	motion.timer = index * 1.37

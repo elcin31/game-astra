@@ -3,6 +3,7 @@ extends RefCounted
 static var library: AnimationLibrary
 var rig: Node3D
 var blend := AnimationTree.new()
+var hips: Node3D
 var body: Node3D
 var arm: Node3D
 var hand: Node3D
@@ -35,7 +36,8 @@ func clip(amount: float) -> Animation:
 
 func setup(model: Node3D):
 	rig = model
-	body = rig.get_node("Body")
+	hips=rig.get_node("Body")
+	body=hips.get_node("Torso")
 	arm = body.get_node("ArmR")
 	hand = arm.get_node("HandR")
 	shield = body.get_node("ArmL")
@@ -70,7 +72,7 @@ func animate(unit, dt: float, dist: float):
 	blend.set("parameters/blend_position", pace)
 	blend.advance(advance + .000001)
 	var gait := sin(phase) * pace
-	body.position.y = 1.0 + .009 * sin(timer * 3.1) - .047 * pace - .029 * pace * cos(phase * 2)
+	hips.position.y = 1.0 + .009 * sin(timer * 3.1) - .047 * pace - .029 * pace * cos(phase * 2)
 	body.rotation.y = .07 * gait
 	body.rotation.x = -.105 * pace
 	var thrust: float = unit.swing
@@ -84,11 +86,11 @@ func animate(unit, dt: float, dist: float):
 	body.rotation.y -= thrust * .58
 	body.rotation.x += clampf(unit.stun * .95, 0, .32)
 	if unit.evade > 0:
-		body.position.y -= .14
+		hips.position.y -= .14
 	if cape:
 		cape.rotation.x = -.07 - .52 * pace + .045 * sin(timer * 4.8)
 	if unit.hp <= 0:
 		fall = minf(fall + dt * 1.9, 1)
 		body.rotation.x = fall * 1.51
-		body.position.y = lerpf(1, .21, fall)
-		body.position.z = .53 * fall
+		hips.position.y = lerpf(1, .21, fall)
+		hips.position.z = .53 * fall

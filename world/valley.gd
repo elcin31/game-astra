@@ -51,7 +51,9 @@ func _ready():
 	land.shader = preload("res://world/land.gdshader")
 	land.set_shader_parameter("grain", GRAIN)
 	cloth = land.duplicate()
-	cloth.set_shader_parameter("actor", true)
+	cloth.shader = preload("res://world/cloth.gdshader")
+	cloth.set_shader_parameter("grain",GRAIN)
+	cloth.set_shader_parameter("links",preload("res://art/links.png"))
 	change(false)
 
 

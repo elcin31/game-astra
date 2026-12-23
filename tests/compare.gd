@@ -7,6 +7,12 @@ func _initialize():
 
 
 func run():
+	if (
+		OS.get_environment("XDG_DATA_HOME").is_empty()
+		or OS.get_environment("ROMA_TEST_HOME") != OS.get_environment("XDG_DATA_HOME")
+	):
+		quit(2)
+		return
 	game = preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
