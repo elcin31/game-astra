@@ -8,6 +8,7 @@ var prop: Node3D
 var icon: Node3D
 var radius := 2.25
 var active := true
+var atlas_last := false
 
 
 static func travel(m, id: String):
@@ -59,6 +60,9 @@ func populate(m, data: Dictionary):
 	for i in range(5):
 		var u = m.add_unit("raider", Vector3((i - 2) * 2.12, 0, -14. - (i % 2) * 2.), 6 + i)
 		u.in_city = true
+		if state.place == "saltus":
+			u.position = Vector3([-5., -2., 1., 3., 5.][i], 0, -1.7 + i)
+			u.start = u.position
 		if i == 4 and zone in ["munda", "philippi"]:
 			u.set_archer()
 		elif i == 0:
@@ -95,6 +99,8 @@ func setup(m, restored := false):
 	var n = 0
 	if fight:
 		n = task[5]
+		if state.place == "rhine" and state.flags.get("stipend") == 0:
+			n -= 1
 		if state.place == "philippi" and state.flags.get("pact") == 0:
 			n -= 1
 		if state.flags.get("court") == 0 and state.place == "nile":
@@ -254,6 +260,8 @@ func advance(m):
 	if not active:
 		return
 	m.story.coins += 2
+	if state.place == "marble" and task[0] == "take":
+		state.fund += 2
 	if state.battle:
 		m.story.loyalty += 1
 	if state.step + 1 < place[8].size():

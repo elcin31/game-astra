@@ -188,6 +188,10 @@ func act(id: String):
 		if id in ["vote0", "vote1"] and hud.page == "debate":
 			mission.arc.choose(mission, int(id.right(1)))
 			return
+		if id == "atlas_page" and hud.page == "atlas":
+			mission.arc.atlas_last = not mission.arc.atlas_last
+			page("atlas")
+			return
 		if id == "atlas":
 			page("atlas")
 			return

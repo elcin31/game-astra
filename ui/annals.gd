@@ -53,7 +53,30 @@ static func show(g, id: String):
 					state.fund + row[6] >= 0
 				)
 		"laurels":
-			ui.label("The end of the chronicle" if en else "Конец хроники", 29, true)
+			ui.label("The eagle returns" if en else "Возвращение орла", 29, true)
+			(
+				ui
+				. label(
+					(
+						"From the Rubicon to the triumph of Germanicus. The Republic has given way to the Principate. Your record of service ends here."
+						if en
+						else "От Рубикона до триумфа Германика. Республика уступила место принципату. Здесь заканчивается ваша летопись службы."
+					)
+				)
+			)
+			ui.label(
+				(
+					(
+						"Legions   %d     People   %d     Senate   %d"
+						if en
+						else "Легионы   %d     Народ   %d     Сенат   %d"
+					)
+					% [st.loyalty, st.people, state.senate]
+				),
+				20,
+				true,
+				ui.GOLD
+			)
 			ui.label(
 				(
 					("Decisions recorded" if en else "Решений принято")
@@ -78,7 +101,10 @@ static func show(g, id: String):
 					ui.GOLD
 				)
 			)
-			for i in range(2, 11):
+			var many = not st.read_slot(107, 11).is_empty()
+			if many:
+				ui.button("atlas_page", "II  –  VI" if a.atlas_last else "VII  –  X")
+			for i in range(7, 11) if a.atlas_last else range(2, 7):
 				var saved = st.read_slot(100 + i, 11)
 				if saved:
 					var episode = Book.scene(saved.saga.place)

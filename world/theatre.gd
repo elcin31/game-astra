@@ -43,3 +43,41 @@ static func build(w, zone: String):
 		w.env.fog_density = .004
 		for x in [-6.7, 6.7]:
 			w.fire(Vector3(x, 0, -15))
+	if zone == "germania":
+		woodland(w)
+	if zone in ["curia", "augusta", "nola", "alexandria"]:
+		w.zone.set_meta("residents", true)
+
+
+static func woodland(w):
+	var bank = preload("res://art/forest.glb").instantiate()
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 9
+	w.env.fog_density = .032
+	w.env.fog_light_color = Color("84988e")
+	w.daylight_haze = w.env.fog_light_color
+	w.sun.light_energy = .45
+	w.light_energy = .45
+	for side in [-1, 1]:
+		for species in ["Spruce", "Oak", "Fern"]:
+			var mm = MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = bank.get_node(species).mesh
+			var low = species == "Fern"
+			mm.instance_count = 280 if low else 52
+			for i in range(mm.instance_count):
+				var x = side * rng.randf_range(3.9 if low else 8.3, 12. if low else 34.)
+				var z = rng.randf_range(-32., 23.)
+				if absf(z + 4) > 15:
+					x *= rng.randf()
+				var b = Basis(Vector3.UP, rng.randf() * TAU).scaled(
+					Vector3.ONE * rng.randf_range(.62, 1.42)
+				)
+				mm.set_instance_transform(i, Transform3D(b, Vector3(x, 0, z)))
+			var patch = MultiMeshInstance3D.new()
+			patch.multimesh = mm
+			patch.material_override = w.land
+			if low:
+				patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			w.zone.add_child(patch)
+	bank.free()

@@ -18,7 +18,7 @@ func populate(w, count: int):
 	residents = []
 	zone_id = w.zone.get_instance_id()
 	maximum = count
-	city = w.town
+	city = w.town or w.zone.get_meta("residents", false)
 	near_fire = not (w.greek or w.town or w.harbour or w.siege)
 	if not city and not near_fire:
 		return
@@ -63,6 +63,9 @@ func tick(dt: float, m):
 		return
 	for i in range(residents.size()):
 		var u = residents[i]
+		if m.arc and (m.story.combat() or m.navy):
+			u.hide()
+			continue
 		var p: Vector3 = m.hero.position
 		var distance := p.distance_to(u.position)
 		if distance > 38:
@@ -73,7 +76,10 @@ func tick(dt: float, m):
 			u.brain_at = clock + (.17 if distance < 11 else .59) + i * .017
 			u.intent = Vector3.ZERO
 			u.look_angle = 0.
-			if near_fire and m.story.combat():
+			if m.arc and m.story.saga.place == "procession":
+				u.activity = "salute" if sin(clock + i) > .1 else "talk"
+				u.face(p - u.position, .2)
+			elif near_fire and m.story.combat():
 				u.activity = "salute" if i % 2 else "work"
 				u.face(Vector3.FORWARD, .22)
 			elif (near_fire and i < 2) or (m.world.rome and i in [4, 5]):

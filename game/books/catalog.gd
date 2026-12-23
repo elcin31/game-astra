@@ -1,5 +1,9 @@
 extends RefCounted
-const BOOKS = [preload("res://game/books/caesar.gd"), preload("res://game/books/heirs.gd")]
+const BOOKS = [
+	preload("res://game/books/caesar.gd"),
+	preload("res://game/books/heirs.gd"),
+	preload("res://game/books/principate.gd")
+]
 
 
 static func scene(id: String) -> Array:
