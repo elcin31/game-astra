@@ -43,7 +43,15 @@ func add_unit(kind, p, i):
 		friends.append(u)
 	if u.side < 0:
 		enemies.append(u)
-	u.sound.connect(func(id): cue.emit(id))
+	u.sound.connect(
+		func(id):
+			if u == hero and id == "step" and world.town:
+				cue.emit("stone")
+			elif u == hero or (hero and hero.position.distance_squared_to(u.position) < 110):
+				cue.emit(id)
+			if u == hero and not u.outfit.civil and id in ["step", "board"]:
+				cue.emit("mail")
+	)
 	return u
 
 

@@ -318,11 +318,18 @@ func _process(dt):
 		diagnostic.update(world, mission, options)
 	else:
 		diagnostic.hide()
+	var fire := 50.
+	if world.fires:
+		for fx in world.fires:
+			fire = minf(fire, mission.hero.position.distance_to(fx.position))
 	music.mix(
 		dt,
 		-16. if mission.navy else (60. if world.town else mission.hero.position.z),
 		(mission.story.combat() or mission.navy != null) and hud.page == "play",
-		options.volume
+		options.volume,
+		fire,
+		world.town,
+		not world.fires.is_empty()
 	)
 	if hud.page == "title":
 		intro_time += dt
