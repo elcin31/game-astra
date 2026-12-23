@@ -143,6 +143,13 @@ func valid(data: Variant, count: int) -> bool:
 		return false
 	if not Archive.valid(data):
 		return false
+	if data.get("saga", {}).get("place", ""):
+		var book = preload("res://game/books/catalog.gd").scene(data.saga.place)
+		if (
+			book[8][data.saga.step][0] == "sea"
+			and not preload("res://game/naval.gd").valid(data.get("fleet"))
+		):
+			return false
 	if (data.version >= 3 or data.has("cargo")) and not Market.valid(data.get("cargo")):
 		return false
 	if not preload("res://game/service.gd").valid(data.get("service", {})):

@@ -28,6 +28,24 @@ var through := false
 var throttle := Vector2.ZERO
 var stopped := false
 var lead: Node3D
+var quota := 0
+var relief := false
+
+
+func sunk() -> int:
+	return life.count(0)
+
+
+func deploy():
+	for i in range(10):
+		if life[i] <= 0:
+			continue
+		var ship = booms[i]
+		var phase = clock * .24 + i * .57
+		ship.position.x = (i % 5 - 2) * 13.2 + sin(phase) * 2.7
+		ship.position.z = -36 - 46 * int(i >= 5) + sin(phase * 1.1) * 4.2
+		ship.rotation.y = PI * .5 + sin(phase) * .18
+		ship.get_node("Oars").rotation.y = .075 * sin(clock * 2.7 + i)
 
 
 func model(asset: PackedScene, p: Vector3, mat: ShaderMaterial) -> Node3D:
@@ -40,7 +58,11 @@ func model(asset: PackedScene, p: Vector3, mat: ShaderMaterial) -> Node3D:
 
 
 func setup(mat: ShaderMaterial):
-	model(preload("res://art/port.glb"), Vector3.ZERO, mat)
+	model(
+		preload("res://art/straits.glb") if quota else preload("res://art/port.glb"),
+		Vector3.ZERO,
+		mat
+	)
 	var water := MeshInstance3D.new()
 	var surface := PlaneMesh.new()
 	surface.size = Vector2(350, 320)
@@ -59,10 +81,15 @@ func setup(mat: ShaderMaterial):
 		for col in range(5):
 			var x: float = (col - 2) * 12
 			var z: float = -40 - row * 45
-			var boom = model(RAFT, Vector3(x, 0, z), mat)
+			var boom = model(SHIP if quota else RAFT, Vector3(x, 0, z), mat)
+			if quota:
+				boom.scale = Vector3.ONE * .76
+				boom.rotation.y = PI * .5
 			booms.append(boom)
 			life.append(70)
 			volley.append(1.7 + .61 * col)
+	if quota:
+		deploy()
 	for j in range(16):
 		var bolt = model(preload("res://art/pilum.glb"), Vector3.ZERO, mat)
 		bolt.scale = Vector3(3.2, 3.2, 1.28)
@@ -81,6 +108,7 @@ func setup(mat: ShaderMaterial):
 
 func snapshot() -> Dictionary:
 	return {
+		"clock": clock,
 		"ships": vessels.map(func(v): return v.position),
 		"life": life.duplicate(),
 		"volley": volley.duplicate(),
@@ -110,7 +138,7 @@ static func valid(state: Variant) -> bool:
 				return false
 			if key == "volley" and (not n is float or not is_finite(n)):
 				return false
-	for optional in ["turn", "sprint"]:
+	for optional in ["turn", "sprint", "clock"]:
 		if state.has(optional) and (not state[optional] is float or not is_finite(state[optional])):
 			return false
 	for key in ["angle", "speed", "rowers", "reload"]:
@@ -129,6 +157,9 @@ func restore(state: Dictionary):
 		vessels[i].position = state.ships[i]
 	life.assign(state.life)
 	volley.assign(state.volley)
+	clock = state.get("clock", 0.)
+	if quota:
+		deploy()
 	for i in range(10):
 		booms[i].visible = life[i] > 0
 	for key in ["speed", "hull", "rowers", "command", "through", "reload"]:
@@ -200,7 +231,7 @@ func obstruction(center: Vector3, angle: float) -> int:
 	for j in range(-2, 3):
 		var p: Vector3 = center + f * (float(j) * 2.96)
 		var r: float = [2.19, 2.1, 1.59][abs(j)]
-		if absf(p.x) + r > 30.8 or p.z + r > 23.:
+		if absf(p.x) + r > 30.8 or p.z + r > 23. or (quota > 0 and p.z < EXIT - 9.):
 			return -2
 		for i in range(1, 3):
 			var other := vessels[i].position - p
@@ -238,7 +269,7 @@ func steer(dt: float):
 		dt * (10. if braking else (7.2 if absf(pace) < .1 or speed * pace < 0 else 5.2))
 	)
 	if sprint <= 0:
-		rowers = minf(100, rowers + dt * 5)
+		rowers = minf(100, rowers + dt * (9 if relief else 5))
 	lead.rotation.y = heading
 	var destination := lead.position + Vector3.FORWARD.rotated(Vector3.UP, heading) * speed * dt
 	var contact := obstruction(destination, heading)
@@ -271,6 +302,8 @@ func tick(dt: float):
 	if stopped:
 		return
 	clock += dt
+	if quota:
+		deploy()
 	steer(dt)
 	for i in range(vessels.size()):
 		var ship := vessels[i]
@@ -286,7 +319,7 @@ func tick(dt: float):
 			if tgt < 0 or ship.position.distance_to(booms[tgt].position) > 12:
 				if clear_for_escort(ship.position + Vector3.FORWARD * rate * dt):
 					ship.position.z -= rate * dt
-			if tgt >= 0 and fmod(clock + i, 4.) < dt:
+			if tgt >= 0 and fmod(clock + i, 3. if quota and not relief else 4.) < dt:
 				shoot(ship.position + Vector3.UP * 4.85, booms[tgt].position + Vector3.UP * 3., tgt)
 	for i in range(booms.size()):
 		var obj := booms[i]
@@ -326,7 +359,7 @@ func tick(dt: float):
 	if hull <= 0:
 		stopped = true
 		event.emit("lost")
-	elif lead.position.z < EXIT:
+	elif lead.position.z < EXIT and sunk() >= quota:
 		stopped = true
 		event.emit("escaped")
 	elif not through and lead.position.z < -54:

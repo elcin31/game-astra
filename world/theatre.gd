@@ -14,25 +14,28 @@ static func build(w, zone: String):
 	for s in [-1, 1]:
 		w.box(Vector3(s * 7.82, 1., -4), Vector3(.32, 4, 32))
 		w.box(Vector3(0, 1., -4 + s * 14.12), Vector3(17, 4, .32))
-	if zone == "alexandria":
+	if zone in ["alexandria", "philippi", "boarding"]:
 		var water = MeshInstance3D.new()
 		water.mesh = PlaneMesh.new()
 		water.mesh.size = Vector2(186, 174)
 		water.mesh.subdivide_width = 50
 		water.mesh.subdivide_depth = 50
-		water.position = Vector3(0, -.64, 0)
+		water.position = Vector3(0, -1.97 if zone == "boarding" else -.32, 0)
 		var sea = ShaderMaterial.new()
 		sea.shader = preload("res://world/sea.gdshader")
 		sea.set_shader_parameter("flow", preload("res://art/grain.png"))
 		w.water.append(sea)
 		water.material_override = sea
 		w.zone.add_child(water)
-		for z in [3, -18]:
+		for z in [] if zone == "philippi" else [3, -18]:
 			var ship = preload("res://art/navis.glb").instantiate()
-			ship.position = Vector3(17, -.6, z)
+			ship.position = Vector3(21, water.position.y, z)
 			w.zone.add_child(ship)
 			for part in ship.get_children():
 				part.material_override = w.land
+	if zone == "perusia":
+		for z in [-9, 3]:
+			w.fire(Vector3(-7., 0, z))
 	if zone == "curia":
 		w.sun.position = Vector3(5, 25, 9)
 		w.sun.look_at(Vector3.ZERO)

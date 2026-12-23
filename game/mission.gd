@@ -134,6 +134,9 @@ func start_fleet():
 		u.collision_mask = 0
 	navy = preload("res://game/naval.gd").new()
 	add_child(navy)
+	if arc:
+		navy.quota = arc.task[5]
+		navy.relief = story.saga.flags.get("sails") == 0
 	navy.setup(world.land)
 	world.water.append(navy.sea)
 	navy.sea.set_shader_parameter("glint", world.glint)
@@ -150,6 +153,9 @@ func sea_event(id: String):
 		"lost":
 			transition.emit("lost")
 		"escaped":
+			if arc:
+				arc.advance(self)
+				return
 			story.stage = Campaign.Stage.ESCAPED
 			checkpoint()
 			transition.emit("escaped")

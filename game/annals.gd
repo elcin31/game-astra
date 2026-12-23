@@ -59,7 +59,7 @@ func populate(m, data: Dictionary):
 	for i in range(5):
 		var u = m.add_unit("raider", Vector3((i - 2) * 2.12, 0, -14. - (i % 2) * 2.), 6 + i)
 		u.in_city = true
-		if i == 4 and zone == "munda":
+		if i == 4 and zone in ["munda", "philippi"]:
 			u.set_archer()
 		elif i == 0:
 			u.archetype = "shield"
@@ -79,6 +79,11 @@ func populate(m, data: Dictionary):
 func setup(m, restored := false):
 	task = place[8][state.step]
 	m.prompt = ""
+	if task[0] == "sea":
+		state.battle = false
+		m.world.zone.hide()
+		m.start_fleet()
+		return
 	if is_instance_valid(prop):
 		prop.queue_free()
 	if is_instance_valid(icon):
@@ -90,6 +95,8 @@ func setup(m, restored := false):
 	var n = 0
 	if fight:
 		n = task[5]
+		if state.place == "philippi" and state.flags.get("pact") == 0:
+			n -= 1
 		if state.flags.get("court") == 0 and state.place == "nile":
 			n -= 1
 		if not restored:
@@ -153,6 +160,8 @@ func title(en: bool) -> String:
 func goal(m, en: bool) -> String:
 	var i = 2 if task[0] in ["talk", "escort"] else 3
 	var text: String = task[i + int(en)]
+	if task[0] == "sea":
+		return text + "  ·  %d/%d" % [mini(task[5], m.navy.sunk()), task[5]]
 	if task[0] == "guard":
 		text += "  ·  %d" % ceili(task[6] - state.time)
 	if task[0] == "order":

@@ -109,6 +109,24 @@ func run():
 		if g.hud.page != "play":
 			verify(false, g.hud.page)
 			break
+		if m.navy:
+			if time % 6 == 0:
+				g.act("hit")
+				g.act("roll")
+			if time == 300:
+				verify(m.save(2), "save convoy")
+				var speed = m.navy.speed
+				var clock = m.navy.clock
+				g.act("load2")
+				verify(
+					is_equal_approx(m.navy.speed, speed) and m.navy.clock == clock,
+					"resume naval battle"
+				)
+			m.simulate(1. / 60, Vector3.FORWARD, false, g.cam)
+			if m.navy:
+				m.navy.camera(g.cam, 1. / 60)
+				m.hud(g.hud, g.cam)
+			continue
 		var h = m.hero
 		var goal: Vector3 = m.objective()
 		var move = (goal - h.position).limit_length()
