@@ -5,6 +5,7 @@ var sun := DirectionalLight3D.new()
 var tufts: Array[MultiMesh] = []
 var fires: Array[GPUParticles3D] = []
 var zone:Node3D
+var harbour:=false
 var siege:=false
 var town:=false
 var land := ShaderMaterial.new()
@@ -46,8 +47,9 @@ func _ready():
 	cloth.set_shader_parameter("actor",true)
 	change(false)
 
-func change(city:bool,fort:=false):
-	if zone and town==city and siege==fort:return
+func change(city:bool,fort:=false,at_sea:=false):
+	if zone and town==city and siege==fort and harbour==at_sea:return
+	harbour=at_sea
 	siege=fort
 	town=city
 	if zone:
@@ -57,6 +59,14 @@ func change(city:bool,fort:=false):
 	fires.clear()
 	zone=Node3D.new()
 	add_child(zone)
+	if at_sea:
+		sun.position=Vector3(-14,18,4)
+		sun.look_at(Vector3.ZERO)
+		sun.light_energy=.75
+		env.ambient_light_energy=.42
+		env.fog_density=.009
+		env.fog_light_color=Color("f2d2ab")
+		return
 	var scene:PackedScene=load("res://art/forum.glb" if town else "res://art/valley.glb")
 	var map=scene.instantiate()
 	env.fog_density=.007 if town else (.018 if fort else .010)

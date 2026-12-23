@@ -24,7 +24,7 @@ func run():
 	var m=g.mission
 	for lang in [true,false]:
 		g.options.english=lang
-		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","save","slots","lost","title"]:
+		for view in ["pause","journal","brief","parley","guide","settings","end","council","market","finale","harbour","victory","escaped","save","slots","lost","title"]:
 			g.page(view)
 			await process_frame
 			await process_frame
@@ -135,6 +135,32 @@ func run():
 		var direction:Vector3=m.ai.route(m.hero.position,m.fort.GOAL)-m.hero.position
 		m.simulate(1./60,direction.normalized(),false,g.cam)
 	expect(m.story.stage==12 and g.hud.page=="victory","held bridge")
+	g.act("harbour")
+	g.act("embark")
+	expect(m.world.harbour and m.story.stage==13 and m.navy.hull==100,"fleet begins")
+	g.act("orders")
+	expect(not m.navy.command,"halt escorts")
+	g.act("orders")
+	for j in range(260):
+		await physics_frame
+		if j%142==1:g.act("hit")
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	expect(m.navy.life[2]==0,"pontoons broken by ballista")
+	expect(m.save(3),"save naval battle")
+	g.act("load3")
+	await physics_frame
+	expect(m.navy.life[2]==0 and m.navy.hull>0,"restore fleet")
+	var boosted:=false
+	for j in range(1150):
+		await physics_frame
+		if g.hud.page=="escaped":break
+		if not boosted and m.navy.lead.position.z< -56.:
+			g.act("roll")
+			boosted=true
+		m.simulate(1./60,Vector3.FORWARD,false,g.cam)
+	print("Harbour ",m.navy.hull," ",m.navy.lead.position," ",m.navy.life)
+	expect(m.navy.life[7]==0,"ram breaks boom")
+	expect(g.hud.page=="escaped" and m.story.stage==14,"escape")
 	g.act("load1")
 	await physics_frame
 	expect(m.story.stage==5 and m.hero.position.z==8. and m.world.town,"restore forum")

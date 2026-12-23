@@ -11,7 +11,7 @@ func show(id:String,view,config,story,num:int):
 	opts=config
 	data=story
 	count=num
-	if ui.page in ["title","pause","lost","end","finale","victory"]:parent=ui.page
+	if ui.page in ["title","pause","lost","end","finale","victory","escaped"]:parent=ui.page
 	ui.start(id)
 	match id:
 		"title":
@@ -39,7 +39,7 @@ func show(id:String,view,config,story,num:int):
 			ui.button("back")
 		"guide":
 			heading(id)
-			ui.label("help",19)
+			ui.label("navhelp" if data.stage==13 else "help",19)
 			ui.button("back")
 		"journal":
 			heading(id)
@@ -49,7 +49,7 @@ func show(id:String,view,config,story,num:int):
 			ui.label("%s  %d     •     %s  %d" % [text("coins"),data.coins,text("aid"),data.bandages],18)
 			ui.label("%s  %d     •     %s  %d"%[text("loyalty"),data.loyalty,text("people"),data.people],18)
 			ui.label("history",23,true,ui.GOLD)
-			ui.label("fortfact" if data.stage>=9 else "cityfact" if data.stage>=5 else "fact",18)
+			ui.label("portfact" if data.stage>=13 else "fortfact" if data.stage>=9 else "cityfact" if data.stage>=5 else "fact",18)
 			ui.button("back")
 		"slots","save":
 			heading(id)
@@ -69,7 +69,7 @@ func show(id:String,view,config,story,num:int):
 			ui.button("peace","peace" if data.coins>=12 else "poor",data.coins>=12)
 			ui.button("fight")
 		"lost":
-			heading(id)
+			heading("sunk" if data.stage==13 else id)
 			if data.read_slot(0,count):ui.button("continue","retry")
 			ui.button("fresh","new")
 			ui.button("leave")
@@ -102,6 +102,17 @@ func show(id:String,view,config,story,num:int):
 		"victory":
 			heading("forttitle")
 			ui.label("victorytext")
+			ui.button("harbour")
+			ui.button("journal")
+			ui.button("leave")
+		"harbour":
+			heading("porttitle")
+			ui.label("navhelp",20)
+			ui.button("embark")
+			ui.button("back")
+		"escaped":
+			heading("porttitle")
+			ui.label("freedom")
 			ui.label("ending",20,true,ui.GOLD)
 			ui.button("journal")
 			ui.button("fresh","new")

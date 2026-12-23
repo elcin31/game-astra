@@ -61,6 +61,21 @@ func run():
 	game.cam.position=Vector3(-5.96,2.48,-4.72)
 	game.cam.look_at(Vector3(-.18,4.,-17.5))
 	await shot("temple")
+	game.hud.hud_on=true
+	m.story.stage=8
+	m.story.grain=2
+	game.act("depart")
+	game.set_physics_process(true)
+	await shot("fort")
+	m.story.stage=12
+	game.act("embark")
+	m.navy.throttle=Vector2(0,-1)
+	await shot("port")
+	game.set_physics_process(false)
+	game.hud.hud_on=false
+	game.cam.position=Vector3(10,4.2,17)
+	game.cam.look_at(Vector3(-2,3.8,8))
+	await shot("navis")
 	if "presets" in OS.get_cmdline_user_args():
 		game.launch()
 		game.hud.hud_on=false

@@ -1,5 +1,5 @@
 extends RefCounted
-enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY }
+enum Stage { CAMP, BRIDGE, BATTLE, ROAD, END, COUNCIL, MARKET, DELIVERY, FINISHED, VANGUARD, SIEGE, PURSUIT, VICTORY, VOYAGE, ESCAPED }
 const VERSION:=1
 var stage:=Stage.CAMP
 var escort:=false
@@ -12,6 +12,7 @@ var people:=0
 var herbs:=false
 var peace:=false
 var bandages:=1
+var fleet:Dictionary={}
 var path:="user://roma_"
 
 func enlist(with_men:bool):
@@ -42,11 +43,12 @@ func capture(roster:Array,order:int,anchor:Vector3)->Dictionary:
 	var army:=[]
 	for unit in roster:
 		army.append([unit.position,unit.rotation.y,unit.hp,unit.stamina])
-	return {"version":VERSION,"pila":pila,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
+	return {"fleet":fleet,"version":VERSION,"pila":pila,"stage":stage,"grain":grain,"levy":levy,"escort":escort,"coins":coins,"loyalty":loyalty,
 			"people":people,"herbs":herbs,"peace":peace,"bandages":bandages,
 			"army":army,"order":order,"anchor":anchor}
 
 func restore(data:Dictionary,roster:Array):
+	fleet=data.get("fleet",{})
 	pila=data.get("pila",2)
 	grain=data.get("grain",0)
 	levy=data.get("levy",false)
@@ -73,7 +75,8 @@ func valid(data:Variant,count:int)->bool:
 		if not data.get("grain") is int or not data.get("levy") is bool:return false
 		if data.grain<0 or data.grain>2:return false
 	if not data.get("pila",2) is int or data.get("pila",2) not in range(6):return false
-	if data.stage>Stage.VICTORY or data.order>3 or not data.get("anchor") is Vector3:return false
+	if data.stage>=Stage.VOYAGE and not preload("res://game/naval.gd").valid(data.get("fleet")):return false
+	if data.stage>Stage.ESCAPED or data.order>3 or not data.get("anchor") is Vector3:return false
 	if not data.get("army") is Array or data.army.size()!=count:return false
 	for row in data.army:
 		if not row is Array or row.size()!=4 or not row[0] is Vector3 or not row[0].is_finite():return false

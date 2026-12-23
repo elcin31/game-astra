@@ -44,7 +44,8 @@ func page(id:String):
 	menu.show(id,hud,options,mission.story,mission.ROSTER_SIZE)
 	if id=="play":
 		cam.fov=55
-		cam.follow(mission.hero,.1)
+		if mission.navy:mission.navy.camera(cam,1.)
+		else:cam.follow(mission.hero,.1)
 		mission.hud(hud,cam)
 	elif id=="title":
 		intro_time=0.
@@ -70,14 +71,14 @@ func launch(data:Dictionary={}):
 	cam.reset(mission.hero.rotation.y)
 	if not data:mission.checkpoint()
 	options.apply(world)
-	page({4:"end",8:"finale",12:"victory"}.get(mission.story.stage,"play"))
+	page({4:"end",8:"finale",12:"victory",14:"escaped"}.get(mission.story.stage,"play"))
 
 func act(id:String):
 	if id=="escape":
 		match hud.page:
 			"play":page("pause")
 			"pause","brief","parley","market","council":page("play")
-			"lost","end","finale","victory","title":return
+			"lost","end","finale","victory","escaped","title":return
 			_:page(menu.parent)
 		return
 	if id.begins_with("load") or id=="continue":
@@ -90,6 +91,11 @@ func act(id:String):
 		hud.toast("saved" if ok else "failed")
 		return
 	match id:
+		"harbour":page("harbour")
+		"embark":
+			mission.embark()
+			cam.reset(0.)
+			page("play")
 		"depart":
 			mission.depart()
 			options.apply(world)
@@ -140,7 +146,7 @@ func _notification(what):
 
 func _process(dt):
 	if paused:return
-	music.mix(dt,60. if world.town else mission.hero.position.z,mission.story.combat() and hud.page=="play",options.volume)
+	music.mix(dt,-16. if mission.navy else (60. if world.town else mission.hero.position.z),(mission.story.combat() or mission.navy!=null) and hud.page=="play",options.volume)
 	if hud.page=="title":
 		intro_time+=dt
 		title_camera()
@@ -156,6 +162,10 @@ func _process(dt):
 
 func _physics_process(dt):
 	if paused or hud.page!="play":return
+	if mission.navy:cam.yaw=0.
 	controller.poll(dt)
+	if mission.navy:cam.yaw=0.
 	mission.simulate(dt,controller.move,controller.guarding(),cam)
-	if hud.page=="play":cam.follow(mission.hero,dt)
+	if hud.page=="play":
+		if mission.navy:mission.navy.camera(cam,dt)
+		else:cam.follow(mission.hero,dt)

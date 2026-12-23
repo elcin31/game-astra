@@ -16,6 +16,7 @@ var enemies:Array=[]
 var hero
 var leader
 var world
+var navy
 var fort=preload("res://game/corfinium.gd").new()
 var lance=preload("res://game/pilum.gd").new()
 var forum=preload("res://game/forum.gd").new()
@@ -45,8 +46,12 @@ func prepare(land,data:Dictionary={}):
 	friends=[]
 	enemies=[]
 	lance.reset()
+	if navy:
+		remove_child(navy)
+		navy.queue_free()
+		navy=null
 	var stage:int=data.get("stage",0)
-	world.change(stage in range(5,9),stage>=9)
+	world.change(stage in range(5,9),stage in range(9,13),stage>=13)
 	if world.siege:fort.populate(self)
 	elif world.town:forum.populate(self)
 	else:
@@ -62,10 +67,41 @@ func prepare(land,data:Dictionary={}):
 	if data and not data.has("new_map"):
 		story.restore(data,roster)
 		ai.command(data.order,data.anchor)
+	if stage>=13:start_fleet()
 	prompt=""
 	backed=false
 
+func start_fleet():
+	for u in roster:
+		u.hide()
+		u.collision_layer=0
+		u.collision_mask=0
+	navy=preload("res://game/naval.gd").new()
+	add_child(navy)
+	navy.setup(world.land)
+	if story.fleet:navy.restore(story.fleet)
+	navy.sound.connect(func(id):cue.emit(id))
+	navy.event.connect(sea_event)
+
+func sea_event(id:String):
+	match id:
+		"checkpoint":checkpoint()
+		"lost":transition.emit("lost")
+		"escaped":
+			story.stage=Campaign.Stage.ESCAPED
+			checkpoint()
+			transition.emit("escaped")
+
+func embark():
+	if story.stage!=Campaign.Stage.VICTORY:return
+	world.change(false,false,true)
+	story.stage=Campaign.Stage.VOYAGE
+	lance.reset()
+	start_fleet()
+	checkpoint()
+
 func save(slot:=0)->bool:
+	if navy:story.fleet=navy.snapshot()
 	return story.save(slot,story.capture(roster,ai.order,ai.anchor))
 
 func checkpoint():
@@ -121,6 +157,9 @@ func interact():
 			transition.emit("end")
 
 func act(id:String,dir:Vector3,cam):
+	if navy:
+		navy.action(id)
+		return
 	match id:
 		"charter","levy","trade","portion","seize":
 			if world.town:forum.choose(self,id)
@@ -156,6 +195,10 @@ func act(id:String,dir:Vector3,cam):
 			if story.escort:ai.command((ai.order+1)%4 if id=="orders" else int(id.right(1)),hero.position)
 
 func simulate(dt:float,dir:Vector3,guarding:bool,cam):
+	if navy:
+		navy.throttle=Vector2(dir.x,dir.z)
+		navy.tick(dt)
+		return
 	ai.clock+=dt
 	var fight:bool=story.combat()
 	hero.intent=dir*4.32
@@ -206,6 +249,19 @@ func pin(view,cam,point:Vector3,tint:Color,caption:String,edge:bool):
 
 func hud(view,cam):
 	view.quest="q"+str(story.stage)
+	view.sailing=navy!=null
+	if navy:
+		view.stats=Vector2(navy.hull,navy.rowers)
+		view.order=view.word("fleetgo" if navy.command else "fleetstop")
+		view.prompt=""
+		view.ammo=-1
+		view.med=0
+		view.hints=[]
+		var aim:int=navy.target_for(navy.lead)
+		if aim>=0:
+			pin(view,cam,navy.booms[aim].position+Vector3.UP*7.,Color.CORAL,str(navy.life[aim]),true)
+		view.status=("%d m   •   " % ceili(navy.lead.position.z-navy.EXIT))+view.word("ballista")+("  %.1f"%navy.reload if navy.reload>0 else "  ✓")
+		return
 	view.stats=Vector2(hero.hp,hero.stamina)
 	view.ammo=story.pila if story.combat() else -1
 	view.med=story.bandages

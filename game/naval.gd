@@ -1,0 +1,217 @@
+extends Node3D
+# Brundisium. Three transports, two rows of floating works and a shared shot pool.
+signal event(id:String)
+signal sound(id:String)
+const SHIP=preload("res://art/navis.glb")
+const RAFT=preload("res://art/pontoon.glb")
+const EXIT=-123.
+const MAX_SPEED=12.
+var vessels:Array[Node3D]=[]
+var booms:Array[Node3D]=[]
+var life:Array[int]=[]
+var volley:Array[float]=[]
+var pool:Array[Dictionary]=[]
+var sea:=ShaderMaterial.new()
+var clock:=0.
+var heading:=0.
+var speed:=0.
+var hull:=100
+var rowers:=100.
+var reload:=0.
+var sprint:=0.
+var command:=true
+var through:=false
+var throttle:=Vector2.ZERO
+var stopped:=false
+var lead:Node3D
+
+func model(asset:PackedScene,p:Vector3,mat:ShaderMaterial)->Node3D:
+	var mesh=asset.instantiate()
+	mesh.position=p
+	for part in mesh.get_children():part.material_override=mat
+	add_child(mesh)
+	return mesh
+
+func setup(mat:ShaderMaterial):
+	model(preload("res://art/port.glb"),Vector3.ZERO,mat)
+	var water:=MeshInstance3D.new()
+	var surface:=PlaneMesh.new()
+	surface.size=Vector2(350,320)
+	surface.subdivide_width=149
+	surface.subdivide_depth=162
+	water.mesh=surface
+	sea.shader=preload("res://world/sea.gdshader")
+	sea.set_shader_parameter("flow",preload("res://art/grain.png"))
+	water.material_override=sea
+	water.position.z=-69
+	add_child(water)
+	for p in [Vector3(-2,0,9),Vector3(-22,0,13),Vector3(18,0,14)]:
+		vessels.append(model(SHIP,p,mat))
+	lead=vessels[0]
+	for row in range(2):
+		for col in range(5):
+			var x:float=(col-2)*12
+			var z:float=-40-row*45
+			var boom=model(RAFT,Vector3(x,0,z),mat)
+			booms.append(boom)
+			life.append(70)
+			volley.append(1.7+.61*col)
+	for j in range(16):
+		var bolt=model(preload("res://art/pilum.glb"),Vector3.ZERO,mat)
+		bolt.scale=Vector3(3.2,3.2,1.28)
+		bolt.hide()
+		pool.append({"obj":bolt,"elapsed":0.,"duration":0.,"to":Vector3.ZERO,"from":Vector3.ZERO,"target":-1})
+
+func snapshot()->Dictionary:
+	return {"ships":vessels.map(func(v):return v.position),"life":life.duplicate(),"volley":volley.duplicate(),
+		"angle":heading,"speed":speed,"hull":hull,"rowers":rowers,"command":command,"through":through,"reload":reload}
+
+static func valid(state:Variant)->bool:
+	if not state is Dictionary or not state.get("ships") is Array or state.ships.size()!=3:return false
+	for p in state.ships:
+		if not p is Vector3 or not p.is_finite():return false
+	for key in ["life","volley"]:
+		if not state.get(key) is Array or state[key].size()!=10:return false
+		for n in state[key]:
+			if key=="life" and (not n is int or n<0 or n>70):return false
+			if key=="volley" and (not n is float or not is_finite(n)):return false
+	for key in ["angle","speed","rowers","reload"]:
+		if not state.get(key) is float or not is_finite(state[key]):return false
+	return state.get("command") is bool and state.get("through") is bool and state.get("hull") is int and state.hull in range(1,101)
+
+func restore(state:Dictionary):
+	for i in range(3):vessels[i].position=state.ships[i]
+	life.assign(state.life)
+	volley.assign(state.volley)
+	for i in range(10):booms[i].visible=life[i]>0
+	for key in ["speed","hull","rowers","command","through","reload"]:set(key,state[key])
+	heading=state.angle
+	lead.rotation.y=heading
+
+func target_for(vessel:Node3D)->int:
+	var index:=-1
+	var radius:=58.
+	for i in range(10):
+		if life[i]<=0:continue
+		var vec:=booms[i].position-vessel.position
+		var d:=vec.length()
+		if vec.z>4 or d>radius:continue
+		radius=d
+		index=i
+	return index
+
+func shoot(a:Vector3,b:Vector3,index:int):
+	for bolt in pool:
+		if bolt.obj.visible:continue
+		bolt.from=a
+		bolt.to=b
+		bolt.duration=clampf(a.distance_to(b)/33.,.47,1.55)
+		bolt.elapsed=0.
+		bolt.obj.position=a
+		bolt.obj.show()
+		bolt.target=index
+		sound.emit("sword")
+		return
+
+func action(id:String):
+	match id:
+		"hit","heavy","use":
+			var i:=target_for(lead)
+			if reload<=0 and i>=0:
+				shoot(lead.position+Vector3.UP*4.85,booms[i].position+Vector3.UP*3.1,i)
+				reload=2.2
+		"roll":
+			if rowers>=35 and sprint<=0:
+				sprint=3.12
+				rowers-=35
+		"orders","o0","o1","o2","o3":command=not command
+
+func damage(i:int,amount:int):
+	life[i]=maxi(0,life[i]-amount)
+	sound.emit("hit")
+
+func steer(dt:float):
+	sprint-=dt
+	reload-=dt
+	heading=clampf(heading-throttle.x*dt*.81,-1.12,1.12)
+	if absf(throttle.x)<.09:heading=move_toward(heading,0,dt*.41)
+	var pace:=MAX_SPEED if sprint>0 else -throttle.y*7.
+	speed=move_toward(speed,maxf(-3.,pace),dt*4.12)
+	if sprint<=0:rowers=minf(100,rowers+dt*5)
+	lead.rotation.y=heading
+	lead.position+=Vector3.FORWARD.rotated(Vector3.UP,heading)*speed*dt
+	lead.position.x=clampf(lead.position.x,-26.91,26.91)
+	lead.position.z=minf(15,lead.position.z)
+	for i in range(booms.size()):
+		if life[i]<=0:continue
+		var offset:=lead.position-booms[i].position
+		if absf(offset.x)>7.64 or absf(offset.z)>10.:continue
+		if speed>=8.6:
+			damage(i,70)
+			speed*=.81
+		else:
+			if speed>2.9:
+				damage(i,18)
+				hull-=6
+			lead.position.z=booms[i].position.z+10.18*signf(offset.z)
+			speed=-.74
+	sea.set_shader_parameter("stern",Vector3(lead.position.x,speed,lead.position.z))
+
+func tick(dt:float):
+	if stopped:return
+	clock+=dt
+	steer(dt)
+	for i in range(vessels.size()):
+		var ship:=vessels[i]
+		var rate:=speed if i==0 else (6.24 if command else 0.)
+		ship.position.y=.127*sin(2*clock+i)
+		ship.rotation.z=.041*sin(clock*1.4+i)
+		ship.rotation.x=.021*sin(clock*2.7+i)
+		ship.get_node("Oars").rotation.y=.11*sin(clock*3.66)*rate/8.
+		if i==0:continue
+		var tgt:=target_for(ship)
+		if command and ship.position.z>EXIT:
+			if tgt<0 or ship.position.distance_to(booms[tgt].position)>12:ship.position.z-=rate*dt
+			if tgt>=0 and fmod(clock+i,4.)<dt:shoot(ship.position+Vector3.UP*4.85,booms[tgt].position+Vector3.UP*3.,tgt)
+	for i in range(booms.size()):
+		var obj:=booms[i]
+		if life[i]<=0:
+			if obj.visible:
+				obj.position.y-=2.2*dt
+				obj.rotation.x+=dt*.32
+				if obj.position.y< -6:obj.hide()
+			continue
+		obj.position.y=.11*sin(1.72*clock+i)
+		if obj.position.distance_to(lead.position)>37.:continue
+		volley[i]-=dt
+		if volley[i]<=0:
+			var predicted:=lead.position+Vector3.FORWARD.rotated(Vector3.UP,heading)*speed*.81
+			shoot(obj.position+Vector3.UP*5.2,predicted+Vector3.UP*1.65,-1)
+			volley[i]=4.6
+	for bolt in pool:
+		if not bolt.obj.visible:continue
+		bolt.elapsed+=dt
+		var t:=minf(1,bolt.elapsed/bolt.duration)
+		var point:Vector3=bolt.from.lerp(bolt.to,t)+Vector3.UP*18*t*(1-t)
+		if bolt.obj.position.distance_squared_to(point)>.0001:bolt.obj.look_at(point)
+		bolt.obj.position=point
+		if t>=1:
+			bolt.obj.hide()
+			if bolt.target>=0:damage(bolt.target,39)
+			elif point.distance_to(lead.position)<5.4:
+				hull-=6
+				sound.emit("hit")
+	if hull<=0:
+		stopped=true
+		event.emit("lost")
+	elif lead.position.z<EXIT:
+		stopped=true
+		event.emit("escaped")
+	elif not through and lead.position.z< -54:
+		through=true
+		event.emit("checkpoint")
+
+func camera(cam,dt:float):
+	var destination:=lead.position+Vector3(0,10.3,18.8).rotated(Vector3.UP,heading*.58)
+	cam.position=cam.position.lerp(destination,1.-exp(-dt*5.))
+	cam.look_at(lead.position+Vector3(0,1.67,-6.8))

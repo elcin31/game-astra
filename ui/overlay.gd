@@ -18,6 +18,8 @@ var prompt:=""
 var stats:=Vector2(100,100)
 var hints:=[]
 var order:=""
+var sailing:=false
+var status:=""
 var ammo:=-1
 var med:=0
 var stick:=Vector2.ZERO
@@ -148,13 +150,13 @@ func _draw():
 			draw_rect(Rect2(Vector2.ZERO,size),Color(.025,.035,.045,.86))
 		return
 	fade(Rect2(0,0,w,154),Color(.024,.022,.021,.78),zero,true)
-	text_at("XIII",Vector2(44,55),25,GOLD,SERIF)
+	text_at("III" if sailing else "XIII",Vector2(44,55),25,GOLD,SERIF)
 	for i in range(2):
 		var r:=Rect2(111,36+i*17,189,9)
 		draw_rect(r,Color(.09,.04,.034,.89))
 		r.size.x*=stats[i]/100.
 		draw_rect(r,Color("d65346") if i==0 else Color("e1b779"))
-	text_at(word("fort" if quest in ["q9","q10","q11","q12"] else "city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
+	text_at(word("port" if sailing else "fort" if quest in ["q9","q10","q11","q12"] else "city" if quest in ["q5","q6","q7","q8"] else "title"),Vector2(w*.5,37),15,GOLD,font,true)
 	text_at(word(quest),Vector2(w*.5,71),24,IVORY,SERIF,true)
 	if order!="":text_at(order,Vector2(42,99),18)
 	for marker in hints:
@@ -163,6 +165,8 @@ func _draw():
 		draw_colored_polygon([p+Vector2(0,-12),p+Vector2(9,0),p+Vector2(0,12),p+Vector2(-9,0)],DARK)
 		draw_colored_polygon([p+Vector2(0,-8),p+Vector2(6,0),p+Vector2(0,8),p+Vector2(-6,0)],col)
 		if marker[2]!="":text_at(marker[2],p+Vector2(0,-19),16,IVORY,font,true)
+	if sailing:
+		text_at(status,Vector2(w*.5,h-52),20,GOLD,font,true)
 	if prompt!="":
 		draw_rect(Rect2(w*.5-151,h-128,302,47),DARK)
 		var key:="A    " if pad else "E    "
@@ -173,7 +177,8 @@ func _draw():
 		for id in buttons:icon(id,buttons[id])
 	elif ammo>=0:
 		text_at(word("javelin")+"  × "+str(ammo)+"    R / LB",Vector2(42,h-66),19,GOLD)
-	if not pad and not options.touch:
+	if sailing and not options.touch:text_at(word("navkeys"),Vector2(w*.5,h-92),17,IVORY,font,true)
+	if not sailing and not pad and not options.touch:
 		text_at(word("tip"),Vector2(41,h-35),17)
 		text_at("H   +  × "+str(med),Vector2(w-152,h-35),18)
 
@@ -187,6 +192,9 @@ func controls()->Dictionary:
 	"use":Vector3(w-337*s,h-100*s,40*s),"orders":Vector3(65*s,h-302*s,37*s),
 	"heal":Vector3(158*s,h-317*s,35*s),"lock":Vector3(w-78*s,h-327*s,33*s)}
 
+	if sailing:
+		for id in ["block","heavy","use","lock","heal"]:result.erase(id)
+		return result
 	if ammo>=0:result["pilum"]=Vector3(w-318*s,h-212*s,37*s)
 	if order=="":result.erase("orders")
 	if quest!="q2" and quest!="q10":result.erase("lock")
@@ -201,7 +209,10 @@ func icon(id:String,area:Vector3):
 	if id=="move":
 		draw_circle(c+stick*r*.62,r*.38,Color(.93,.88,.73,.77))
 		return
-	if id=="block":
+	if sailing and id=="hit":
+		draw_circle(c,17.,IVORY,false,2.4,true)
+		draw_circle(c,5.,GOLD)
+	elif id=="block":
 		draw_polyline([c+Vector2(-15,-13),c+Vector2(15,-13),c+Vector2(13,5),c+Vector2(0,18),c+Vector2(-13,5),c+Vector2(-15,-13)],IVORY,3,true)
 	elif id in ["hit","heavy"]:
 		for s in ([1,-1] if id=="heavy" else [1]):
