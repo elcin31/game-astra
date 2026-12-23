@@ -61,7 +61,9 @@ func run():
 			await process_frame
 			await process_frame
 			var rect: Rect2 = g.hud.panel.get_rect()
-			expect(Rect2(Vector2.ZERO, g.hud.size).encloses(rect), "panel " + view + " " + str(rect))
+			expect(
+				Rect2(Vector2.ZERO, g.hud.size).encloses(rect), "panel " + view + " " + str(rect)
+			)
 	for preset in range(5):
 		g.options.profile = preset
 		g.options.configure(g.world)
@@ -72,6 +74,21 @@ func run():
 		g.options.sample(.06, g.world)
 	expect(g.options.scale < .7, "Auto sustained pressure")
 	g.launch()
+	var recruit := "service" in OS.get_cmdline_user_args()
+	var bonus := 0
+	var identity := ""
+	if recruit:
+		# The service suite covers real sparring. Continue with a trained fixture.
+		g.edit_soldier()
+		g.atelier.change(0, 1)
+		g.atelier.change(1, 1)
+		g.atelier.finish(true)
+		identity = m.story.service.id
+		m.story.service.drill = 4
+		m.story.service.xp = 10
+		m.drill.setup(m)
+		m.checkpoint()
+		bonus = 1
 	await physics_frame
 	expect(m.story.read_slot(0, 11).stage == 0, "fresh checkpoint")
 	g.options.touch = true
@@ -95,7 +112,7 @@ func run():
 	g.act("use")
 	expect(g.hud.page == "brief", "centurion interaction")
 	g.act("pay")
-	expect(m.story.coins == 16 and m.story.stage == 1, "enlisted")
+	expect(m.story.coins == 16 + bonus and m.story.stage == 1, "enlisted")
 	for j in range(362):
 		await physics_frame
 		m.simulate(1. / 60, Vector3.FORWARD, false, g.cam)
@@ -105,7 +122,7 @@ func run():
 	expect(g.hud.page == "parley", "Sextus")
 	expect(g.hud.page == "parley", "valid parley")
 	g.act("peace")
-	expect(m.story.coins == 4 and m.story.stage == 3 and m.story.peace, "settlement")
+	expect(m.story.coins == 4 + bonus and m.story.stage == 3 and m.story.peace, "settlement")
 	m.hero.position = m.SUPPLY
 	g.act("use")
 	expect(m.story.herbs and m.story.bandages == 2, "collected once")
@@ -114,7 +131,7 @@ func run():
 	expect(m.save(2), "write manual slot")
 	m.hero.position = m.SIGNAL
 	g.act("use")
-	expect(m.story.stage == 4 and m.story.coins == 12, "signal reward")
+	expect(m.story.stage == 4 and m.story.coins == 12 + 2 * bonus, "signal reward")
 	g.act("onward")
 	await physics_frame
 	expect(m.world.town and m.story.stage == 5 and g.hud.page == "play", "city transition")
@@ -127,10 +144,16 @@ func run():
 	g.act("use")
 	expect(g.hud.page == "market", "baker")
 	g.act("trade")
-	expect(m.story.stage == 7 and m.story.grain == 2 and m.story.coins == 4, "Sextus discount")
+	expect(
+		m.story.stage == 7 and m.story.grain == 2 and m.story.coins == 4 + 2 * bonus,
+		"Sextus discount"
+	)
 	m.hero.position = Vector3(5, 0, 4)
 	g.act("use")
-	expect(g.hud.page == "finale" and m.story.coins == 8 and m.story.bandages == 4, "delivery")
+	expect(
+		g.hud.page == "finale" and m.story.coins == 8 + 3 * bonus and m.story.bandages == 4,
+		"delivery"
+	)
 	g.act("depart")
 	await physics_frame
 	expect(m.world.siege and m.story.stage == 9 and m.story.pila == 3, "deploy")
@@ -164,7 +187,9 @@ func run():
 			g.act("pilum")
 		if m.hero.hp < 48:
 			g.act("heal")
-		m.simulate(1. / 60, offset.normalized() if offset.length() > 1.4 else Vector3.ZERO, false, g.cam)
+		m.simulate(
+			1. / 60, offset.normalized() if offset.length() > 1.4 else Vector3.ZERO, false, g.cam
+		)
 	print(
 		"Breakthrough ",
 		m.hero.hp,
@@ -225,7 +250,9 @@ func run():
 	g.act("use")
 	expect(g.hud.page == "decree", "senate decision")
 	g.act("both")
-	expect(m.story.stage == 18 and m.story.treasury == 0 and m.story.decree == "both", "joint payment")
+	expect(
+		m.story.stage == 18 and m.story.treasury == 0 and m.story.decree == "both", "joint payment"
+	)
 	g.act("load3")
 	expect(m.world.rome and m.story.stage == 17 and m.story.treasury == 12, "restore petition")
 	m.hero.position = Vector3(-6, 0, 1.56)
@@ -268,7 +295,9 @@ func run():
 			g.act("pilum")
 		if m.hero.hp < 48:
 			g.act("heal")
-		m.simulate(1. / 60, offset.normalized() if offset.length() > 1.4 else Vector3.ZERO, false, g.cam)
+		m.simulate(
+			1. / 60, offset.normalized() if offset.length() > 1.4 else Vector3.ZERO, false, g.cam
+		)
 	print(
 		"Pharsalus ",
 		m.hero.hp,
@@ -280,6 +309,12 @@ func run():
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "chapter ending")
 	g.act("continue")
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "reload completed chapter")
+	if recruit:
+		expect(
+			m.story.service.id == identity and m.story.service.face[0] == 1,
+			"same legionary at Pharsalus"
+		)
+		expect(m.story.service.achievements.size() == 8, "eight recorded milestones")
 	g.act("load1")
 	await physics_frame
 	expect(m.story.stage == 5 and m.hero.position.z == 8. and m.world.town, "restore forum")
@@ -296,7 +331,7 @@ func run():
 	f.close()
 	expect(m.story.read_slot(2, 11).stage == 3, "fallback after corruption")
 	g.act("load2")
-	expect(m.story.coins == 4 and m.hero.position == m.SUPPLY, "manual restore")
+	expect(m.story.coins == 4 + bonus and m.hero.position == m.SUPPLY, "manual restore")
 	g.launch()
 	await physics_frame
 	m.hero.position = Vector3(0, 0, 1.3)
@@ -310,7 +345,11 @@ func run():
 		m.simulate(1. / 60, Vector3.FORWARD, false, g.cam)
 	print("Escorted ", m.hero.position, " units ", m.friends[1].position, m.friends[2].position)
 	expect(
-		m.hero.position.z < -22.4 and m.friends[1].position.z < -14 and m.friends[2].position.z < -14,
+		(
+			m.hero.position.z < -22.4
+			and m.friends[1].position.z < -14
+			and m.friends[2].position.z < -14
+		),
 		"escort through gate"
 	)
 	g.act("use")

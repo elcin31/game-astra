@@ -12,7 +12,7 @@ func _ready():
 	add_child(cam)
 	add_child(mission)
 	mission.prepare(world)
-	units = mission.roster
+	units = mission.roster + mission.crowd.residents
 	world.sun.shadow_enabled = false
 	for patch in world.tufts:
 		patch.visible_instance_count = 100
