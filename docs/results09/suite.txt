@@ -1,0 +1,325 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+Escorted (0.0, 0.0, -23.9929) units (0.973449, 0.0, -18.64823)(-0.974022, 0.0, -18.61117)
+After battle: 82 allies (3.040235, 0.0, -24.18925) (2.76466, 0.0, -24.81991) foes [0, 0, 0]
+CHECKS 128 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (0.248715, 0.0, -24.87565)
+Vanguard (0.0, 0.0, -4.410669) guards [5, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 80, 80, 80] foes [0, 0, 0, 0, 65, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 68 allies [68, 80, 80, 80, 80] foes [0, 52, 0, 65, 0, 0]
+Escorted (0.0, 0.0, -23.9929) units (0.973449, 0.0, -18.64823)(-0.974022, 0.0, -18.61117)
+After battle: 82 allies (3.040235, 0.0, -24.18925) (2.76466, 0.0, -24.81991) foes [0, 0, 0]
+CHECKS 133 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTART write true
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTART read true
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bounds [P: (40.0, 38.0), S: (344.0, 658.0)] screen (1280.0, 1280.0)
+bounds [P: (896.0, 38.0), S: (344.0, 624.0)] screen (1280.0, 1280.0)
+SERVICE write CHECKS 27 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SERVICE read CHECKS 4 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+{
+  "adapter": "",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "os": "Linux",
+  "renderer": "gl_compatibility",
+  "runs": {
+    "near": {
+      "actors": 12,
+      "draws": 0,
+      "fps": 29.8320455833657,
+      "frames": 2,
+      "level": "Low",
+      "lights": 1,
+      "low_1": 27.4876305662452,
+      "max_ms": 36.38,
+      "memory_mb": 65.261657,
+      "objects": 0,
+      "p95_ms": 36.38,
+      "p99_ms": 36.38,
+      "particles": 0,
+      "peak_draws": 0,
+      "peak_memory_mb": 65.260565,
+      "pixels": "(45, 45)",
+      "profile": "Auto",
+      "scale": 0.699999988079071,
+      "window": "(64, 64)"
+    },
+    "night": {
+      "actors": 12,
+      "draws": 0,
+      "fps": 30.0273248656277,
+      "frames": 2,
+      "level": "Low",
+      "lights": 1,
+      "low_1": 29.0816029779561,
+      "max_ms": 34.386,
+      "memory_mb": 65.259841,
+      "objects": 0,
+      "p95_ms": 34.386,
+      "p99_ms": 34.386,
+      "particles": 0,
+      "peak_draws": 0,
+      "peak_memory_mb": 65.258749,
+      "pixels": "(45, 45)",
+      "profile": "Auto",
+      "scale": 0.699999988079071,
+      "window": "(64, 64)"
+    },
+    "off": {
+      "actors": 12,
+      "draws": 0,
+      "fps": 30.0550006511917,
+      "frames": 3,
+      "level": "Low",
+      "lights": 1,
+      "low_1": 27.9017857142857,
+      "max_ms": 35.84,
+      "memory_mb": 65.253605,
+      "objects": 0,
+      "p95_ms": 35.84,
+      "p99_ms": 35.84,
+      "particles": 0,
+      "peak_draws": 0,
+      "peak_memory_mb": 65.252513,
+      "pixels": "(45, 45)",
+      "profile": "Auto",
+      "scale": 0.699999988079071,
+      "window": "(64, 64)"
+    },
+    "six": {
+      "actors": 12,
+      "draws": 0,
+      "fps": 29.5041822178294,
+      "frames": 2,
+      "level": "Low",
+      "lights": 1,
+      "low_1": 29.3272332688134,
+      "max_ms": 34.098,
+      "memory_mb": 65.258809,
+      "objects": 0,
+      "p95_ms": 34.098,
+      "p99_ms": 34.098,
+      "particles": 0,
+      "peak_draws": 0,
+      "peak_memory_mb": 65.257717,
+      "pixels": "(45, 45)",
+      "profile": "Auto",
+      "scale": 0.699999988079071,
+      "window": "(64, 64)"
+    }
+  },
+  "setup_ms": 14,
+  "threads": 3,
+  "version": "0.9.1"
+}
+DIAGNOSTICS FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MECHANICS CHECKS 54 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STRIDE {"max_displacement_cm":4.9096368253231,"max_height_error_cm":1.08967870473862,"speed":1.4688,"support_phases":11}
+STRIDE {"max_displacement_cm":5.04447445273399,"max_height_error_cm":1.34311020374298,"speed":1.53,"support_phases":11}
+STRIDE {"max_displacement_cm":4.16084378957748,"max_height_error_cm":2.91124284267426,"speed":4.32,"support_phases":16}
+STRIDE {"max_displacement_cm":3.98714244365692,"max_height_error_cm":2.90446579456329,"speed":5.7024,"support_phases":20}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARDROBE kits 2592 poses 69984
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMBAT 47 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRADE 24 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COMMISSION letter complete at (1.471143, 0.0, -4.25701)
+COMMISSION bread complete at (3.940355, 0.0, -3.311772)
+COMMISSION ledger complete at (-3.475925, 0.0, -9.030503)
+COMMISSION pila complete at (1.185066, 0.0, -16.4862)
+COMMISSION petitioners complete at (0.427986, 0.0, -6.233834)
+COMMISSION watch complete at (-3.904511, 0.0, -11.24571)
+COMMISSION line complete at (-1.468687, 0.0, -3.351304)
+COMMISSIONS 59 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HELM 10 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DIRECTOR 15 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 118 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+nile 0 talk hp 100 cinema
+nile 1 cargo hp 100 play
+nile 2 drop hp 100 play
+nile 3 guard hp 100 play
+nile 4 exit hp 58 play
+africa 0 order hp 100 cinema
+africa 1 fight hp 100 play
+africa 2 exit hp 76 play
+hispania 0 order hp 100 cinema
+hispania 1 fight hp 100 play
+hispania 2 banner hp 93 play
+hispania 3 exit hp 93 play
+triumph 0 talk hp 100 cinema
+triumph 1 escort hp 100 play
+triumph 2 take hp 100 play
+ides 0 take hp 100 cinema
+ides 1 take hp 100 play
+ides 2 talk hp 100 play
+will 0 cargo hp 100 cinema
+will 1 drop hp 100 play
+will 2 talk hp 100 play
+pact 0 talk hp 100 cinema
+pact 1 take hp 100 play
+pact 2 escort hp 100 play
+philippi 0 order hp 100 cinema
+philippi 1 guard hp 100 play
+philippi 2 banner hp 68 play
+philippi 3 exit hp 68 play
+tarsus 0 take hp 100 cinema
+tarsus 1 talk hp 100 play
+perusia 0 cargo hp 100 cinema
+perusia 1 drop hp 100 play
+perusia 2 escort hp 100 play
+naulochus 0 talk hp 100 cinema
+naulochus 1 sea hp 100 play
+donations 0 talk hp 100 cinema
+donations 1 exit hp 100 play
+actium 0 order hp 100 cinema
+actium 1 sea hp 100 play
+grapples 0 banner hp 100 cinema
+grapples 1 fight hp 100 play
+grapples 2 exit hp 72 play
+fall 0 escort hp 100 cinema
+fall 1 talk hp 100 play
+settlement 0 talk hp 100 cinema
+settlement 1 take hp 100 play
+settlement 2 exit hp 100 play
+marble 0 take hp 100 cinema
+marble 1 talk hp 100 play
+marble 2 exit hp 100 play
+saltus 0 take hp 100 cinema
+saltus 1 escape hp 100 play
+nola 0 escort hp 100 cinema
+nola 1 talk hp 100 play
+nola 2 cargo hp 100 play
+nola 3 drop hp 100 play
+accession 0 talk hp 100 cinema
+accession 1 exit hp 100 play
+rhine 0 take hp 100 cinema
+rhine 1 fight hp 100 play
+rhine 2 banner hp 86 play
+rhine 3 exit hp 86 play
+procession 0 banner hp 100 cinema
+procession 1 exit hp 100 play
+TOUR 64 tasks 13 councils ["nile", "africa", "hispania", "triumph", "ides", "will", "pact", "philippi", "tarsus", "perusia", "naulochus", "donations", "actium", "grapples", "fall", "settlement", "marble", "saltus", "nola", "accession", "rhine", "procession"] 110 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 118 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+nile 0 talk hp 100 cinema
+nile 1 cargo hp 100 play
+nile 2 drop hp 100 play
+nile 3 guard hp 100 play
+nile 4 exit hp 48 play
+africa 0 order hp 100 cinema
+africa 1 fight hp 100 play
+africa 2 exit hp 30 play
+hispania 0 order hp 100 cinema
+hispania 1 fight hp 100 play
+hispania 2 banner hp 1 play
+hispania 3 exit hp 1 play
+triumph 0 talk hp 100 cinema
+triumph 1 escort hp 100 play
+triumph 2 take hp 100 play
+ides 0 take hp 100 cinema
+ides 1 take hp 100 play
+ides 2 talk hp 100 play
+refuge 0 escort hp 100 cinema
+refuge 1 fight hp 100 play
+refuge 2 talk hp 74 play
+truce 0 talk hp 100 cinema
+truce 1 cargo hp 100 play
+truce 2 drop hp 100 play
+mutiny 0 order hp 100 cinema
+mutiny 1 guard hp 100 play
+mutiny 2 exit hp 28 play
+tarsus 0 take hp 100 cinema
+tarsus 1 talk hp 100 play
+perusia 0 cargo hp 100 cinema
+perusia 1 drop hp 100 play
+perusia 2 escort hp 100 play
+naulochus 0 talk hp 100 cinema
+naulochus 1 sea hp 100 play
+donations 0 talk hp 100 cinema
+donations 1 exit hp 100 play
+actium 0 order hp 100 cinema
+actium 1 sea hp 100 play
+grapples 0 banner hp 100 cinema
+grapples 1 fight hp 100 play
+grapples 2 exit hp 72 play
+fall 0 escort hp 100 cinema
+fall 1 talk hp 100 play
+settlement 0 talk hp 100 cinema
+settlement 1 take hp 100 play
+settlement 2 exit hp 100 play
+marble 0 take hp 100 cinema
+marble 1 talk hp 100 play
+marble 2 exit hp 100 play
+saltus 0 take hp 100 cinema
+saltus 1 escape hp 100 play
+nola 0 escort hp 100 cinema
+nola 1 talk hp 100 play
+nola 2 cargo hp 100 play
+nola 3 drop hp 100 play
+accession 0 talk hp 100 cinema
+accession 1 exit hp 100 play
+rhine 0 take hp 100 cinema
+rhine 1 fight hp 100 play
+rhine 2 banner hp 96 play
+rhine 3 exit hp 96 play
+procession 0 banner hp 100 cinema
+procession 1 exit hp 100 play
+TOUR 63 tasks 13 councils ["nile", "africa", "hispania", "triumph", "ides", "refuge", "truce", "mutiny", "tarsus", "perusia", "naulochus", "donations", "actium", "grapples", "fall", "settlement", "marble", "saltus", "nola", "accession", "rhine", "procession"] 108 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIELD 701 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIFECYCLE pause, resume, close checkpoint OK
