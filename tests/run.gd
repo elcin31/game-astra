@@ -101,6 +101,8 @@ func run():
 		g.page("title")
 		g.act("chronicles")
 		g.act("new_alt" if "alt" in OS.get_cmdline_user_args() else "new_hist")
+		if g.hud.page == "overwrite":
+			g.act("begin_chronicle")
 		g.act("scouts")
 		expect(g.hud.page == "cinema", "strategic intro")
 		g.act("skip")
@@ -166,6 +168,10 @@ func run():
 	g.act("use")
 	expect(m.story.stage == 4 and m.story.coins == 12 + 2 * bonus, "signal reward")
 	g.act("onward")
+	if strategic:
+		expect(g.hud.page == "cinema", "onward scene")
+		g.director.tick(g, 4.)
+		g.act("skip")
 	await physics_frame
 	expect(m.world.town and m.story.stage == 5 and g.hud.page == "play", "city transition")
 	expect(m.save(1), "forum manual save")
@@ -188,6 +194,10 @@ func run():
 		"delivery"
 	)
 	g.act("depart")
+	if strategic:
+		expect(g.hud.page == "cinema", "depart scene")
+		g.director.tick(g, 4.)
+		g.act("skip")
 	await physics_frame
 	expect(m.world.siege and m.story.stage == 9 and m.story.pila == 3, "deploy")
 	g.act("o2")
@@ -241,6 +251,10 @@ func run():
 	expect(m.story.stage == 12 and g.hud.page == "victory", "held bridge")
 	g.act("harbour")
 	g.act("embark")
+	if strategic:
+		expect(g.hud.page == "cinema", "embark scene")
+		g.director.tick(g, 4.)
+		g.act("skip")
 	expect(m.world.harbour and m.story.stage == 13 and m.navy.hull == 100, "fleet begins")
 	g.act("orders")
 	expect(not m.navy.command, "halt escorts")
@@ -268,6 +282,10 @@ func run():
 	expect(m.navy.life[7] == 0, "ram breaks boom")
 	expect(g.hud.page == "escaped" and m.story.stage == 14, "escape")
 	g.act("rome")
+	if strategic:
+		expect(g.hud.page == "cinema", "rome scene")
+		g.director.tick(g, 4.)
+		g.act("skip")
 	await physics_frame
 	expect(m.world.rome and m.story.stage == 15 and not m.navy, "return to Rome")
 	m.hero.position = Vector3(-4, 0, -13)
@@ -293,6 +311,10 @@ func run():
 	g.act("wages")
 	expect(m.story.treasury == 4 and m.story.decree == "wages", "pay legion")
 	g.act("east")
+	if strategic:
+		expect(g.hud.page == "cinema", "east scene")
+		g.director.tick(g, 4.)
+		g.act("skip")
 	await physics_frame
 	expect(m.world.greek == 1 and m.story.stage == 19, "shore landing")
 	for j in range(900):
@@ -308,6 +330,10 @@ func run():
 	print("Coast ", m.hero.position, " stage ", m.story.stage, " hp ", m.hero.hp)
 	expect(m.story.stage == 21 and m.east.signum.get_parent() == m.hero, "extract standard")
 	g.act("plain")
+	if strategic:
+		expect(g.hud.page == "cinema", "plain scene")
+		g.director.tick(g, 4.)
+		g.act("skip")
 	await physics_frame
 	for i in range(145):
 		await physics_frame
@@ -345,7 +371,7 @@ func run():
 	expect(m.save(98 if recruit else 97), "chapter boundary for continued play")
 	if strategic:
 		print("COMMANDER CHECKS ", checks, " FAILED ", errors)
-		g.music._exit_tree()
+		g.music.silence()
 		OS.delay_msec(130)
 		for i in range(8):
 			await process_frame
@@ -439,7 +465,7 @@ func run():
 	g._notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_IN)
 	g.act("play")
 	expect(not g.paused and g.hud.page == "play", "resumed")
-	g.music._exit_tree()
+	g.music.silence()
 	OS.delay_msec(150)
 	for i in range(12):
 		await process_frame

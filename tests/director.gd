@@ -43,6 +43,8 @@ func run():
 		await shot("paths1")
 		g.act("new_" + mode)
 		await shot("portrait")
+		if g.hud.page == "overwrite":
+			g.act("begin_chronicle")
 		g.act("scouts")
 		verify(g.hud.page == "cinema" and m.story.pila == 4, "staged")
 		g.act("roll")
@@ -83,7 +85,7 @@ func run():
 		g.act("leave")
 	verify(previous == m.story.read_slot(0, 11), "separate saves")
 	print("DIRECTOR ", checks, " FAILED ", failed)
-	g.music._exit_tree()
+	g.music.silence()
 	OS.delay_msec(130)
 	for i in range(8):
 		await process_frame

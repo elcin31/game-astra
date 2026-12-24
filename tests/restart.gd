@@ -53,7 +53,7 @@ func run():
 		ok = ok and game.hud.page == "lost"
 		game.act("continue")
 		ok = ok and game.mission.hero.hp == 100 and game.hud.page == "play"
-	game.music._exit_tree()
+	game.music.silence()
 	OS.delay_msec(150)
 	for i in range(8):
 		await process_frame

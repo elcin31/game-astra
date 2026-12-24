@@ -36,7 +36,19 @@ func populate(w, count: int):
 			[-6.96, -8.32],
 			[5.73, 3.54]
 		]
-	for i in range(mini(count, points.size())):
+	var shops = w.zone.get_meta("exchange", false)
+	if shops:
+		points = [
+			[5.8, 3.],
+			[-5.7, 4.],
+			[-5.9, -6.],
+			[6.1, -9.6],
+			[5.87, -14.5],
+			[-5.7, -9.],
+			[3.5, 7.],
+			[-4.7, -12.]
+		]
+	for i in range(mini(maxi(5, count) if shops else count, points.size())):
 		var u = preload("res://characters/unit.gd").new()
 		add_child(u)
 		var p = points[i]
@@ -76,7 +88,12 @@ func tick(dt: float, m):
 			u.brain_at = clock + (.17 if distance < 11 else .59) + i * .017
 			u.intent = Vector3.ZERO
 			u.look_angle = 0.
-			if m.arc and m.story.saga.place == "procession":
+			if m.arc and m.arc.exchange and i < 5:
+				u.activity = (
+					"talk" if distance < 2.8 else ("work" if sin(clock + i) > .2 else "trade")
+				)
+				u.face(p - u.position if distance < 3. else Vector3(-signf(u.start.x), 0, .1), .23)
+			elif m.arc and m.story.saga.place == "procession":
 				u.activity = "salute" if sin(clock + i) > .1 else "talk"
 				u.face(p - u.position, .2)
 			elif near_fire and m.story.combat():

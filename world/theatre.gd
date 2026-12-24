@@ -37,6 +37,10 @@ static func build(w, zone: String):
 		for z in [-9, 3]:
 			w.fire(Vector3(-7., 0, z))
 	if zone == "curia":
+		w.sun.light_energy = .48
+		w.light_energy = .48
+		w.env.ambient_light_energy = .32
+		w.ambient_energy = .32
 		w.sun.position = Vector3(5, 25, 9)
 		w.sun.look_at(Vector3.ZERO)
 		w.base_sun = w.sun.position

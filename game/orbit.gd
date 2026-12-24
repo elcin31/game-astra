@@ -55,7 +55,9 @@ func follow(hero, dt: float):
 	aim.y = lerpf(aim.y, pitch, weight)
 	rotation = Vector3(-aim.y - combat * .069, aim.x, 0)
 	fov = 55. + combat * 4.
-	var base: Vector3 = hero.position + Vector3.UP * (1.38 + combat * .24)
+	var base: Vector3 = (
+		hero.position + Vector3.UP * (1.38 + combat * .24 + (.7 if hero.horse else 0.))
+	)
 	if options and options.shake and hero.hit_feedback > 0:
 		base += basis.x * .032 * sin(hero.hit_feedback * 111.) * hero.hit_feedback / .14
 	var offset := basis.z * (distance + combat * .49) + basis.x * (.49 - .21 * combat)

@@ -86,7 +86,7 @@ func run():
 		for key in ["tasks", "map", "inventory"]:
 			g.act(key)
 			await frame(key + str(int(lang)))
-	g.music._exit_tree()
+	g.music.silence()
 	OS.delay_msec(150)
 	for j in range(5):
 		await process_frame

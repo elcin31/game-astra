@@ -148,7 +148,7 @@ func run():
 
 func finish():
 	print("SERVICE ", mode, " CHECKS ", checks, " FAILED ", failures)
-	game.music._exit_tree()
+	game.music.silence()
 	OS.delay_msec(150)
 	for j in range(6):
 		await process_frame

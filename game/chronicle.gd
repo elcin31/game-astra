@@ -182,7 +182,7 @@ func valid(data: Variant, count: int) -> bool:
 		and not preload("res://game/naval.gd").valid(data.get("fleet"))
 	):
 		return false
-	if data.stage > Stage.CHAPTER or data.order > 3 or not data.get("anchor") is Vector3:
+	if data.stage > Stage.CHAPTER or data.order > 5 or not data.get("anchor") is Vector3:
 		return false
 	if not data.get("army") is Array or data.army.size() != count:
 		return false
@@ -218,7 +218,14 @@ func read_one(file: String, count: int) -> Dictionary:
 func read_slot(slot: int, count: int) -> Dictionary:
 	var file := path + str(slot)
 	var data := read_one(file, count)
-	return data if data else read_one(file + ".bak", count)
+	for suffix in ["", ".bak"]:
+		if suffix:
+			data = read_one(file + suffix, count)
+		if data:
+			var mode = data.get("saga", {}).get("mode", "line")
+			if path not in Archive.PATHS.values() or path == Archive.PATHS[mode]:
+				return data
+	return {}
 
 
 func save(slot: int, data: Dictionary) -> bool:

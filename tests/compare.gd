@@ -45,5 +45,5 @@ func run():
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://build/" + id + ".png")
-	game.music._exit_tree()
+	game.music.silence()
 	quit()

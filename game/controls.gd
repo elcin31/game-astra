@@ -12,6 +12,8 @@ const KEYS = {
 	KEY_2: "o1",
 	KEY_3: "o2",
 	KEY_4: "o3",
+	KEY_5: "o4",
+	KEY_6: "o5",
 	KEY_J: "journal"
 }
 const PAD = {

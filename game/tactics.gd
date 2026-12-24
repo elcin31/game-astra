@@ -1,5 +1,5 @@
 extends RefCounted
-enum Order { FOLLOW, HOLD, ADVANCE, FLANK }
+enum Order { FOLLOW, HOLD, ADVANCE, FLANK, RETREAT, FORM }
 var order := Order.FOLLOW
 var anchor := Vector3.ZERO
 var clock := 0.0
@@ -68,6 +68,21 @@ func think(u, foes: Array, hero, engaged: bool, escort: bool):
 		goal.z += sin(clock * .36 + u.slot * 1.29) * 2.34
 	elif not engaged:
 		goal.x += .66 * sin(clock * .46 + u.slot * 1.39)
+	if recruited and order in [Order.RETREAT, Order.FORM]:
+		var pullback = order == Order.RETREAT
+		var point: Vector3 = anchor if pullback else hero.position
+		goal = (
+			point
+			+ hero.basis.x * sign_x * (1.71 if pullback else 1.06)
+			+ hero.basis.z * (3.52 if pullback else -1.02)
+		)
+		if u.slot > 2:
+			goal += hero.basis.z * 1.6
+		u.defend(engaged and u.position.distance_to(goal) < 1.9)
+		var heading = route(u.position, goal) - u.position
+		u.intent = heading.limit_length(1.) * 4.32
+		u.face(heading if heading.length() > 1.1 else -hero.basis.z, .13)
+		return
 	if engaged and (recruited or not ally):
 		var enemy = nearest(u, local_foes(u, foes), 48 if not ally or order >= Order.ADVANCE else 5)
 		if enemy and (order != Order.HOLD or not ally or enemy.position.distance_to(anchor) < 4.):

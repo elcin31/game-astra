@@ -43,5 +43,5 @@ func _process(dt):
 		and Time.get_ticks_usec() >= begin + (duration - .5) * 1e6
 	):
 		instance.set_process(false)
-		instance.music._exit_tree()
+		instance.music.silence()
 	super._process(dt)

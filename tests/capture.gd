@@ -114,7 +114,7 @@ func run():
 			game.options.profile = i
 			game.options.configure(game.world)
 			await shot(game.options.PRESETS[i])
-	game.music._exit_tree()
+	game.music.silence()
 	for i in range(4):
 		await process_frame
 	quit()

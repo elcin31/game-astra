@@ -1,4 +1,5 @@
 extends RefCounted
+const Company = preload("res://game/detachment.gd")
 const Book = preload("res://game/books/catalog.gd")
 const Council = preload("res://ui/council.gd")
 var place: Array
@@ -9,6 +10,7 @@ var icon: Node3D
 var radius := 2.25
 var active := true
 var atlas_last := false
+var exchange := false
 
 
 static func travel(m, id: String):
@@ -20,6 +22,7 @@ static func travel(m, id: String):
 	if not next:
 		return
 	s.saga.erase("done")
+	s.saga.erase("field")
 	s.saga.merge({"place": id, "step": 0, "time": 0., "battle": false}, true)
 	s.escort = true
 	s.pila = mini(5, 2 + int(s.loyalty >= 4) + int(s.saga.trust >= 3))
@@ -78,6 +81,9 @@ func populate(m, data: Dictionary):
 		for u in m.roster:
 			u.reset_physics_interpolation()
 	m.Market.apply(m)
+	Company.formation(m)
+	exchange = state.place in ["nile", "tarsus", "fall", "marble"]
+	m.world.zone.set_meta("exchange", exchange)
 	m.crowd.populate(m.world, m.world.population)
 	setup(m, not data.has("new_map"))
 
@@ -110,7 +116,8 @@ func setup(m, restored := false):
 		if state.flags.get("court") == 0 and state.place == "nile":
 			n -= 1
 		if not restored:
-			m.hero.draw_weapon(true)
+			if not m.hero.outfit.bow:
+				m.hero.draw_weapon(true)
 			if task[0] != "guard" and m.ai.order == 0:
 				m.ai.command(2, m.hero.position)
 	for i in range(5):
@@ -267,6 +274,7 @@ func advance(m):
 	if state.place == "marble" and task[0] == "take":
 		state.fund += 2
 	if state.battle:
+		Company.leave(m)
 		m.story.loyalty += 1
 	if state.step + 1 < place[8].size():
 		state.step += 1

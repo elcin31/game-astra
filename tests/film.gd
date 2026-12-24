@@ -123,7 +123,7 @@ func run():
 			m.simulate(1. / 60, Vector3.FORWARD * .86, false, c)
 			c.follow(m.hero, 1. / 60)
 	print("FILM ", checks, " FAILED ", failed)
-	g.music._exit_tree()
+	g.music.silence()
 	for i in range(6):
 		await process_frame
 	quit(int(failed > 0))

@@ -85,7 +85,45 @@ static func show(g, id: String):
 				)
 			)
 			ui.button("leave")
+		"basin", "local_map":
+			var map = (
+				preload("res://ui/basin.gd").new()
+				if id == "basin"
+				else preload("res://ui/map.gd").new()
+			)
+			map.m = m
+			map.custom_minimum_size = Vector2(650, 300)
+			ui.panel.add_child(map)
+			if id == "basin":
+				ui.label(
+					(
+						"Dashed line · route      Red · current location"
+						if en
+						else "Пунктир · путь похода      Красный · текущее место"
+					),
+					17
+				)
+			else:
+				ui.label(
+					(
+						"White · you     Gold · goal     Blue · trader"
+						if en
+						else "Белый · вы      Золото · цель      Синий · торговец"
+					),
+					17
+				)
+			if not m.navy:
+				ui.button(
+					"local_map" if id == "basin" else "basin",
+					(
+						("Local map" if en else "Местность")
+						if id == "basin"
+						else ("Campaign" if en else "Весь поход")
+					)
+				)
+			ui.button("atlas", "back")
 		"atlas":
+			ui.button("basin", "Campaign map" if en else "Карта похода")
 			ui.label(a.goal(m, en), 23)
 			ui.label(a.place[6][lang], 19)
 			(

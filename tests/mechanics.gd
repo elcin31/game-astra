@@ -172,7 +172,7 @@ func run():
 	g.cam.turn(Vector2(0, 20))
 	check(g.cam.pitch < angle, "inversion")
 	print("MECHANICS CHECKS ", checks, " FAILED ", errors)
-	g.music._exit_tree()
+	g.music.silence()
 	OS.delay_msec(150)
 	for i in range(6):
 		await process_frame

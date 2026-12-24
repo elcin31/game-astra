@@ -70,6 +70,12 @@ func mix(
 		loops[i].stream_paused = loops[i].volume_db < -54 and levels[i] < -54
 
 
-func _exit_tree():
+func silence():
 	for player in loops + pool:
+		player.stream_paused = false
 		player.stop()
+		player.stream = null
+
+
+func _exit_tree():
+	silence()

@@ -80,7 +80,7 @@ func film():
 		if not c.locked and foe:
 			game.act("lock")
 		c.follow(m.hero, 1. / 60)
-	game.music._exit_tree()
+	game.music.silence()
 	for i in range(5):
 		await process_frame
 	quit()

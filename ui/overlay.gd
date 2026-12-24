@@ -126,7 +126,9 @@ func button(id: String, caption := "", enabled := true):
 	var b := Button.new()
 	b.text = word(caption if caption != "" else id)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT if page == "title" else HORIZONTAL_ALIGNMENT_CENTER
-	b.custom_minimum_size.y = 50
+	b.custom_minimum_size.y = (
+		43 if page == "title" else (46 if page in ["pause", "atlas", "debate"] else 50)
+	)
 	b.add_theme_font_size_override(
 		"font_size",
 		(

@@ -265,13 +265,21 @@ func objective():
 	return SIGNAL
 
 
+func market_open() -> bool:
+	return world.town or (arc != null and arc.exchange and not story.combat())
+
+
+func trader(i: int):
+	return crowd.residents[i - 4] if arc else roster[i]
+
+
 func vendor() -> int:
-	if not world.town or hero.position.distance_to(objective()) < 2.6:
+	if not market_open() or hero.position.distance_to(objective()) < 2.6:
 		return -1
 	var closest := -1
 	var best := 2.2
 	for i in range(4, 9):
-		var dist: float = hero.position.distance_to(roster[i].position)
+		var dist: float = hero.position.distance_to(trader(i).position)
 		if dist < best:
 			closest = i - 4
 			best = dist
@@ -280,6 +288,9 @@ func vendor() -> int:
 
 func interact():
 	if arc:
+		if vendor() >= 0:
+			transition.emit("emporium")
+			return
 		arc.interact(self)
 		return
 	if yard.style >= 0:
@@ -327,6 +338,17 @@ func interact():
 func act(id: String, dir: Vector3, cam):
 	if navy:
 		navy.action(id)
+		return
+	if hero.outfit.bow:
+		if id in ["pilum", "hit", "heavy"]:
+			var foe = ai.nearest(hero, enemies, 17.) if story.combat() else null
+			if foe and hero.hp > 0 and hero.evade <= 0:
+				hero.face(foe.position - hero.position, .28)
+				hero.shoot(foe)
+			return
+		if id in ["swap", "stow"]:
+			return
+	if hero.horse and id == "roll":
 		return
 	match id:
 		"listen", "ledger", "wages", "breadline", "both", "charter", "levy", "trade", "portion", "seize":
@@ -413,13 +435,13 @@ func act(id: String, dir: Vector3, cam):
 			if story.combat():
 				cam.locked = not cam.locked
 				cam.focus = ai.nearest(hero, enemies, 12)
-		"o0", "o1", "o2", "o3", "orders":
+		"o0", "o1", "o2", "o3", "o4", "o5", "orders":
 			if story.escort:
 				for member in friends:
 					if member != hero and not story.combat():
 						member.gesture_for("salute", .72)
 				ai.command(
-					(ai.order + 1) % 4 if id == "orders" else int(id.right(1)), hero.position
+					(ai.order + 1) % 6 if id == "orders" else int(id.right(1)), hero.position
 				)
 
 
@@ -444,8 +466,10 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 			dir = dir.limit_length()
 		else:
 			hero.stamina -= dt * (36 - hero.perks[1])
-	hero.intent = hero.intent.move_toward(dir * 4.32, dt * (33. if dir.length() > .1 else 28.))
-	hero.defend(guarding and not world.rome)
+	hero.intent = hero.intent.move_toward(
+		dir * (6.2 if hero.horse else 4.32), dt * (33. if dir.length() > .1 else 28.)
+	)
+	hero.defend(guarding and not world.rome and not hero.outfit.bow)
 	if hero.cooldown <= .17 and hero.evade <= 0:
 		if cam.locked or hero.block:
 			hero.face(Vector3.FORWARD.rotated(Vector3.UP, cam.yaw), dt)
@@ -577,7 +601,7 @@ func hud(view, cam):
 		)
 		return
 	view.stats = Vector2(hero.hp, hero.stamina)
-	view.ammo = story.pila if story.combat() else -1
+	view.ammo = story.pila if story.combat() and not hero.outfit.bow else -1
 	view.med = story.bandages
 	view.order = ""
 	if story.escort and not world.town:
@@ -594,13 +618,13 @@ func hud(view, cam):
 	if Jobs.nearby(self) != "":
 		view.prompt = "commission"
 	view.hints = []
-	if world.town:
+	if market_open():
 		for i in range(4, 9):
-			if hero.position.distance_to(roster[i].position) < 8.:
+			if hero.position.distance_to(trader(i).position) < 8.:
 				pin(
 					view,
 					cam,
-					roster[i].position + Vector3.UP * 2.08,
+					trader(i).position + Vector3.UP * 2.08,
 					Color("84cbe4"),
 					Market.VENDORS[i - 4],
 					false

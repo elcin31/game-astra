@@ -36,7 +36,10 @@ func run():
 	g.set_physics_process(false)
 	g.options.touch = true
 	g.options.profile = 3
+	g.options.configure(g.world)
 	g.act("new_hist")
+	if g.hud.page == "overwrite":
+		g.act("begin_chronicle")
 	await shot("council")
 	g.act("scouts")
 	g.director.tick(g, 4.7)
@@ -54,7 +57,30 @@ func run():
 		g.cam.follow(g.mission.hero, .1)
 		g.mission.hud(g.hud, g.cam)
 		await shot("play_" + str(index))
-	g.music._exit_tree()
+		if index == 2:
+			for q in [1, 2, 3, 4]:
+				g.options.profile = q
+				g.options.configure(g.world)
+				await shot("profile" + str(q))
+			g.options.profile = 3
+			g.options.configure(g.world)
+		if index == 3:
+			g.act("pause")
+			g.act("company")
+			await shot("company")
+		if index == 9:
+			g.act("pause")
+			g.act("records")
+			await shot("council_log")
+			g.act("vita")
+			await shot("vita")
+		if index == 10:
+			g.act("pause")
+			g.act("atlas")
+			await shot("atlas")
+			g.act("basin")
+			await shot("basin")
+	g.music.silence()
 	OS.delay_msec(130)
 	for i in range(8):
 		await process_frame

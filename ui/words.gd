@@ -1,12 +1,15 @@
 extends RefCounted
 const LINES = {
-	"door":["Открыть или закрыть","Open or close"],
+	"door": ["Открыть или закрыть", "Open or close"],
 	"title": ["ГЛАВА I     /     РУБИКОН", "CHAPTER I     /     RUBICON"],
 	"date": ["ЯНВАРЬ   •   49 Г. ДО Н. Э.", "JANUARY   •   49 BC"],
 	"start": ["Начать поход", "Begin campaign"],
 	"new": ["Начать заново", "Restart mission"],
 	"confirm":
-	["Начать поход заново? Автосохранение будет заменено.", "Start over? Your autosave will be replaced."],
+	[
+		"Начать поход заново? Автосохранение будет заменено.",
+		"Start over? Your autosave will be replaced."
+	],
 	"continue": ["Продолжить", "Continue"],
 	"settings": ["Настройки", "Settings"],
 	"journal": ["Журнал легионера", "Legionary’s journal"],
@@ -43,7 +46,8 @@ const LINES = {
 		"Луций, Цезарь ведёт нас в Аримин. За мостом видели людей со щитами. Ещё вчера они служили Риму, как и мы. Возьми двух солдат или кошель для переговоров. Решай.",
 		"Lucius, Caesar marches on Ariminum. Men with shields were seen beyond the bridge. Only yesterday they served Rome, just like us. Take two men or a purse to negotiate. Your choice."
 	],
-	"men": ["Пусть двое идут со мной. Прикроем мост.", "Send two men with me. We’ll cover the bridge."],
+	"men":
+	["Пусть двое идут со мной. Прикроем мост.", "Send two men with me. We’ll cover the bridge."],
 	"pay":
 	[
 		"Дай мне двенадцать денариев. Попробую договориться.",
@@ -54,8 +58,10 @@ const LINES = {
 		"Стой! Нас бросили без жалованья. Консул назовёт нас трусами, Цезарь — врагами. Дай по четыре денария на брата, и мы уйдём к своим семьям.",
 		"Halt! Our officers left us without pay. The consul will call us cowards, Caesar will call us enemies. Four denarii apiece and we go home to our families."
 	],
-	"fight": ["С дороги! Я не позволю задержать легион.", "Stand aside! I won’t let you delay the legion."],
-	"peace": ["Держите двенадцать. Оставьте дорогу свободной.", "Take twelve. Leave the road clear."],
+	"fight":
+	["С дороги! Я не позволю задержать легион.", "Stand aside! I won’t let you delay the legion."],
+	"peace":
+	["Держите двенадцать. Оставьте дорогу свободной.", "Take twelve. Leave the road clear."],
 	"poor": ["Нужно 12 денариев", "Requires 12 denarii"],
 	"q0": ["Получите приказ у центуриона", "Report to the centurion"],
 	"q1": ["Перейдите Рубикон и поговорите с Секстом", "Cross the Rubicon and speak to Sextus"],
@@ -94,6 +100,14 @@ const LINES = {
 	"o0": ["За мной", "Follow"],
 	"o1": ["Держать строй", "Hold"],
 	"o2": ["В атаку", "Advance"],
+	"o4": ["Отход", "Withdraw"],
+	"o5": ["Сомкнуться", "Close ranks"],
+	"company_swords": ["Дать отряду мечи", "Issue swords"],
+	"company_spears": ["Дать отряду копья", "Issue spears"],
+	"bout6": ["Стрельба из лука", "Bow practice"],
+	"bout7": ["Бой верхом", "Mounted combat"],
+	"task6": ["Атака стреляет по ближайшей цели", "Attack shoots your nearest target"],
+	"task7": ["Нанесите удар на скаку", "Strike from horseback"],
 	"o3": ["С фланга", "Flank"],
 	"tip": ["E   Действие     •     Esc   Меню", "E   Interact     •     Esc   Menu"],
 	"meter": ["м", "m"],
@@ -111,8 +125,13 @@ const LINES = {
 		"Ваши солдаты уже стучат в двери пекарей. Если разорите город, кто испечёт хлеб завтра? Скажи, за запасы будут платить или мне готовить распоряжение об изъятии?",
 		"Your men are already pounding on the bakers’ doors. Strip the town bare and who will bake tomorrow? Will you pay for our stores or shall I issue a requisition order?"
 	],
-	"charter": ["Дай слово горожанам. За всё заплатим.", "Give the townsfolk my word. We will pay."],
-	"levy": ["Готовь распоряжение. Нам предстоит долгий путь.", "Draw up the order. The march will be long."],
+	"charter":
+	["Дай слово горожанам. За всё заплатим.", "Give the townsfolk my word. We will pay."],
+	"levy":
+	[
+		"Готовь распоряжение. Нам предстоит долгий путь.",
+		"Draw up the order. The march will be long."
+	],
 	"merchant": ["Авл   •   пекарь", "Aulus   •   baker"],
 	"price":
 	[
@@ -125,7 +144,8 @@ const LINES = {
 		"Sextus is my brother. You let him go at the bridge. You can have both baskets for eight denarii, or one at the town’s expense."
 	],
 	"trade": ["Купить обе корзины", "Buy both baskets"],
-	"portion": ["Взять одну, остальное оставить горожанам", "Take one and leave the rest to the townsfolk"],
+	"portion":
+	["Взять одну, остальное оставить горожанам", "Take one and leave the rest to the townsfolk"],
 	"seize": ["Предъявить приказ и забрать обе корзины", "Show the order and seize both baskets"],
 	"grain": ["Корзины с хлебом", "Bread baskets"],
 	"deliver": ["Передать хлеб", "Deliver bread"],
@@ -145,7 +165,11 @@ const LINES = {
 		"Аримин, современный Римини, был римской колонией на Адриатике. Цезарь пишет, что там встретился с бежавшими к нему народными трибунами и принял послание Помпея. Источник — «Записки о гражданской войне», I.8.\n\nТорговля хлебом, семейная связь Секста и Авла, план форума и все диалоги — художественный вымысел.",
 		"Ariminum, modern Rimini, was a Roman colony on the Adriatic. Caesar says he met the fugitive tribunes there and received a message from Pompey. Source — Civil War, I.8.\n\nThe sale of bread, Sextus and Aulus’s family connection, the forum layout and all dialogue are fictional."
 	],
-	"depart": ["Февраль 49 г. до н. э.   •   Выступить к Корфинию", "February 49 BC   •   March to Corfinium"],
+	"depart":
+	[
+		"Февраль 49 г. до н. э.   •   Выступить к Корфинию",
+		"February 49 BC   •   March to Corfinium"
+	],
 	"fort": ["ГЛАВА I     /     КОРФИНИЙ", "CHAPTER I     /     CORFINIUM"],
 	"javelin": ["Пилум", "Pilum"],
 	"rout": ["Они отступают! Не преследовать.", "They are falling back! Do not pursue."],
@@ -167,7 +191,11 @@ const LINES = {
 	"harbour": ["Март 49 г. до н. э.   •   Брундизий", "March 49 BC   •   Brundisium"],
 	"port": ["ГЛАВА I     /     БРУНДИЗИЙ", "CHAPTER I     /     BRUNDISIUM"],
 	"porttitle": ["Выход в Адриатику", "Passage to the Adriatic"],
-	"q13": ["Прорвитесь через понтоны к выходу из гавани", "Break through the pontoons and leave the harbour"],
+	"q13":
+	[
+		"Прорвитесь через понтоны к выходу из гавани",
+		"Break through the pontoons and leave the harbour"
+	],
 	"q14": ["Флот вышел в море", "The fleet is at sea"],
 	"fleetstop": ["Эскадра   /   Стоять", "Squadron   /   Hold"],
 	"fleetgo": ["Эскадра   /   Вперёд", "Squadron   /   Advance"],
@@ -195,7 +223,8 @@ const LINES = {
 	],
 	"rome": ["Весна 49 г. до н. э.   •   В Рим", "Spring 49 BC   •   Return to Rome"],
 	"capital": ["ГЛАВА I     /     РИМ", "CHAPTER I     /     ROME"],
-	"q15": ["Луций, явитесь к писцу у храма Сатурна", "Lucius, report to the clerk at Saturn’s temple"],
+	"q15":
+	["Луций, явитесь к писцу у храма Сатурна", "Lucius, report to the clerk at Saturn’s temple"],
 	"q16": ["Выслушайте мельника у ростр", "Hear the miller by the Rostra"],
 	"q17": ["Отнесите прошение к базилике", "Bring the petition to the basilica"],
 	"q18": ["Прошение рассмотрено", "The petition has been heard"],
@@ -205,7 +234,8 @@ const LINES = {
 		"Трибун Метелл пытался остановить Цезаря у дверей казны. Теперь деньги несут на войну. Луций, ты знаешь нужды солдат. Прежде чем подпишешь расходную табличку, послушай тех, кто остался в городе.",
 		"Metellus tried to stop Caesar at the treasury doors. Now the money goes to war. Lucius, you know what soldiers need. Before you sign the tablet, hear those who stayed behind."
 	],
-	"listen": ["Пойду к рострам. Вели отложить выплату.", "I’ll go to the Rostra. Hold the payment."],
+	"listen":
+	["Пойду к рострам. Вели отложить выплату.", "I’ll go to the Rostra. Hold the payment."],
 	"miller": ["Нумерий   •   мельник", "Numerius   •   miller"],
 	"request":
 	[
@@ -221,7 +251,11 @@ const LINES = {
 	"wages": ["Выплатить жалованье", "Pay the soldiers"],
 	"breadline": ["Закупить зерно для семей", "Buy grain for the families"],
 	"both": ["Добавлю четыре своих. Плати обоим.", "I’ll contribute four. Pay both."],
-	"trust": ["Нужны поддержка народа 3 и 4 личных денария", "Requires 3 popular support and 4 personal denarii"],
+	"trust":
+	[
+		"Нужны поддержка народа 3 и 4 личных денария",
+		"Requires 3 popular support and 4 personal denarii"
+	],
 	"records": ["Счета Республики", "Accounts of the Republic"],
 	"civic": ["Остаток", "Balance"],
 	"resultwages":

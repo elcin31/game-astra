@@ -93,6 +93,8 @@ static func apply(m):
 
 
 static func town(s) -> String:
+	if s.saga.get("place", ""):
+		return s.saga.place
 	return "arim" if s.stage in [5, 6, 7] else "rome" if s.stage in [15, 16, 17] else "camp"
 
 
@@ -102,6 +104,15 @@ static func price(s, id: String) -> int:
 		change -= 1
 	if town(s) == "rome":
 		change += 1
+	if s.saga:
+		if s.saga.trust >= 4:
+			change -= 1
+		if s.saga.senate < 2:
+			change += 1
+		if s.saga.flags.get("egypt") == 0 and id in FOOD:
+			change -= 1
+		if s.saga.flags.get("mandate") == 0 and town(s) == "marble":
+			change -= 1
 	return maxi(1, STOCK[id][3] + change)
 
 

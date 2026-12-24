@@ -15,6 +15,7 @@ var quarter = preload("res://ui/quarter.gd").new()
 var atelier
 const Council = preload("res://ui/council.gd")
 var director = preload("res://game/cinema.gd").new()
+var register = preload("res://ui/register.gd").new()
 var chosen := ""
 const Service = preload("res://game/service.gd")
 
@@ -47,6 +48,7 @@ func _ready():
 	mission.prepare(world)
 	page("title")
 	get_viewport().size_changed.connect(resized)
+	get_tree().auto_accept_quit = false
 	ready_for_input = true
 
 
@@ -56,7 +58,10 @@ func resized():
 
 
 func page(id: String):
-	if mission.arc and id in ["arrival", "debate", "evidence", "laurels", "atlas"]:
+	if (
+		mission.arc
+		and id in ["arrival", "debate", "evidence", "laurels", "atlas", "basin", "local_map"]
+	):
 		preload("res://ui/annals.gd").show(self, id)
 		return
 	if id in ["emporium", "commission", "inventory", "map", "tasks"]:
@@ -182,6 +187,17 @@ func act(id: String):
 		mission.Annals.travel(mission, "nile")
 		return
 	if mission.arc:
+		if id in ["records", "older", "newer", "vita", "vita_next", "vita_prev"]:
+			register.open(self, id)
+			return
+		if id == "company" or (id.begins_with("issue_") and hud.page == "company"):
+			if id != "company":
+				preload("res://game/detachment.gd").issue(mission, id.substr(6))
+			preload("res://ui/detachment.gd").show(self)
+			return
+		if id == "escape" and hud.page in ["company", "records", "vita"]:
+			page("pause")
+			return
 		if id == "record" and hud.page == "evidence":
 			mission.arc.advance(mission)
 			return
@@ -192,8 +208,11 @@ func act(id: String):
 			mission.arc.atlas_last = not mission.arc.atlas_last
 			page("atlas")
 			return
-		if id == "atlas":
+		if id == "escape" and hud.page in ["basin", "local_map"]:
 			page("atlas")
+			return
+		if id in ["atlas", "basin", "local_map"]:
+			page(id)
 			return
 		if id.begins_with("replay") and hud.page == "atlas":
 			var entry = mission.story.read_slot(100 + int(id.substr(6)), mission.ROSTER_SIZE)
@@ -209,7 +228,10 @@ func act(id: String):
 		if id in ["escape", "skip"]:
 			director.finish(self)
 		return
-	if id == "chronicles" or (id == "escape" and hud.page == "orders_caesar"):
+	if id == "begin_chronicle" and hud.page == "overwrite":
+		Council.orders(self)
+		return
+	if id == "chronicles" or (id == "escape" and hud.page in ["orders_caesar", "overwrite"]):
 		Council.choose(self)
 		return
 	if id == "escape" and hud.page == "chronicles":
@@ -217,12 +239,27 @@ func act(id: String):
 		return
 	if id in ["resume_hist", "resume_alt", "new_hist", "new_alt"]:
 		chosen = id.get_slice("_", 1)
+		var session = mission.Campaign.new()
+		session.path = session.Archive.PATHS[chosen]
+		var data = session.read_slot(0, mission.ROSTER_SIZE)
 		if id.begins_with("resume_"):
-			var session = mission.Campaign.new()
-			session.path = session.Archive.PATHS[chosen]
-			var data = session.read_slot(0, mission.ROSTER_SIZE)
-			if data and data.saga.mode == chosen:
+			if data and data.get("saga", {}).get("mode") == chosen:
 				launch(data)
+		elif data:
+			hud.start("overwrite")
+			(
+				hud
+				. label(
+					(
+						"Replace this chronicle’s automatic save? Manual saves remain available."
+						if options.english
+						else "Заменить автосохранение этой хроники? Ручные сохранения останутся доступными."
+					)
+				)
+			)
+			hud.button("begin_chronicle", "start")
+			hud.button("chronicles", "back")
+			hud.finish()
 		else:
 			Council.orders(self)
 		return
@@ -344,26 +381,31 @@ func act(id: String):
 			mission.embark()
 			cam.reset(0.)
 			page("play")
+			preload("res://game/books/crossing.gd").open(self, id)
 		"rome":
 			mission.to_rome()
 			options.apply(world)
 			cam.reset(0.)
 			page("play")
+			preload("res://game/books/crossing.gd").open(self, id)
 		"east", "plain":
 			mission.cross_adriatic()
 			options.apply(world)
 			cam.reset(0.)
 			page("play")
+			preload("res://game/books/crossing.gd").open(self, id)
 		"depart":
 			mission.depart()
 			options.apply(world)
 			cam.reset(0.)
 			page("play")
+			preload("res://game/books/crossing.gd").open(self, id)
 		"onward":
 			mission.onward()
 			options.apply(world)
 			cam.reset(0.)
 			page("play")
+			preload("res://game/books/crossing.gd").open(self, id)
 		"start":
 			if mission.story.read_slot(0, mission.ROSTER_SIZE):
 				page("confirm")
@@ -447,19 +489,34 @@ func _input(event):
 		act(action)
 
 
+func close_game():
+	if not ready_for_input:
+		return
+	ready_for_input = false
+	paused = true
+	if diagnostic.active:
+		diagnostic.leave(self)
+	if hud.page == "play" and mission.hero.hp > 0:
+		mission.checkpoint()
+	music.silence()
+	# AudioServer releases playbacks on a subsequent mix. Keep the loop alive while it drains.
+	await get_tree().create_timer(.20, true, false, true).timeout
+	get_tree().quit()
+
+
 func _notification(what):
 	if not ready_for_input:
 		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		act("escape")
-	if (
-		what
-		in [
-			NOTIFICATION_APPLICATION_PAUSED,
-			NOTIFICATION_APPLICATION_FOCUS_OUT,
-			NOTIFICATION_WM_CLOSE_REQUEST
-		]
-	):
+		if hud.page == "title":
+			close_game()
+		else:
+			act("escape")
+		return
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		close_game()
+		return
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		if hud.page == "play":
 			if mission.hero.hp > 0:
 				mission.checkpoint()
@@ -491,7 +548,7 @@ func _process(dt):
 		(mission.story.combat() or mission.navy != null) and hud.page == "play",
 		options.volume,
 		fire,
-		world.town,
+		world.town or world.zone.get_meta("residents", false),
 		not world.fires.is_empty()
 	)
 	if hud.page == "cinema":

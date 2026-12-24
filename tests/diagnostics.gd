@@ -84,7 +84,7 @@ func run():
 	await physics_frame
 	expect(game.cam.current and game.hud.page == "play", "camera after probe")
 	print("DIAGNOSTICS FAILED ", failed)
-	game.music._exit_tree()
+	game.music.silence()
 	OS.delay_msec(150)
 	for i in range(6):
 		await process_frame

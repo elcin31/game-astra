@@ -169,7 +169,7 @@ func run():
 	g.act("resume_" + route)
 	verify(g.hud.page == "laurels", "end in persistent slot")
 	print("TOUR ", steps, " tasks ", turns, " councils ", pages, " ", checks, " FAILED ", failed)
-	g.music._exit_tree()
+	g.music.silence()
 	OS.delay_msec(130)
 	for i in range(8):
 		await process_frame

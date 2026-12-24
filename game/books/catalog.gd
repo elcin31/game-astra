@@ -30,6 +30,14 @@ static func valid(a: Dictionary) -> bool:
 		return false
 	if a.place in VariantRoute.MAP and a.flags.get("rescue") != 0:
 		return false
+	if a.get("field", "") not in ["", "bow", "ride"] or not a.get("spears", false) is bool:
+		return false
+	for k in ["morale", "losses", "ration"]:
+		if not a.get(k, 0) is int or a.get(k, 0) < 0 or a.get(k, 0) > 999:
+			return false
+	for key in a.seen:
+		if not key is String:
+			return false
 	if not a.get("done", false) is bool:
 		return false
 	var kind = place[8][a.step][0]
@@ -38,7 +46,15 @@ static func valid(a: Dictionary) -> bool:
 	if not a.get("time", 0.) is float or not is_finite(a.get("time", 0.)):
 		return false
 	for key in a.flags:
-		if key != "ravenna" and a.flags[key] not in [0, 1]:
+		if (
+			key != "ravenna"
+			and (
+				not key is String
+				or not vote(key)
+				or not a.flags[key] is int
+				or a.flags[key] not in [0, 1]
+			)
+		):
 			return false
 	return true
 

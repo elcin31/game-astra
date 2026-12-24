@@ -202,6 +202,8 @@ func set_archer():
 func shoot(foe):
 	if cooldown > 0 or stun > 0 or shot_age > 0 or stamina < 18:
 		return
+	if hp <= 0:
+		return
 	archer_target = foe
 	action("bow", .69, .99)
 	windup = contact
@@ -213,7 +215,9 @@ func arrow(dt: float, foes: Array):
 	var next := bolt.global_position + shot_dir * dt
 	for u in foes:
 		if u.hp > 0 and u.position.distance_squared_to(next - Vector3.UP) < .32:
-			u.hit(self, 9, true)
+			u.hit(self, 32 if slot == 0 else 9, true)
+			if slot == 0:
+				zone_hits += 1
 			shot_age = 0.
 			bolt.hide()
 			return
@@ -542,4 +546,5 @@ func mount_horse(mat):
 	archetype = "rider"
 	get_child(0).shape.radius = .684
 	in_city = true
-	distant.hide()
+	if distant:
+		distant.hide()

@@ -15,10 +15,16 @@ func enter(m, n: int):
 	m.story.pila = 5
 	m.hero.position = Vector3(0, 0, -23)
 	m.hero.rotation.y = 0
+	if n == 6:
+		m.hero.set_archer()
+	if n == 7:
+		m.hero.mount_horse(m.world.land)
 	m.hero.reset_physics_interpolation()
 	for i in range(3):
 		var u = m.enemies[i]
-		var role: String = roles[n] if n < 5 else ["centurion", "shield", "spearman"][i]
+		var role: String = (
+			roles[n] if n < 5 else (["centurion", "shield", "spearman"][i] if n == 5 else "regular")
+		)
 		u.archetype = role
 		if role == "spearman":
 			u.outfit.kit[6] = 2
@@ -26,7 +32,7 @@ func enter(m, n: int):
 			u.reach = 2.52
 		elif role == "archer":
 			u.set_archer()
-		u.position = Vector3((i - 1) * 2.5 if n == 5 else 0., 0, -34 if n == 4 else -27)
+		u.position = Vector3((i - 1) * 2.5 if n == 5 else 0., 0, -34 if n in [4, 6, 7] else -27)
 		if i > 0 and n != 5:
 			u.hp = 0
 			u.hide()

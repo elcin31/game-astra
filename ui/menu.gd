@@ -50,7 +50,7 @@ func show(id: String, view, config, story, num: int):
 			ui.button("guide")
 		"yard":
 			heading("yard")
-			for i in range(6):
+			for i in range(8):
 				ui.button("bout" + str(i))
 			ui.button("return_title")
 		"yard_pause", "yard_end":
@@ -82,11 +82,16 @@ func show(id: String, view, config, story, num: int):
 			if (
 				data.service
 				and data.service.drill > 0
+				and not data.saga.get("field", "")
 				and data.stage != 13
 				and data.stage not in [15, 16, 17]
 			):
 				ui.button("armoury")
 			if data.saga.get("place", ""):
+				ui.button(
+					"records", "Council and biographies" if opts.english else "Совет и биографии"
+				)
+				ui.button("company", "Detachment" if opts.english else "Отряд")
 				ui.button("atlas", "Chronicle and atlas" if opts.english else "Хроника и атлас")
 			for key in (
 				["inventory", "save", "slots", "settings", "guide", "leave"]
