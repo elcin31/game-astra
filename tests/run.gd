@@ -24,6 +24,22 @@ func _initialize():
 	run.call_deferred()
 
 
+# Follow streets and skirt static obstacles. Movement and collisions run in physics.
+func walk_to(goal: Vector3, tolerance := .42):
+	var m = g.mission
+	for tick in range(600):
+		await physics_frame
+		var distance: Vector3 = goal - m.hero.position
+		distance.y = 0.
+		if distance.length() < tolerance:
+			m.simulate(1. / 60, Vector3.ZERO, false, g.cam)
+			return
+		m.simulate(1. / 60, distance.normalized(), false, g.cam)
+	expect(false, "route blocked from " + str(m.hero.position) + " to " + str(goal))
+	quit(1)
+	await process_frame
+
+
 func run():
 	g = preload("res://game/main.tscn").instantiate()
 	root.add_child(g)
@@ -110,16 +126,32 @@ func run():
 	var bonus := 0
 	var identity := ""
 	if recruit:
-		# The service suite covers real sparring. Continue with a trained fixture.
 		g.edit_soldier()
 		g.atelier.change(0, 1)
 		g.atelier.change(1, 1)
 		g.atelier.finish(true)
 		identity = m.story.service.id
-		m.story.service.drill = 4
-		m.story.service.xp = 10
-		m.drill.setup(m)
-		m.checkpoint()
+		await walk_to(m.leader.position, 1.65)
+		g.act("use")
+		expect(g.hud.page == "recruit", "take the oath")
+		g.act("kit")
+		await walk_to(m.roster[2].position, 1.45)
+		g.act("use")
+		expect(g.hud.page == "training", "enter sparring")
+		g.act("spar")
+		for i in range(190):
+			await physics_frame
+			m.simulate(1. / 60, Vector3.ZERO, true, g.cam)
+			if m.story.service.drill == 3:
+				break
+		m.simulate(1. / 60, Vector3.ZERO, false, g.cam)
+		g.act("hit")
+		for i in range(50):
+			await physics_frame
+			m.simulate(1. / 60, Vector3.ZERO, false, g.cam)
+		expect(m.story.service.drill == 4, "earn training before campaign")
+		await walk_to(Vector3(0, 0, -.5))
+		await walk_to(Vector3(0, 0, 7))
 		bonus = 1
 	await physics_frame
 	expect(m.story.read_slot(0, 11).stage == 0, "fresh checkpoint")
@@ -136,9 +168,8 @@ func run():
 	expect(g.hud.held and g.hud.stick.y < -.5, "touch shield while moving")
 	g.hud.clear_input()
 	g.options.touch = false
-	for i in range(82):
-		await physics_frame
-		m.simulate(1. / 60, Vector3.FORWARD, false, g.cam)
+	await walk_to(Vector3(0, 0, 1.1), .08)
+	expect(m.hero.position.distance_to(m.leader.position) < 2.65, "in range after training")
 	expect(m.hero.position.z < 2, "motion " + str(m.hero.position))
 	expect(absf(m.hero.motion.body.rotation.x) < .17, "upright")
 	g.act("use")
@@ -147,7 +178,7 @@ func run():
 	if strategic:
 		expect(g.hud.page == "cinema", "river shot")
 		g.act("skip")
-	expect(m.story.coins == 16 + bonus and m.story.stage == 1, "enlisted")
+	expect(m.story.coins == 16 + 3 * bonus and m.story.stage == 1, "enlisted")
 	for j in range(362):
 		await physics_frame
 		m.simulate(1. / 60, Vector3.FORWARD, false, g.cam)
@@ -157,16 +188,18 @@ func run():
 	expect(g.hud.page == "parley", "Sextus")
 	expect(g.hud.page == "parley", "valid parley")
 	g.act("peace")
-	expect(m.story.coins == 4 + bonus and m.story.stage == 3 and m.story.peace, "settlement")
-	m.hero.position = m.SUPPLY
+	expect(m.story.coins == 4 + 3 * bonus and m.story.stage == 3 and m.story.peace, "settlement")
+	await walk_to(m.SUPPLY, 1.2)
+	var supply_pickup = m.hero.position
 	g.act("use")
 	expect(m.story.herbs and m.story.bandages == 2, "collected once")
 	g.act("use")
 	expect(m.story.bandages == 2, "no duplicate")
 	expect(m.save(2), "write manual slot")
-	m.hero.position = m.SIGNAL
+	await walk_to(Vector3(-.2, 0, -24))
+	await walk_to(m.SIGNAL, 1.5)
 	g.act("use")
-	expect(m.story.stage == 4 and m.story.coins == 12 + 2 * bonus, "signal reward")
+	expect(m.story.stage == 4 and m.story.coins == 12 + 4 * bonus, "signal reward")
 	g.act("onward")
 	if strategic:
 		expect(g.hud.page == "cinema", "onward scene")
@@ -175,22 +208,26 @@ func run():
 	await physics_frame
 	expect(m.world.town and m.story.stage == 5 and g.hud.page == "play", "city transition")
 	expect(m.save(1), "forum manual save")
-	m.hero.position = Vector3(0, 0, -12.5)
+	await walk_to(Vector3(-3.2, 0, 0))
+	await walk_to(Vector3(-3.2, 0, -6.5))
+	await walk_to(m.roster[1].position, 1.6)
 	g.act("use")
 	expect(g.hud.page == "council", "decurion")
 	g.act("charter")
-	m.hero.position = Vector3(-5, 0, -3)
+	await walk_to(m.roster[2].position, 1.6)
 	g.act("use")
 	expect(g.hud.page == "market", "baker")
 	g.act("trade")
 	expect(
-		m.story.stage == 7 and m.story.grain == 2 and m.story.coins == 4 + 2 * bonus,
+		m.story.stage == 7 and m.story.grain == 2 and m.story.coins == 4 + 4 * bonus,
 		"Sextus discount"
 	)
-	m.hero.position = Vector3(5, 0, 4)
+	await walk_to(Vector3(-3.6, 0, 1))
+	await walk_to(Vector3(0, 0, 1.4))
+	await walk_to(m.roster[3].position, 1.6)
 	g.act("use")
 	expect(
-		g.hud.page == "finale" and m.story.coins == 8 + 3 * bonus and m.story.bandages == 4,
+		g.hud.page == "finale" and m.story.coins == 8 + 5 * bonus and m.story.bandages == 4,
 		"delivery"
 	)
 	g.act("depart")
@@ -288,16 +325,19 @@ func run():
 		g.act("skip")
 	await physics_frame
 	expect(m.world.rome and m.story.stage == 15 and not m.navy, "return to Rome")
-	m.hero.position = Vector3(-4, 0, -13)
+	await walk_to(Vector3(0, 0, -10))
+	await walk_to(m.roster[1].position, 1.6)
 	g.act("use")
 	expect(g.hud.page == "scribe", "statement")
 	g.act("listen")
-	m.hero.position = Vector3(6, 0, 2)
+	await walk_to(Vector3(.1, 0, -10))
+	await walk_to(Vector3(.1, 0, .8))
+	await walk_to(m.roster[2].position, 1.6)
 	g.act("use")
 	expect(g.hud.page == "petition", "miller")
 	g.act("ledger")
 	expect(m.save(3), "save petition")
-	m.hero.position = Vector3(-6, 0, 1.56)
+	await walk_to(m.roster[3].position, 1.6)
 	g.act("use")
 	expect(g.hud.page == "decree", "senate decision")
 	g.act("both")
@@ -306,7 +346,7 @@ func run():
 	)
 	g.act("load3")
 	expect(m.world.rome and m.story.stage == 17 and m.story.treasury == 12, "restore petition")
-	m.hero.position = Vector3(-6, 0, 1.56)
+	await walk_to(m.roster[3].position, 1.6)
 	g.act("use")
 	g.act("wages")
 	expect(m.story.treasury == 4 and m.story.decree == "wages", "pay legion")
@@ -386,10 +426,12 @@ func run():
 	g.act("load1")
 	await physics_frame
 	expect(m.story.stage == 5 and m.hero.position.z == 8. and m.world.town, "restore forum")
-	m.hero.position = Vector3(0, 0, -12.5)
+	await walk_to(Vector3(-3.2, 0, 0))
+	await walk_to(Vector3(-3.2, 0, -6.5))
+	await walk_to(m.roster[1].position, 1.6)
 	g.act("use")
 	g.act("levy")
-	m.hero.position = Vector3(-5, 0, -3)
+	await walk_to(m.roster[2].position, 1.6)
 	g.act("use")
 	g.act("seize")
 	expect(m.story.levy and m.story.grain == 2 and m.story.people == 0, "requisition")
@@ -399,10 +441,14 @@ func run():
 	f.close()
 	expect(m.story.read_slot(2, 11).stage == 3, "fallback after corruption")
 	g.act("load2")
-	expect(m.story.coins == 4 + bonus and m.hero.position == m.SUPPLY, "manual restore")
+	expect(
+		m.story.coins == 4 + 3 * bonus and m.hero.position.is_equal_approx(supply_pickup),
+		"manual restore"
+	)
 	g.launch()
 	await physics_frame
-	m.hero.position = Vector3(0, 0, 1.3)
+	await walk_to(Vector3(0, 0, 1.1), .08)
+	expect(m.hero.position.distance_to(m.leader.position) < 2.65, "in range of centurion")
 	g.act("use")
 	g.act("men")
 	expect(g.hud.page == "play", "recruit")

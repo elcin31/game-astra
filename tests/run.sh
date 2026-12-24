@@ -29,6 +29,7 @@ run_engine --headless --fixed-fps 60 -s tests/stride.gd
 run_engine --headless -s tests/wardrobe.gd
 run_engine --headless --fixed-fps 60 -s tests/combat.gd
 run_engine --headless --fixed-fps 60 -s tests/trade.gd
+run_engine --headless --fixed-fps 60 -s tests/commissions.gd
 run_engine --headless --fixed-fps 60 -s tests/helm.gd
 run_engine --headless --fixed-fps 60 -s tests/director.gd
 for way in hist alt; do
