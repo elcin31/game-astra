@@ -50,6 +50,9 @@ func _ready():
 	get_viewport().size_changed.connect(resized)
 	get_tree().auto_accept_quit = false
 	ready_for_input = true
+	var args = OS.get_cmdline_user_args()
+	if args.size() == 2 and args[0] == "--roma-soak" and args[1].is_valid_int():
+		get_tree().change_scene_to_file.call_deferred("res://game/diagnostics/battle.tscn")
 
 
 func resized():

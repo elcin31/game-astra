@@ -85,7 +85,7 @@ func start(id: String):
 
 
 func finish():
-	if page == "play":
+	if not is_inside_tree() or page == "play":
 		return
 	if not is_instance_valid(panel):
 		return

@@ -13,6 +13,7 @@ const CUES = {
 var pool: Array[AudioStreamPlayer] = []
 var loops: Array[AudioStreamPlayer] = []
 var next := 0
+var stopped_at := -1
 
 
 func _ready():
@@ -34,12 +35,12 @@ func _ready():
 		player.stream = sample
 		player.volume_db = -62
 		add_child(player)
-		player.play()
 		loops.append(player)
 
 
 func play(key: String):
 	var player := pool[next]
+	stopped_at = -1
 	next = (next + 1) % pool.size()
 	player.stream = CUES[key]
 	player.pitch_scale = randf_range(.89, 1.08)
@@ -67,10 +68,19 @@ func mix(
 	]
 	for i in range(loops.size()):
 		loops[i].volume_db = move_toward(loops[i].volume_db, levels[i], dt * 42)
-		loops[i].stream_paused = loops[i].volume_db < -54 and levels[i] < -54
+		var player = loops[i]
+		var audible = levels[i] >= -54 or player.volume_db >= -54
+		if audible and player.stream and not player.playing:
+			player.play()
+			stopped_at = -1
+		elif not audible and player.playing:
+			player.stop()
 
 
 func silence():
+	if stopped_at >= 0:
+		return
+	stopped_at = Time.get_ticks_msec()
 	for player in loops + pool:
 		player.stream_paused = false
 		player.stop()
@@ -79,3 +89,8 @@ func silence():
 
 func _exit_tree():
 	silence()
+	# On engine-driven exit there is no more SceneTree timer. Let the independent
+	# mixer consume the stop commands before AudioServer discards its playback list.
+	var remaining = 165 - (Time.get_ticks_msec() - stopped_at)
+	if remaining > 0:
+		OS.delay_msec(remaining)
