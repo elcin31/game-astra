@@ -1,0 +1,44 @@
+film
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 20 FPS...
+WARNING: Current available space on disk is low (1.16 GiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+FIELD cistern 3
+FIELD signals 1
+FIELD causeway 3
+FILM 4 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /workspace/game-astra/build/film92.avi
+958 frames at 20 FPS (movie length: 00:00:47:18), recorded in 00:14:03 (5% of real-time speed).
+CPU render time: 650.64 seconds (average: 679.16 ms/frame)
+GPU render time: 657.12 seconds (average: 685.93 ms/frame)
+Encoding time: 55.45 seconds (average: 57.88 ms/frame)
+--------------------------------------------------------------------------------
+movieinfo
+stream|codec_name=h264|width=1280|height=720|duration=47.900000|nb_frames=958
+stream|codec_name=aac|duration=47.900000|nb_frames=2247
+combatfilm
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 20 FPS...
+WARNING: Current available space on disk is low (1.14 GiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+REEL hits 3
+FILM 2 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /workspace/game-astra/build/combat92.avi
+688 frames at 20 FPS (movie length: 00:00:34:08), recorded in 00:06:01 (9% of real-time speed).
+CPU render time: 273.28 seconds (average: 397.21 ms/frame)
+GPU render time: 274.82 seconds (average: 399.44 ms/frame)
+Encoding time: 23.75 seconds (average: 34.52 ms/frame)
+--------------------------------------------------------------------------------
+combatinfo
+stream|codec_name=h264|width=1280|height=720|duration=34.400000|nb_frames=688
+stream|codec_name=aac|duration=34.400000|nb_frames=1614

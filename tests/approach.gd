@@ -25,6 +25,8 @@ func run():
 	root.add_child(g)
 	g.set_process(false)
 	g.set_physics_process(false)
+	# The mobile camera path does not use pointer capture on the host.
+	g.options.touch = true
 	g.options.profile = level
 	g.options.configure(g.world)
 	g.launch()

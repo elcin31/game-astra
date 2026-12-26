@@ -1,0 +1,185 @@
+WorkerThreadPool: 3 threads, 1 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://game/main.tscn remapped: res://game/main.tscn
+Loading resource: res://game/main.gd remapped: res://game/main.gd
+Loading resource: res://art/grain.png remapped: res://art/grain.png
+Loading resource: res://.godot/imported/grain.png-5d0e0513a061accac4ee38b4320c7ab7.s3tc.ctex remapped: res://.godot/imported/grain.png-5d0e0513a061accac4ee38b4320c7ab7.s3tc.ctex
+Completed load for: 'res://art/grain.png' remapped 'res://art/grain.png' at thread -1
+Loading resource: res://world/sunset.gdshader remapped: res://world/sunset.gdshader
+Completed load for: 'res://world/sunset.gdshader' remapped 'res://world/sunset.gdshader' at thread -1
+Loading resource: res://world/land.gdshader remapped: res://world/land.gdshader
+Completed load for: 'res://world/land.gdshader' remapped 'res://world/land.gdshader' at thread -1
+Loading resource: res://world/cloth.gdshader remapped: res://world/cloth.gdshader
+Completed load for: 'res://world/cloth.gdshader' remapped 'res://world/cloth.gdshader' at thread -1
+Loading resource: res://art/links.png remapped: res://art/links.png
+Loading resource: res://.godot/imported/links.png-d148ce60e4be04b5ad1da664bdc156a4.s3tc.ctex remapped: res://.godot/imported/links.png-d148ce60e4be04b5ad1da664bdc156a4.s3tc.ctex
+Completed load for: 'res://art/links.png' remapped 'res://art/links.png' at thread -1
+Loading resource: res://art/corfinium.glb remapped: res://art/corfinium.glb
+Loading resource: res://.godot/imported/corfinium.glb-5d3949260dd45e3e8ffe0fa9e3eb9775.scn remapped: res://.godot/imported/corfinium.glb-5d3949260dd45e3e8ffe0fa9e3eb9775.scn
+Completed load for: 'res://art/corfinium.glb' remapped 'res://art/corfinium.glb' at thread -1
+Loading resource: res://world/path.gdshader remapped: res://world/path.gdshader
+Completed load for: 'res://world/path.gdshader' remapped 'res://world/path.gdshader' at thread -1
+Loading resource: res://world/river.gdshader remapped: res://world/river.gdshader
+Completed load for: 'res://world/river.gdshader' remapped 'res://world/river.gdshader' at thread -1
+Loading resource: res://world/sea.gdshader remapped: res://world/sea.gdshader
+Completed load for: 'res://world/sea.gdshader' remapped 'res://world/sea.gdshader' at thread -1
+Loading resource: res://art/dressing.glb remapped: res://art/dressing.glb
+Loading resource: res://.godot/imported/dressing.glb-a34d9255a29ebb8ce78d3b317055746b.scn remapped: res://.godot/imported/dressing.glb-a34d9255a29ebb8ce78d3b317055746b.scn
+Completed load for: 'res://art/dressing.glb' remapped 'res://art/dressing.glb' at thread -1
+Loading resource: res://world/flame.gdshader remapped: res://world/flame.gdshader
+Completed load for: 'res://world/flame.gdshader' remapped 'res://world/flame.gdshader' at thread -1
+Loading resource: res://world/smoke.gdshader remapped: res://world/smoke.gdshader
+Completed load for: 'res://world/smoke.gdshader' remapped 'res://world/smoke.gdshader' at thread -1
+Loading resource: res://art/fittings.glb remapped: res://art/fittings.glb
+Loading resource: res://.godot/imported/fittings.glb-9cef3ef5c7d53aa95bd504e404bc112c.scn remapped: res://.godot/imported/fittings.glb-9cef3ef5c7d53aa95bd504e404bc112c.scn
+Completed load for: 'res://art/fittings.glb' remapped 'res://art/fittings.glb' at thread -1
+Loading resource: res://art/pilum.glb remapped: res://art/pilum.glb
+Loading resource: res://.godot/imported/pilum.glb-d134f0985a34a63e4fc8905d6bc1e0cf.scn remapped: res://.godot/imported/pilum.glb-d134f0985a34a63e4fc8905d6bc1e0cf.scn
+Completed load for: 'res://art/pilum.glb' remapped 'res://art/pilum.glb' at thread -1
+Loading resource: res://art/citizen.glb remapped: res://art/citizen.glb
+Loading resource: res://.godot/imported/citizen.glb-c75b151f0f9c9e4794fe016419e441c5.scn remapped: res://.godot/imported/citizen.glb-c75b151f0f9c9e4794fe016419e441c5.scn
+Completed load for: 'res://art/citizen.glb' remapped 'res://art/citizen.glb' at thread -1
+Loading resource: res://art/delegate.glb remapped: res://art/delegate.glb
+Loading resource: res://.godot/imported/delegate.glb-37ca92d119950605cf899a905104b3d3.scn remapped: res://.godot/imported/delegate.glb-37ca92d119950605cf899a905104b3d3.scn
+Completed load for: 'res://art/delegate.glb' remapped 'res://art/delegate.glb' at thread -1
+Loading resource: res://art/baker.glb remapped: res://art/baker.glb
+Loading resource: res://.godot/imported/baker.glb-c83653ae5614c41d2cc7ce9ad46b12b0.scn remapped: res://.godot/imported/baker.glb-c83653ae5614c41d2cc7ce9ad46b12b0.scn
+Completed load for: 'res://art/baker.glb' remapped 'res://art/baker.glb' at thread -1
+Loading resource: res://art/lucius.glb remapped: res://art/lucius.glb
+Loading resource: res://.godot/imported/lucius.glb-5aff3e71bf844be1004265cf33a7021b.scn remapped: res://.godot/imported/lucius.glb-5aff3e71bf844be1004265cf33a7021b.scn
+Completed load for: 'res://art/lucius.glb' remapped 'res://art/lucius.glb' at thread -1
+Loading resource: res://art/tribune.glb remapped: res://art/tribune.glb
+Loading resource: res://.godot/imported/tribune.glb-e57c9f8f0684452be694425f167cc4b9.scn remapped: res://.godot/imported/tribune.glb-e57c9f8f0684452be694425f167cc4b9.scn
+Completed load for: 'res://art/tribune.glb' remapped 'res://art/tribune.glb' at thread -1
+Loading resource: res://art/guard.glb remapped: res://art/guard.glb
+Loading resource: res://.godot/imported/guard.glb-ed3de9b5206221a248d2bec8b43510d0.scn remapped: res://.godot/imported/guard.glb-ed3de9b5206221a248d2bec8b43510d0.scn
+Completed load for: 'res://art/guard.glb' remapped 'res://art/guard.glb' at thread -1
+Loading resource: res://art/raider.glb remapped: res://art/raider.glb
+Loading resource: res://.godot/imported/raider.glb-72317a67feefcf8f2b636b16ea68c13d.scn remapped: res://.godot/imported/raider.glb-72317a67feefcf8f2b636b16ea68c13d.scn
+Completed load for: 'res://art/raider.glb' remapped 'res://art/raider.glb' at thread -1
+Loading resource: res://art/distant.glb remapped: res://art/distant.glb
+Loading resource: res://.godot/imported/distant.glb-7d9ad71b0ae17a48767389060df3128d.scn remapped: res://.godot/imported/distant.glb-7d9ad71b0ae17a48767389060df3128d.scn
+Completed load for: 'res://art/distant.glb' remapped 'res://art/distant.glb' at thread -1
+Loading resource: res://world/contact.gdshader remapped: res://world/contact.gdshader
+Completed load for: 'res://world/contact.gdshader' remapped 'res://world/contact.gdshader' at thread -1
+Loading resource: res://art/horse.glb remapped: res://art/horse.glb
+Loading resource: res://.godot/imported/horse.glb-a8ea7d5430bc222a09422c8c6308b8db.scn remapped: res://.godot/imported/horse.glb-a8ea7d5430bc222a09422c8c6308b8db.scn
+Completed load for: 'res://art/horse.glb' remapped 'res://art/horse.glb' at thread -1
+Loading resource: res://art/navis.glb remapped: res://art/navis.glb
+Loading resource: res://.godot/imported/navis.glb-bce9848028fe68978218926708a648f7.scn remapped: res://.godot/imported/navis.glb-bce9848028fe68978218926708a648f7.scn
+Completed load for: 'res://art/navis.glb' remapped 'res://art/navis.glb' at thread -1
+Loading resource: res://art/pontoon.glb remapped: res://art/pontoon.glb
+Loading resource: res://.godot/imported/pontoon.glb-56bca31886177a13a0a53622f13fed2c.scn remapped: res://.godot/imported/pontoon.glb-56bca31886177a13a0a53622f13fed2c.scn
+Completed load for: 'res://art/pontoon.glb' remapped 'res://art/pontoon.glb' at thread -1
+Loading resource: res://art/straits.glb remapped: res://art/straits.glb
+Loading resource: res://.godot/imported/straits.glb-94254a25aec2df2ff49095a6958c8344.scn remapped: res://.godot/imported/straits.glb-94254a25aec2df2ff49095a6958c8344.scn
+Completed load for: 'res://art/straits.glb' remapped 'res://art/straits.glb' at thread -1
+Loading resource: res://art/port.glb remapped: res://art/port.glb
+Loading resource: res://.godot/imported/port.glb-39ccb2764f6282b27d004c5b92576324.scn remapped: res://.godot/imported/port.glb-39ccb2764f6282b27d004c5b92576324.scn
+Completed load for: 'res://art/port.glb' remapped 'res://art/port.glb' at thread -1
+Loading resource: res://art/standard.glb remapped: res://art/standard.glb
+Loading resource: res://.godot/imported/standard.glb-727ecac4c10e65af6f6a5bb5dbd9d264.scn remapped: res://.godot/imported/standard.glb-727ecac4c10e65af6f6a5bb5dbd9d264.scn
+Completed load for: 'res://art/standard.glb' remapped 'res://art/standard.glb' at thread -1
+Loading resource: res://art/intaglio.glb remapped: res://art/intaglio.glb
+Loading resource: res://.godot/imported/intaglio.glb-86e4f93e7233e49beb01c428fadf5610.scn remapped: res://.godot/imported/intaglio.glb-86e4f93e7233e49beb01c428fadf5610.scn
+Completed load for: 'res://art/intaglio.glb' remapped 'res://art/intaglio.glb' at thread -1
+Loading resource: res://art/forest.glb remapped: res://art/forest.glb
+Loading resource: res://.godot/imported/forest.glb-a4ca3c4d49a59f4b3a240cfad1bfa9c2.scn remapped: res://.godot/imported/forest.glb-a4ca3c4d49a59f4b3a240cfad1bfa9c2.scn
+Completed load for: 'res://art/forest.glb' remapped 'res://art/forest.glb' at thread -1
+Loading resource: res://art/DejaVuSerif.ttf remapped: res://art/DejaVuSerif.ttf
+Loading resource: res://.godot/imported/DejaVuSerif.ttf-dc92a4bf27176098d72eb2a2b502cb8a.fontdata remapped: res://.godot/imported/DejaVuSerif.ttf-dc92a4bf27176098d72eb2a2b502cb8a.fontdata
+Completed load for: 'res://art/DejaVuSerif.ttf' remapped 'res://art/DejaVuSerif.ttf' at thread -1
+Loading resource: res://art/icon.svg remapped: res://art/icon.svg
+Loading resource: res://.godot/imported/icon.svg-2ffe2e9772a318535303737ea3c29287.ctex remapped: res://.godot/imported/icon.svg-2ffe2e9772a318535303737ea3c29287.ctex
+Completed load for: 'res://art/icon.svg' remapped 'res://art/icon.svg' at thread -1
+Loading resource: res://art/sound/draw.wav remapped: res://art/sound/draw.wav
+Loading resource: res://.godot/imported/draw.wav-5f0fdaa95d950860e65cb82f3d3a0051.sample remapped: res://.godot/imported/draw.wav-5f0fdaa95d950860e65cb82f3d3a0051.sample
+Completed load for: 'res://art/sound/draw.wav' remapped 'res://art/sound/draw.wav' at thread -1
+Loading resource: res://art/sound/parry.wav remapped: res://art/sound/parry.wav
+Loading resource: res://.godot/imported/parry.wav-d5b919bc1e060e1c43d73becade5db31.sample remapped: res://.godot/imported/parry.wav-d5b919bc1e060e1c43d73becade5db31.sample
+Completed load for: 'res://art/sound/parry.wav' remapped 'res://art/sound/parry.wav' at thread -1
+Loading resource: res://art/sound/stone.wav remapped: res://art/sound/stone.wav
+Loading resource: res://.godot/imported/stone.wav-8e73350ce2da5f1e68b226536f342752.sample remapped: res://.godot/imported/stone.wav-8e73350ce2da5f1e68b226536f342752.sample
+Completed load for: 'res://art/sound/stone.wav' remapped 'res://art/sound/stone.wav' at thread -1
+Loading resource: res://art/sound/mail.wav remapped: res://art/sound/mail.wav
+Loading resource: res://.godot/imported/mail.wav-eeb7a8b86b3e329f917b92e9a4216e8b.sample remapped: res://.godot/imported/mail.wav-eeb7a8b86b3e329f917b92e9a4216e8b.sample
+Completed load for: 'res://art/sound/mail.wav' remapped 'res://art/sound/mail.wav' at thread -1
+Loading resource: res://art/sound/hit.wav remapped: res://art/sound/hit.wav
+Loading resource: res://.godot/imported/hit.wav-0be9c3996fb19903dd53c7e57536f26a.sample remapped: res://.godot/imported/hit.wav-0be9c3996fb19903dd53c7e57536f26a.sample
+Completed load for: 'res://art/sound/hit.wav' remapped 'res://art/sound/hit.wav' at thread -1
+Loading resource: res://art/sound/sword.wav remapped: res://art/sound/sword.wav
+Loading resource: res://.godot/imported/sword.wav-8e6a34c25c9dac808de52a0694c877e1.sample remapped: res://.godot/imported/sword.wav-8e6a34c25c9dac808de52a0694c877e1.sample
+Completed load for: 'res://art/sound/sword.wav' remapped 'res://art/sound/sword.wav' at thread -1
+Loading resource: res://art/sound/step.wav remapped: res://art/sound/step.wav
+Loading resource: res://.godot/imported/step.wav-23fba72a478701e5443f1dcbcccab9ff.sample remapped: res://.godot/imported/step.wav-23fba72a478701e5443f1dcbcccab9ff.sample
+Completed load for: 'res://art/sound/step.wav' remapped 'res://art/sound/step.wav' at thread -1
+Loading resource: res://art/sound/board.wav remapped: res://art/sound/board.wav
+Loading resource: res://.godot/imported/board.wav-88e497bb54436a02a19ccc2c6566106b.sample remapped: res://.godot/imported/board.wav-88e497bb54436a02a19ccc2c6566106b.sample
+Completed load for: 'res://art/sound/board.wav' remapped 'res://art/sound/board.wav' at thread -1
+Loading resource: res://art/sound/clang.wav remapped: res://art/sound/clang.wav
+Loading resource: res://.godot/imported/clang.wav-ba4e5463d3ed48c703ba4ea179e56703.sample remapped: res://.godot/imported/clang.wav-ba4e5463d3ed48c703ba4ea179e56703.sample
+Completed load for: 'res://art/sound/clang.wav' remapped 'res://art/sound/clang.wav' at thread -1
+Loading resource: res://art/sound/march.wav remapped: res://art/sound/march.wav
+Loading resource: res://.godot/imported/march.wav-dda318b35998f954dc848a6a81342bc9.sample remapped: res://.godot/imported/march.wav-dda318b35998f954dc848a6a81342bc9.sample
+Completed load for: 'res://art/sound/march.wav' remapped 'res://art/sound/march.wav' at thread -1
+Loading resource: res://art/sound/battle.wav remapped: res://art/sound/battle.wav
+Loading resource: res://.godot/imported/battle.wav-83eeaf6a50eaa1d118c12a94eb28ed27.sample remapped: res://.godot/imported/battle.wav-83eeaf6a50eaa1d118c12a94eb28ed27.sample
+Completed load for: 'res://art/sound/battle.wav' remapped 'res://art/sound/battle.wav' at thread -1
+Loading resource: res://art/sound/wind.wav remapped: res://art/sound/wind.wav
+Loading resource: res://.godot/imported/wind.wav-4159a1c742b90bcb92e466bf0779124c.sample remapped: res://.godot/imported/wind.wav-4159a1c742b90bcb92e466bf0779124c.sample
+Completed load for: 'res://art/sound/wind.wav' remapped 'res://art/sound/wind.wav' at thread -1
+Loading resource: res://art/sound/river.wav remapped: res://art/sound/river.wav
+Loading resource: res://.godot/imported/river.wav-f40a7a0ca48377b51a90f26b6e98ce72.sample remapped: res://.godot/imported/river.wav-f40a7a0ca48377b51a90f26b6e98ce72.sample
+Completed load for: 'res://art/sound/river.wav' remapped 'res://art/sound/river.wav' at thread -1
+Loading resource: res://art/sound/camp.wav remapped: res://art/sound/camp.wav
+Loading resource: res://.godot/imported/camp.wav-ca05da0c015aec2b71324b826a742e06.sample remapped: res://.godot/imported/camp.wav-ca05da0c015aec2b71324b826a742e06.sample
+Completed load for: 'res://art/sound/camp.wav' remapped 'res://art/sound/camp.wav' at thread -1
+Loading resource: res://art/sound/forum.wav remapped: res://art/sound/forum.wav
+Loading resource: res://.godot/imported/forum.wav-b2f68a531e13755cd13f8ef129cb6d04.sample remapped: res://.godot/imported/forum.wav-b2f68a531e13755cd13f8ef129cb6d04.sample
+Completed load for: 'res://art/sound/forum.wav' remapped 'res://art/sound/forum.wav' at thread -1
+Loading resource: res://art/atrium.glb remapped: res://art/atrium.glb
+Loading resource: res://.godot/imported/atrium.glb-8a689b71c9e2c41ae4b70033e89eb333.scn remapped: res://.godot/imported/atrium.glb-8a689b71c9e2c41ae4b70033e89eb333.scn
+Completed load for: 'res://art/atrium.glb' remapped 'res://art/atrium.glb' at thread -1
+Completed load for: 'res://game/main.gd' remapped 'res://game/main.gd' at thread -1
+Completed load for: 'res://game/main.tscn' remapped 'res://game/main.tscn' at thread -1
+Loading resource: res://art/valley.glb remapped: res://art/valley.glb
+Loading resource: res://.godot/imported/valley.glb-009cc0443f8d56ab09e24a95ff6849a3.scn remapped: res://.godot/imported/valley.glb-009cc0443f8d56ab09e24a95ff6849a3.scn
+Completed load for: 'res://art/valley.glb' remapped 'res://art/valley.glb' at thread -1
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit.
+   at: clear (core/io/resource.cpp:817)
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Leaked instance: AudioStreamWAV:9223372103225444366 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372103477102640 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372103728760882 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372103980419148 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372104232077416 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372104483735657 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372114466179455 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372114516511106 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372114566842757 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372114617174408 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372114667506059 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372114717837710 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Resource still in use: res://art/sound/march.wav (AudioStreamWAV)
+Resource still in use: res://art/sound/battle.wav (AudioStreamWAV)
+Resource still in use: res://art/sound/wind.wav (AudioStreamWAV)
+Resource still in use: res://art/sound/river.wav (AudioStreamWAV)
+Resource still in use: res://art/sound/camp.wav (AudioStreamWAV)
+Resource still in use: res://art/sound/forum.wav (AudioStreamWAV)
+Orphan StringName: Master (static: 0, total: 12)
+StringName: 1 unclaimed string names at exit.
