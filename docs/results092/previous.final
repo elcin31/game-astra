@@ -1,0 +1,197 @@
+/workspace/game-astra/build/previous.sTDt83
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bounds [P: (40.0, 38.0), S: (362.0, 658.0)] screen (1280.0, 1280.0)
+bounds [P: (896.0, 38.0), S: (344.0, 650.0)] screen (1280.0, 1280.0)
+SERVICE write CHECKS 27 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 118 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+nile 0 talk hp 100 cinema
+nile 1 cargo hp 100 play
+nile 2 drop hp 100 play
+nile 3 guard hp 100 play
+nile 4 exit hp 58 play
+africa 0 order hp 100 cinema
+africa 1 fight hp 100 play
+africa 2 exit hp 76 play
+hispania 0 order hp 100 cinema
+hispania 1 fight hp 100 play
+hispania 2 banner hp 93 play
+hispania 3 exit hp 93 play
+triumph 0 talk hp 100 cinema
+triumph 1 escort hp 100 play
+triumph 2 take hp 100 play
+ides 0 take hp 100 cinema
+ides 1 take hp 100 play
+ides 2 talk hp 100 play
+will 0 cargo hp 100 cinema
+will 1 drop hp 100 play
+will 2 talk hp 100 play
+pact 0 talk hp 100 cinema
+pact 1 take hp 100 play
+pact 2 escort hp 100 play
+philippi 0 order hp 100 cinema
+philippi 1 guard hp 100 play
+philippi 2 banner hp 68 play
+philippi 3 exit hp 68 play
+tarsus 0 take hp 100 cinema
+tarsus 1 talk hp 100 play
+perusia 0 cargo hp 100 cinema
+perusia 1 drop hp 100 play
+perusia 2 escort hp 100 play
+naulochus 0 talk hp 100 cinema
+naulochus 1 sea hp 100 play
+donations 0 talk hp 100 cinema
+donations 1 exit hp 100 play
+actium 0 order hp 100 cinema
+actium 1 sea hp 100 play
+grapples 0 banner hp 100 cinema
+grapples 1 fight hp 100 play
+grapples 2 exit hp 72 play
+fall 0 escort hp 100 cinema
+fall 1 talk hp 100 play
+settlement 0 talk hp 100 cinema
+settlement 1 take hp 100 play
+settlement 2 exit hp 100 play
+marble 0 take hp 100 cinema
+marble 1 talk hp 100 play
+marble 2 exit hp 100 play
+saltus 0 take hp 100 cinema
+saltus 1 escape hp 100 play
+nola 0 escort hp 100 cinema
+nola 1 talk hp 100 play
+nola 2 cargo hp 100 play
+nola 3 drop hp 100 play
+accession 0 talk hp 100 cinema
+accession 1 exit hp 100 play
+rhine 0 take hp 100 cinema
+rhine 1 fight hp 100 play
+rhine 2 banner hp 86 play
+rhine 3 exit hp 86 play
+procession 0 banner hp 100 cinema
+procession 1 exit hp 100 play
+TOUR 64 tasks 13 councils ["nile", "africa", "hispania", "triumph", "ides", "will", "pact", "philippi", "tarsus", "perusia", "naulochus", "donations", "actium", "grapples", "fall", "settlement", "marble", "saltus", "nola", "accession", "rhine", "procession"] 110 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 118 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+nile 0 talk hp 100 cinema
+nile 1 cargo hp 100 play
+nile 2 drop hp 100 play
+nile 3 guard hp 100 play
+nile 4 exit hp 48 play
+africa 0 order hp 100 cinema
+africa 1 fight hp 100 play
+africa 2 exit hp 30 play
+hispania 0 order hp 100 cinema
+hispania 1 fight hp 100 play
+hispania 2 banner hp 1 play
+hispania 3 exit hp 1 play
+triumph 0 talk hp 100 cinema
+triumph 1 escort hp 100 play
+triumph 2 take hp 100 play
+ides 0 take hp 100 cinema
+ides 1 take hp 100 play
+ides 2 talk hp 100 play
+refuge 0 escort hp 100 cinema
+refuge 1 fight hp 100 play
+refuge 2 talk hp 74 play
+truce 0 talk hp 100 cinema
+truce 1 cargo hp 100 play
+truce 2 drop hp 100 play
+mutiny 0 order hp 100 cinema
+mutiny 1 guard hp 100 play
+mutiny 2 exit hp 28 play
+tarsus 0 take hp 100 cinema
+tarsus 1 talk hp 100 play
+perusia 0 cargo hp 100 cinema
+perusia 1 drop hp 100 play
+perusia 2 escort hp 100 play
+naulochus 0 talk hp 100 cinema
+naulochus 1 sea hp 100 play
+donations 0 talk hp 100 cinema
+donations 1 exit hp 100 play
+actium 0 order hp 100 cinema
+actium 1 sea hp 100 play
+grapples 0 banner hp 100 cinema
+grapples 1 fight hp 100 play
+grapples 2 exit hp 72 play
+fall 0 escort hp 100 cinema
+fall 1 talk hp 100 play
+settlement 0 talk hp 100 cinema
+settlement 1 take hp 100 play
+settlement 2 exit hp 100 play
+marble 0 take hp 100 cinema
+marble 1 talk hp 100 play
+marble 2 exit hp 100 play
+saltus 0 take hp 100 cinema
+saltus 1 escape hp 100 play
+nola 0 escort hp 100 cinema
+nola 1 talk hp 100 play
+nola 2 cargo hp 100 play
+nola 3 drop hp 100 play
+accession 0 talk hp 100 cinema
+accession 1 exit hp 100 play
+rhine 0 take hp 100 cinema
+rhine 1 fight hp 100 play
+rhine 2 banner hp 96 play
+rhine 3 exit hp 96 play
+procession 0 banner hp 100 cinema
+procession 1 exit hp 100 play
+TOUR 63 tasks 13 councils ["nile", "africa", "hispania", "triumph", "ides", "refuge", "truce", "mutiny", "tarsus", "perusia", "naulochus", "donations", "actium", "grapples", "fall", "settlement", "marble", "saltus", "nola", "accession", "rhine", "procession"] 108 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+UPGRADE 0.9.1 614 FAILED 0
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_0.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_106: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_2.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_97: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_109: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_109: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_2: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_107: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_102: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_106: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_105: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_103: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_2: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_104: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_102: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_1: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_97: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_2.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_1: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_0: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_108: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_108: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_110: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_104: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_110: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_105: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_1: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_103: OK
+/workspace/game-astra/build/previous.sTDt83/data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_107: OK

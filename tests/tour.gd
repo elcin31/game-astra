@@ -35,6 +35,10 @@ func run():
 	en = "alt" in OS.get_cmdline_user_args()
 	g.options.english = en
 	route = "alt" if en else "hist"
+	var args = OS.get_cmdline_user_args()
+	var rescue = en and "admit" not in args
+	var spare = "reserve" not in args
+	var watch = (en and "water" not in args) or "watch" in args
 	m.story.path = m.story.Archive.PATHS[route]
 	var data = m.story.read_slot(97, 11)
 	if not data:
@@ -103,8 +107,15 @@ func run():
 			turns += 1
 			var vote = a.Book.vote(a.task[4])
 			var answer = 1 if en or s.saga.fund + vote[2][6] < 0 else 0
-			if a.task[4] in ["rescue", "oars"]:
-				answer = 0
+			match a.task[4]:
+				"rescue":
+					answer = int(not rescue)
+				"oars":
+					answer = int(not spare)
+				"reform":
+					answer = int(watch)
+			if s.saga.fund + vote[2 + answer][6] < 0:
+				answer = 1 - answer
 			g.act("vote" + str(answer))
 			continue
 		if g.hud.page == "evidence":
@@ -170,9 +181,11 @@ func run():
 	verify("procession" in pages, "AD 17")
 	for extra in ["cistern", "survey", "beach", "witnesses", "causeway", "signals"]:
 		verify(extra in pages, extra)
-	verify(("asylum" in pages) == en, "asylum only on alternate route")
-	verify(("watchfire" in pages) == en and ("aqueduct" in pages) != en, "different public works")
-	verify(("refuge" in pages) == en and ("will" in pages) != en, "different route")
+	verify(("asylum" in pages) == (en and spare), "asylum only on alternate route")
+	verify(
+		("watchfire" in pages) == watch and ("aqueduct" in pages) != watch, "different public works"
+	)
+	verify(("refuge" in pages) == rescue and ("will" in pages) != rescue, "different route")
 	for i in range(2, 11):
 		var start = m.story.read_slot(100 + i, 11)
 		verify(start.get("saga", {}).get("mode") == route, "unlocked " + str(i))

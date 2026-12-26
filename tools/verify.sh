@@ -28,10 +28,10 @@ if [[ -n "${PREVIOUS_APK:-}" ]]; then
     test "$code" -gt "$oldcode"
 fi
 files=$(unzip -Z1 "$apk")
-for book in caesar heirs principate alternative crossing catalog; do
+for book in caesar heirs principate alternative crossing catalog operations hearings; do
     grep -Fx "assets/game/books/$book.gdc" <<<"$files" > /dev/null
 done
-for area in valley forum rome pharsalus alexandria curia thapsus munda boarding perusia philippi straits augusta nola germania sabina; do
+for area in valley forum rome pharsalus alexandria curia thapsus munda boarding perusia philippi straits augusta nola germania sabina cydnus rostra implements; do
     grep -Fx "assets/art/$area.glb.import" <<<"$files" > /dev/null
 done
 echo "ROMA $ver verified"
