@@ -94,7 +94,7 @@ func show(id: String, view, config, story, num: int):
 				ui.button("company", "Detachment" if opts.english else "Отряд")
 				ui.button("atlas", "Chronicle and atlas" if opts.english else "Хроника и атлас")
 			for key in (
-				["inventory", "save", "slots", "settings", "guide", "leave"]
+				["tasks", "inventory", "save", "slots", "settings", "guide", "leave"]
 				if data.saga.get("place", "")
 				else [
 					"journal", "tasks", "inventory", "save", "slots", "settings", "guide", "leave"

@@ -13,6 +13,9 @@ var close: bool
 var next: String
 var original: Vector3
 var hidden := false
+var original_fov := 55.
+const Hearing = preload("res://game/hearing.gd")
+var session
 
 
 func begin(g, id: String, title: String, text: Array, npc, after := "play", bridge := false):
@@ -22,9 +25,14 @@ func begin(g, id: String, title: String, text: Array, npc, after := "play", brid
 	elapsed = 0.
 	actor = npc
 	saved = g.cam.transform
+	original_fov = g.cam.fov
+	session = null
+	if g.mission.arc and id in Hearing.Book.SCENES:
+		session = Hearing.new()
+		session.stage(g, id)
 	start = actor.position
 	listener = null
-	if g.mission.arc:
+	if g.mission.arc and not session:
 		listener = g.mission.roster[4]
 		listener_rotation = listener.rotation
 		listener.face(start - listener.position, .5)
@@ -47,6 +55,12 @@ func begin(g, id: String, title: String, text: Array, npc, after := "play", brid
 
 
 func tick(g, dt: float):
+	if not is_instance_valid(actor) or g.hud.page != "cinema":
+		return
+	if session:
+		if session.play(g, caption, dt):
+			finish(g)
+		return
 	elapsed += dt
 	var t = clampf(elapsed / 8., 0, 1)
 	if t >= 1.:
@@ -113,7 +127,12 @@ func finish(g):
 	actor.activity = ""
 	actor.picture.visible = not hidden
 	actor.motion.animate(actor, .016, 0.)
+	if session:
+		session.restore(g)
+		session = null
 	g.cam.transform = saved
+	g.cam.fov = original_fov
+	g.cam.reset_physics_interpolation()
 	actor = null
 	var a = g.mission.story.saga
 	if not key in a.seen:

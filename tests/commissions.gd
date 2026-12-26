@@ -11,6 +11,8 @@ func run():
 	g.set_physics_process(false)
 	var m = g.mission
 	for id in Jobs.ROWS:
+		if id in Jobs.LOCAL:
+			continue
 		var s = m.Campaign.new()
 		s.stage = Jobs.ROWS[id][0][0]
 		s.escort = true

@@ -137,6 +137,7 @@ func start_fleet():
 	if arc:
 		navy.quota = arc.task[5]
 		navy.relief = story.saga.flags.get("sails") == 0
+		navy.reserve = story.saga.get("issued", false) and arc.place[3] == "agrippa"
 	navy.setup(world.land)
 	world.water.append(navy.sea)
 	navy.sea.set_shader_parameter("glint", world.glint)
@@ -288,6 +289,9 @@ func vendor() -> int:
 
 func interact():
 	if arc:
+		if Jobs.nearby(self) != "":
+			transition.emit("commission")
+			return
 		if vendor() >= 0:
 			transition.emit("emporium")
 			return
@@ -637,6 +641,17 @@ func hud(view, cam):
 	var p: Vector3 = objective()
 	if arc:
 		arc.work.labels(self, view, cam)
+		if not story.cargo.tracking in Jobs.available(story):
+			for key in Jobs.available(story):
+				if story.cargo.jobs.get(key, 0) < 2:
+					pin(
+						view,
+						cam,
+						Jobs.location(story, key) + Vector3.UP * 2.15,
+						Color("a9dc9b"),
+						"◇",
+						false
+					)
 	if story.cargo.tracking in Jobs.available(story):
 		var target = Jobs.location(story, story.cargo.tracking)
 		pin(

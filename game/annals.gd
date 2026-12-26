@@ -23,7 +23,9 @@ static func travel(m, id: String):
 	var next = Book.scene(id)
 	if not next:
 		return
+	s.stage = 24
 	s.saga.erase("done")
+	s.saga.erase("issued")
 	s.saga.erase("field")
 	s.saga.erase("mistakes")
 	s.saga.erase("signals")
@@ -62,6 +64,8 @@ func populate(m, data: Dictionary):
 		["citizen", 4, -6],
 		["baker", -6, -12]
 	]
+	if state.place == "causeway":
+		formation[5] = ["baker", -3, 7]
 	var identity = Relief.office(state)
 	if identity:
 		formation[0][0] = Relief.OFFICES[identity][2]
@@ -108,6 +112,10 @@ func populate(m, data: Dictionary):
 	exchange = state.place in ["nile", "tarsus", "fall", "marble"]
 	m.world.zone.set_meta("exchange", exchange)
 	m.crowd.populate(m.world, m.world.population)
+	for job in m.Jobs.available(m.story):
+		var thing = m.Jobs.LOCAL[job][1]
+		if thing not in ["far", "linum", "acetum"]:
+			work.item(m.world.zone, thing, m.Jobs.ROWS[job][2], m.world)
 	setup(m, not data.has("new_map"))
 
 

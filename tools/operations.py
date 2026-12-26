@@ -185,6 +185,25 @@ def equipment():
         ell((.33*cos(t),.33*sin(t),.07),(.09,.09,.068),pick(['416341','1f4d38','5f753c']),6,3)
         if j%3==0:ell((.32*cos(t),.32*sin(t),.14),(.058,.058,.06),porphyry,6,4)
     finish('Wreath')
+    for i in range(5):
+        edge=i%2*.018
+        slab((edge,0,.033+i*.047),(.53,.37,.045),pick([chalk,'ead9bb','d9c8ac']),.022*i)
+        rod((-.257+edge,-.16,.031+i*.047),(-.257+edge,.16,.031+i*.047),.021,chalk,7)
+    for x in [-.135,.135]:
+        slab((x,0,.249),(.018,.377,.008),rope)
+        for y in [-.188,.188]:
+            slab((x,y,.121),(.018,.009,.246),rope)
+    finish('Linen')
+    # Irregular banks for the flooded road.
+    for sign in (-1,1):
+        for j in range(25):
+            x=-9+j*.75
+            z=sign*(1.9+.11*sin(x*2))
+            ell((x,z,-.11),(.56,.28,.26),pick(['705640','64563c','555239']),7,3)
+            if j%2==0:
+                for k in range(4):
+                    rod((x-.22+k*.095,z,.07),(x-.19+k*.079,z+.06,.23+U(.0,.21)),.022,'736e34',4)
+    finish('Silt')
     export('implements')
 quay()
 rostra()

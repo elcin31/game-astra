@@ -1,11 +1,12 @@
 shader_type spatial;
 render_mode unshaded;
 uniform sampler2D flow:repeat_enable, filter_linear_mipmap;
+uniform float amplitude=1.;
 uniform vec3 stern=vec3(0.);
 varying vec3 p;
 void vertex(){
     p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-    VERTEX.y+=.16*sin(p.x*1.1+TIME)*sin(p.z*.66-TIME)+.08*cos(p.z*1.4+TIME*1.6);
+    VERTEX.y+=amplitude*(.16*sin(p.x*1.1+TIME)*sin(p.z*.66-TIME)+.08*cos(p.z*1.4+TIME*1.6));
 }
 uniform float glint=1.;
 void fragment(){

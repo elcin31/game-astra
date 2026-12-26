@@ -2,6 +2,87 @@ extends RefCounted
 const Market = preload("res://game/market.gd")
 const Jobs = preload("res://game/errands.gd")
 const LABELS = {
+	"ration":
+	[
+		"Дополнительный паёк",
+		"An extra ration",
+		"Пекарь. У причала дети грузчиков. Купите полбу у Авла и передайте лодочнику.",
+		"Baker. The porters’ children are on the quay. Buy spelt from Aulus for the boatman.",
+		"Лодочник делит полбу на четыре порции. Дети получат ужин.",
+		"The boatman portions out four suppers."
+	],
+	"vineyard":
+	[
+		"Граница участка",
+		"Boundary dispute",
+		"Сосед. Моя мать купила землю ещё до войны. Проверьте запись у старой межи.",
+		"Neighbour. Mother bought this plot before the war. Check the deed by the old boundary.",
+		"На воске сохранилась мера участка. Вы возвращаете семье полосу виноградника.",
+		"The wax still bears the measure. A strip of vines goes back to the family."
+	],
+	"wax":
+	[
+		"Неизвестный наследник",
+		"Unknown heir",
+		"Горожанин. Брат оставил сына в Галлии. Найдите его имя в списке на краю площади.",
+		"Citizen. My brother left a son in Gaul. Find his name on the roll at the edge of the square.",
+		"Имя мальчика в списке. Дядя берёт его под опеку.",
+		"The boy is listed. His uncle agrees to be guardian."
+	],
+	"exilefood":
+	[
+		"Ночь за стенами",
+		"Beyond the walls",
+		"Беглец. Мы бежали без воды. Наполните мех у колодца до смены караула.",
+		"Fugitive. We left without water. Fill a skin at the well before the watch changes.",
+		"Караван уходит с водой. Проводник оставляет вам перевязку.",
+		"The caravan has water. The guide leaves a dressing."
+	],
+	"rowing":
+	[
+		"Холст для вёсел",
+		"For the oars",
+		"Гребец. Ладони в крови. Достаньте полотно у лекаря и передайте старшему на пристани.",
+		"Oarsman. Our hands are bleeding. Get linen from the medic for the overseer on the quay.",
+		"Старший обматывает рукояти вёсел. Отряд получает запас ткани.",
+		"The overseer wraps the grips. The crew leaves you some linen."
+	],
+	"quay":
+	[
+		"Пропавший ящик",
+		"The missing chest",
+		"Грузчик. Подать взяли дважды. Найдите клеймо на ящике у южных лавок.",
+		"Porter. They charged us twice. Look for the seal on the chest by the southern stalls.",
+		"На крышке две отметки одной таможни. Сборщик возвращает лишнее.",
+		"Two stamps from one office. The collector refunds the overcharge."
+	],
+	"quarry":
+	[
+		"Цена ремонта",
+		"Cost of repairs",
+		"Каменщик. Товарища придавило плитой. Достаньте лекарство и передайте десятнику.",
+		"Mason. A slab fell on my friend. Get medicine for the foreman.",
+		"Рабочий дышит ровнее. Бригада откладывает деньги для его семьи.",
+		"The mason breathes more easily. His crew sets aside a purse for his family."
+	],
+	"oathroll":
+	[
+		"Два оттиска",
+		"Two seals",
+		"Секретарь. Сверьте печать на моём экземпляре с оттиском у входа.",
+		"Clerk. Check the seal on my copy against the impression by the entrance.",
+		"Трещина одна и та же. Запись примут в архив.",
+		"The same flaw in both. The record will be filed."
+	],
+	"ferry":
+	[
+		"Для отставших",
+		"For the stragglers",
+		"Плотник. Обоз потерял последние доски. Пройдите вдоль берега к запасному настилу.",
+		"Carpenter. The train lost its last boards. Walk along the bank to the spare planks.",
+		"Настил годится для носилок. Раненых понесут по двое.",
+		"The planks will do for stretchers. Two men can carry each casualty."
+	],
 	"letter":
 	[
 		"Печать на воске",
@@ -230,7 +311,7 @@ func open(game, id):
 	elif id == "tasks":
 		ui.start(id)
 		ui.label(tr2("Поручения", "Commissions"), 30, true, ui.GOLD)
-		ui.label(ui.word("q" + str(s.stage)), 21)
+		ui.label(m.arc.goal(m, lang == 1) if m.arc else ui.word("q" + str(s.stage)), 21)
 		var list = Jobs.available(s)
 		if not list:
 			ui.label(tr2("Здесь нет новых поручений.", "No commissions in this area."))
@@ -274,7 +355,7 @@ func open(game, id):
 			if s.stage >= stage:
 				place += 1
 		names[place] = "◆ " + names[place]
-		ui.label("   ›   ".join(names), 17)
+		ui.label(m.arc.title(lang == 1) if m.arc else "   ›   ".join(names), 17)
 		if not m.navy:
 			var map = preload("res://ui/map.gd").new()
 			map.m = m
@@ -300,8 +381,8 @@ func open(game, id):
 				LABELS[key][4 + lang if s.cargo.jobs.get(key, 0) == 2 else 2 + lang]
 				if ok
 				else tr2(
-					"Нужна полба. Найдите Авла на форуме.",
-					"You need spelt. Find Aulus in the Forum."
+					"Нет нужного товара. Проверьте поручение и посетите лавку.",
+					"Missing supplies. Check the commission and visit a merchant."
 				)
 			)
 		)

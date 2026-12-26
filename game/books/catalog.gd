@@ -43,6 +43,8 @@ static func valid(a: Dictionary) -> bool:
 	for key in a.seen:
 		if not key is String:
 			return false
+	if not a.get("issued", false) is bool:
+		return false
 	if not a.get("done", false) is bool:
 		return false
 	var kind = place[8][a.step][0]

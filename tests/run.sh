@@ -37,4 +37,6 @@ for way in hist alt; do
     run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/tour.gd -- "$way"
 done
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/field.gd
+run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/tableaux.gd
+run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/command.gd
 run_engine --headless -s tests/lifecycle.gd

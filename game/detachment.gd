@@ -36,6 +36,9 @@ static func can_choose(m) -> bool:
 
 
 static func issue(m, key: String):
+	if key == "commander":
+		preload("res://game/command.gd").issue(m)
+		return
 	if not can_choose(m):
 		return
 	var a = m.story.saga

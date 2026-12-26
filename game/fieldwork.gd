@@ -5,7 +5,7 @@ const SITES = [Vector3(-5, 0, 2), Vector3(-4, 0, -12), Vector3(5, 0, -5)]
 const SIGNS = ["I", "II", "III"]
 const SINCE = ["titus", "severus", "nauta", "felix"]
 const CARRIED = {
-	"fill": "Pail", "wreath": "Wreath", "timber": "Planks", "writ": "Tablets", "linen": "Pail"
+	"fill": "Pail", "wreath": "Wreath", "timber": "Planks", "writ": "Tablets", "linen": "Linen"
 }
 static var models = {}
 var action: String
@@ -111,8 +111,6 @@ func setup(m, a):
 					m.world,
 					.39 if thing == "Planks" else (.46 if thing == "Tablets" else .85)
 				)
-				if prev == "linen":
-					held.mesh = m.world.dressing.models.Fruit
 				m.hero.draw_weapon(false)
 		if action in ["seal", "code"]:
 			for j in range(3):
@@ -128,8 +126,11 @@ func setup(m, a):
 		if index >= 2:
 			item(group, "Wreath", Vector3(1, .08, -12), m.world)
 	if s.place == "causeway":
-		for j in range(6):
-			item(group, "Planks", Vector3(0, 0, -2.8 + j * .83), m.world, .91).visible = index >= 2
+		washout(m.world, index)
+		for j in range(3):
+			item(group, "Planks", Vector3(0, 0, -4.08 + j * 1.47), m.world, .93).visible = (
+				index >= 2
+			)
 		if index < 2:
 			for x in [-2.4, 2.4]:
 				item(group, "Crate", Vector3(x, 0, -3.3), m.world)
@@ -164,6 +165,8 @@ func setup(m, a):
 			m.roster[5].position = point
 			m.roster[5].reset_physics_interpolation()
 		var v = item(group, t[6], point, m.world)
+		if code == "linen":
+			item(group, "Linen", point + Vector3.UP * .84, m.world)
 		if code == "wreath":
 			item(group, "Crate", point, m.world)
 			v.position.y = .86
@@ -277,3 +280,31 @@ func tick(m, a, dt: float):
 	m.cue.emit("draw")
 	a.advance(m)
 	return true
+
+
+func washout(world, index: int):
+	var at = Vector3(0, .044, -2.61)
+	var water = MeshInstance3D.new()
+	water.position = at
+	var plane = PlaneMesh.new()
+	plane.size = Vector2(18.9, 3.98)
+	plane.subdivide_width = 18
+	plane.subdivide_depth = 6
+	water.mesh = plane
+	var mat = ShaderMaterial.new()
+	mat.shader = preload("res://world/sea.gdshader")
+	mat.set_shader_parameter("amplitude", .11)
+	mat.set_shader_parameter("glint", .07)
+	mat.set_shader_parameter("flow", preload("res://art/grain.png"))
+	water.material_override = mat
+	group.add_child(water)
+	item(group, "Silt", at - Vector3.UP * .048, world)
+	if index < 2:
+		var bank = StaticBody3D.new()
+		var barrier = CollisionShape3D.new()
+		var box = BoxShape3D.new()
+		box.size = Vector3(19, 1.15, 3.56)
+		barrier.shape = box
+		bank.add_child(barrier)
+		bank.position = at
+		group.add_child(bank)

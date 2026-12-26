@@ -1,4 +1,5 @@
 extends RefCounted
+const Orders = preload("res://game/command.gd")
 const Company = preload("res://game/detachment.gd")
 
 
@@ -38,6 +39,14 @@ static func show(g):
 			17
 		)
 	)
+	var leader = m.arc.place[3]
+	if a.mode != "line" and leader in Orders.ORDERS and (leader != "agrippa" or m.navy):
+		ui.label(speaker(m, leader, en), 19, true, ui.GOLD)
+		ui.button(
+			"issue_commander",
+			("✓  " if a.get("issued", false) else "") + Orders.ORDERS[leader][int(en)],
+			Orders.eligible(m)
+		)
 	if Company.can_choose(m):
 		ui.button(
 			"issue_spears",
@@ -91,3 +100,18 @@ static func show(g):
 		)
 	ui.button("pause", "back")
 	ui.finish()
+
+
+static func speaker(m, leader: String, en: bool) -> String:
+	var s = m.story
+	return (
+		s.Archive.ROLES[leader][int(en)]
+		+ (
+			(
+				"   ·   People %d   Trust %d   Funds %d"
+				if en
+				else "   ·   Народ %d   Доверие %d   Казна %d"
+			)
+			% [s.people, s.saga.trust, s.saga.fund]
+		)
+	)

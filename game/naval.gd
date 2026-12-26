@@ -30,6 +30,7 @@ var stopped := false
 var lead: Node3D
 var quota := 0
 var relief := false
+var reserve := false
 
 
 func sunk() -> int:
@@ -269,7 +270,7 @@ func steer(dt: float):
 		dt * (10. if braking else (7.2 if absf(pace) < .1 or speed * pace < 0 else 5.2))
 	)
 	if sprint <= 0:
-		rowers = minf(100, rowers + dt * (9 if relief else 5))
+		rowers = minf(100, rowers + dt * ((9 if relief else 5) + (4 if reserve else 0)))
 	lead.rotation.y = heading
 	var destination := lead.position + Vector3.FORWARD.rotated(Vector3.UP, heading) * speed * dt
 	var contact := obstruction(destination, heading)

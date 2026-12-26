@@ -90,12 +90,14 @@ func run():
 			verify(s.saga.get("done", false), "complete")
 			break
 		if g.hud.page == "cinema":
-			pages.append(s.saga.place)
+			if not pages or pages.back() != s.saga.place:
+				pages.append(s.saga.place)
 			if en:
 				g.act("skip")
 			else:
 				g.director.tick(g, 4.2)
-				g.director.tick(g, 3.9)
+				if g.hud.page == "cinema":
+					g.director.tick(g, 3.9)
 			continue
 		if g.hud.page == "debate":
 			turns += 1

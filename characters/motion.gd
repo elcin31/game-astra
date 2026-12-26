@@ -23,6 +23,9 @@ var turn := 0.
 var guard := 0.
 var crouch := 0.
 var bend := 0.
+var effort_weight := 0.
+var ready_weight := 0.
+var flinch := 0.
 var stride := Vector3.FORWARD
 
 
@@ -120,7 +123,8 @@ func gait(unit, dt: float, dist: float):
 		stride = stride.lerp(unit.basis.inverse() * unit.velocity.normalized(), 1 - exp(-16 * dt))
 	var amount := minf(1, pace)
 	var wave := cos(phase) * amount
-	crouch = lerpf(crouch, float(unit.activity == "sit"), 1 - exp(-6 * dt))
+	effort_weight = lerpf(effort_weight, float(unit.activity == "kneel"), 1. - exp(-10. * dt))
+	crouch = lerpf(crouch, float(unit.activity == "sit") + .66 * effort_weight, 1 - exp(-9 * dt))
 	hips.position = Vector3(
 		-.024 * wave,
 		1. - amount * (.062 + .019 * cos(phase * 2)) - .358 * crouch - .045 * guard,
@@ -164,11 +168,15 @@ func animate(unit, dt: float, dist: float):
 	gait(unit, dt, dist)
 	var wave := cos(phase) * pace * .52
 	var breathing := sin(timer * 2.85)
-	var battle := float(unit.combat_ready or unit.cooldown > 0)
+	ready_weight = lerpf(
+		ready_weight, float(unit.combat_ready or unit.cooldown > 0), 1. - exp(-11. * dt)
+	)
+	var battle := ready_weight
+	flinch = lerpf(flinch, unit.stun, 1. - exp(-23. * dt))
 	var slope := smoothstep(0, .095, rig.position.y) if not unit.horse else 0.
 	body.position.y = .055 + .005 * breathing
 	body.rotation = Vector3(
-		-pace * .059 - lean * .105 - .065 * battle + unit.stun * .45 - slope * .021,
+		-pace * .059 - lean * .105 - .065 * battle + flinch * .45 - slope * .021,
 		.205 * wave + .06 * sin(timer * .85) - guard * .22,
 		.114 * turn + .032 * wave
 	)
@@ -191,7 +199,31 @@ func animate(unit, dt: float, dist: float):
 		b.x = swing_angle
 		e.x = .21 + .08 * breathing
 		l.x = .15
+	body.rotation.x -= .37 * effort_weight
+	head.rotation.x += .12 * effort_weight
 	match unit.activity:
+		"address":
+			var phrase = .5 - .5 * cos(timer * 3.1)
+			a = Vector3(.32 + .45 * phrase, .12 - .46 * phrase, .25 + .29 * phrase)
+			e = Vector3(.64 + .32 * sin(timer * 4.), .12, -.14)
+			b.x = .21 + .18 * phrase
+			l.x = .64 - .22 * phrase
+			body.rotation.y += .14 * sin(timer * 1.7)
+			head.rotation.x += .07 * sin(timer * 3.3)
+		"listen":
+			e.x = .89
+			a.x = .24
+			head.rotation.x += .07 * sin(timer * 3.) * maxf(0., cos(timer * .91))
+		"kneel":
+			a.x = .83 + .25 * sin(timer * 6.)
+			e.x = .25
+			b.x = .81
+		"wind":
+			a.x = .66 + .28 * cos(timer * 6.)
+			e.x = .38 + .38 * sin(timer * 6.)
+			b.x = .65 - .28 * cos(timer * 6.)
+			l.x = .32 - .35 * sin(timer * 6.)
+			body.rotation.y += .18 * sin(timer * 6.)
 		"talk", "trade", "work":
 			a.x = .22 + .29 * sin(timer * 3.1)
 			e.x = (.92 if unit.outfit.civil else -.19) + .21 * breathing
@@ -218,7 +250,7 @@ func animate(unit, dt: float, dist: float):
 	b = b.lerp(Vector3(.72, .04, -.04), guard)
 	l = l.lerp(Vector3(-.59, -.54, -.27), guard)
 	b.x -= unit.recoil * .88
-	body.rotation.z += unit.impact_side * unit.stun * .5
+	body.rotation.z += unit.impact_side * flinch * .5
 	hips.position.z += unit.recoil * .12
 	if unit.evade > 0:
 		hips.position.y -= .13 * sin(PI * unit.evade / .32)
@@ -237,6 +269,13 @@ func animate(unit, dt: float, dist: float):
 		)
 		var side := 1. if unit.move_id != "left" else -1.
 		var strength := 1. if unit.move_id == "heavy" else .67
+		var check_step = sin(PI * clampf(t / unit.action_duration, 0., 1.)) * (1. - minf(1., pace))
+		hips.position.x += side * .055 * check_step
+		hips.rotation.y -= side * .115 * follow * strength
+		body.rotation.z -= side * .073 * follow
+		head.rotation.y += side * .18 * follow
+		legs[0][1].rotation.x -= .115 * check_step
+		legs[0][2].rotation.x += .115 * check_step
 		body.rotation.y += side * (load * .57 - follow * .78) * strength
 		body.rotation.x += strength * (load * .22 - follow * .41)
 		hips.position.z += strength * (.08 * load - .154 * follow)
@@ -276,7 +315,13 @@ func animate(unit, dt: float, dist: float):
 				e.x -= .73 * follow
 				e.z += side * (.91 * load - .86 * follow)
 		if not unit.outfit.civil:
-			unit.outfit.blade.rotation.x = -(.94 * load + 1.36 * follow)
+			var blade = unit.outfit.blade
+			var carry = -1.22 if unit.outfit.kit[6] == 2 else 0.
+			blade.rotation.x = lerpf(
+				blade.rotation.x,
+				carry * (1. - maxf(load, follow)) - (.94 * load + 1.36 * follow),
+				1. - exp(-36. * dt)
+			)
 	elif not unit.outfit.civil:
 		unit.outfit.blade.rotation.x = lerpf(
 			unit.outfit.blade.rotation.x, -1.22 if unit.outfit.kit[6] == 2 else 0., k

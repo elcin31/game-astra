@@ -1,6 +1,26 @@
 extends RefCounted
 # Optional commissions use existing inhabitants or an object in a safe area.
+const LOCAL = {
+	"ration": ["nile", "far"],
+	"vineyard": ["survey", "Tablets"],
+	"wax": ["funeral", "Tablets"],
+	"exilefood": ["passage", "Well"],
+	"rowing": ["tarsus", "linum"],
+	"quay": ["fall", "Crate"],
+	"quarry": ["marble", "acetum"],
+	"oathroll": ["witnesses", "Tablets"],
+	"ferry": ["causeway", "Planks"]
+}
 const ROWS = {
+	"ration": [[24], Vector3(-6, 0, -12), Vector3(4, 0, -6), 7],
+	"vineyard": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],
+	"wax": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],
+	"exilefood": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],
+	"rowing": [[24], Vector3(-6, 0, -12), Vector3(4, 0, -6), 7],
+	"quay": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],
+	"quarry": [[24], Vector3(-6, 0, -12), Vector3(4, 0, -6), 7],
+	"oathroll": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],
+	"ferry": [[24], Vector3(-3, 0, 7), Vector3(-5, 0, 4), 7],
 	"letter": [[0, 1, 3], Vector3(-3.9, 0, 6.1), Vector3(1.81, 0, -6), 3],
 	"bread": [[5, 6, 7], Vector3(-4.3, 0, 4.4), Vector3(4.4, 0, -5), 5],
 	"ledger": [[5, 6, 7], Vector3(5.2, 0, 1.), Vector3(-5.1, 0, -9.6), 4],
@@ -14,7 +34,10 @@ const ROWS = {
 static func available(s) -> Array:
 	var keys := []
 	for key in ROWS:
-		if s.stage in ROWS[key][0]:
+		if key in LOCAL:
+			if s.saga.get("place") == LOCAL[key][0] and not s.saga.battle:
+				keys.append(key)
+		elif s.stage in ROWS[key][0]:
 			keys.append(key)
 	return keys
 
@@ -43,13 +66,18 @@ static func step(m, key: String) -> bool:
 	if s.cargo.jobs.get(key, 0) == 0:
 		s.cargo.jobs[key] = 1
 	else:
-		if key == "bread" and s.cargo.bag.get("far", 0) < 1:
-			return false
-		if key == "bread":
-			s.cargo.bag.far -= 1
+		var cost = "far" if key == "bread" else LOCAL.get(key, ["", ""])[1]
+		if cost in ["far", "linum", "acetum"]:
+			if s.cargo.bag.get(cost, 0) < 1:
+				return false
+			s.cargo.bag[cost] -= 1
+		if key in ["exilefood", "rowing"]:
+			s.bandages = mini(5, s.bandages + 1)
+		if key in LOCAL:
+			s.saga.trust = mini(999, s.saga.trust + 1)
 		s.cargo.jobs[key] = 2
 		s.cargo.tracking = ""
-		s.coins += ROWS[key][3]
+		s.coins = mini(999, s.coins + ROWS[key][3])
 		s.cargo.experience += 1
 		if key in ["pila", "watch", "line"]:
 			s.pila = mini(5, s.pila + 1)
