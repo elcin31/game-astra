@@ -105,6 +105,12 @@ static func price(s, id: String) -> int:
 	if town(s) == "rome":
 		change += 1
 	if s.saga:
+		if s.saga.flags.get("spring") == 0 and id in FOOD:
+			change -= 1
+		if s.saga.flags.get("exile") == 1 and town(s) == "tarsus":
+			change -= 1
+		if s.saga.flags.get("refugees") == 0 and town(s) == "marble":
+			change -= 1
 		if s.saga.trust >= 4:
 			change -= 1
 		if s.saga.senate < 2:

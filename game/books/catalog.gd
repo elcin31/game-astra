@@ -1,6 +1,7 @@
 extends RefCounted
 const VariantRoute = preload("res://game/books/alternative.gd")
 const BOOKS = [
+	preload("res://game/books/operations.gd"),
 	VariantRoute,
 	preload("res://game/books/caesar.gd"),
 	preload("res://game/books/heirs.gd"),
@@ -25,6 +26,10 @@ static func vote(id: String) -> Array:
 static func valid(a: Dictionary) -> bool:
 	var place = scene(a.place)
 	if not place or a.step >= place[8].size():
+		return false
+	if not preload("res://game/fieldwork.gd").valid(a):
+		return false
+	if a.place == "asylum" and (a.mode != "alt" or a.flags.get("oars") != 0):
 		return false
 	if a.mode != "alt" and (a.place in VariantRoute.MAP or "rescue" in a.flags):
 		return false
@@ -69,4 +74,8 @@ static func route(state: Dictionary) -> Array:
 			var lines = VariantRoute.bridge()
 			entry[6] = lines[0]
 			entry[7] = lines[1]
+	if state.place == "marble" and state.flags.get("reform") == 1:
+		entry[4] = "watchfire"
+	if state.mode == "alt" and state.place == "fall" and state.flags.get("oars") == 0:
+		entry[4] = "asylum"
 	return entry

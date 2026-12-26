@@ -1,5 +1,12 @@
 extends RefCounted
 const LINES = {
+	"field_action": ["Выполнить работу", "Work here"],
+	"wrong_mark": ["Неверный знак. Сверьте порядок.", "Wrong mark. Check the sequence."],
+	"watch_alarm":
+	[
+		"Дозор заметил вас. Писец требует ещё 2 денария.",
+		"Spotted. The copyist demands two more denarii."
+	],
 	"door": ["Открыть или закрыть", "Open or close"],
 	"title": ["ГЛАВА I     /     РУБИКОН", "CHAPTER I     /     RUBICON"],
 	"date": ["ЯНВАРЬ   •   49 Г. ДО Н. Э.", "JANUARY   •   49 BC"],

@@ -26,7 +26,7 @@ enum Stage {
 	CHARGE,
 	CHAPTER
 }
-const VERSION := 4
+const VERSION := 5
 const Archive = preload("res://game/legacy.gd")
 var saga: Dictionary = {}
 const Market = preload("res://game/market.gd")
@@ -139,7 +139,7 @@ func restore(data: Dictionary, roster: Array):
 
 
 func valid(data: Variant, count: int) -> bool:
-	if not data is Dictionary or data.get("version") not in [1, 2, 3, VERSION]:
+	if not data is Dictionary or data.get("version") not in [1, 2, 3, 4, VERSION]:
 		return false
 	if not Archive.valid(data):
 		return false

@@ -3,6 +3,7 @@ extends Node3D
 var residents: Array = []
 var clock := 0.
 var city := false
+var camp := false
 var near_fire := false
 var zone_id := 0
 var work := 0
@@ -20,7 +21,8 @@ func populate(w, count: int):
 	maximum = count
 	city = w.town or w.zone.get_meta("residents", false)
 	near_fire = not (w.greek or w.town or w.harbour or w.siege)
-	if not city and not near_fire:
+	camp = w.zone.get_meta("camp", false)
+	if not city and not near_fire and not camp:
 		return
 	var points: Array = [
 		[3.24, 5.27], [-3.24, 5.27], [3.3, -1.7], [-3.61, -4.7], [-2.8, 12.7], [3.4, 11.8]
@@ -36,6 +38,28 @@ func populate(w, count: int):
 			[-6.96, -8.32],
 			[5.73, 3.54]
 		]
+	if w.zone.has_meta("district"):
+		points = [
+			[-5.7, 5.6],
+			[-5.3, 4.7],
+			[5.3, -9.6],
+			[-5.6, -11.4],
+			[5., 7.4],
+			[-5.2, -4.7],
+			[-5.7, -8.32],
+			[5.73, 3.54]
+		]
+		if w.zone.get_meta("district") == "curia":
+			points = [
+				[-5.6, -7.7],
+				[5.6, -7.7],
+				[-5.9, -4.9],
+				[5.9, -4.9],
+				[-5.6, 2.],
+				[5.6, 2.],
+				[-5.8, -11.2],
+				[5.8, -11.2]
+			]
 	var shops = w.zone.get_meta("exchange", false)
 	if shops:
 		points = [
@@ -53,6 +77,8 @@ func populate(w, count: int):
 		add_child(u)
 		var p = points[i]
 		var role: String = ["citizen", "delegate", "baker"][i % 3] if city else "guard"
+		if w.zone.get_meta("district", "") == "curia":
+			role = "delegate" if i % 3 else "citizen"
 		u.setup(role, Vector3(p[0], 0, p[1]), w.cloth, 12 + i)
 		u.collision_layer = 0
 		u.collision_mask = 0
@@ -61,7 +87,7 @@ func populate(w, count: int):
 		if not city:
 			u.outfit.blade.hide()
 			u.outfit.guard.hide()
-		if city and i in [2, 6]:
+		if city and not shops and i in [2, 6] and w.zone.get_meta("district", "") != "curia":
 			var cargo = u.outfit.part(u.motion.body, w.land)
 			cargo.mesh = w.dressing.models.Fruit
 			cargo.position = Vector3(0, -.085, -.37)
@@ -93,6 +119,21 @@ func tick(dt: float, m):
 					"talk" if distance < 2.8 else ("work" if sin(clock + i) > .2 else "trade")
 				)
 				u.face(p - u.position if distance < 3. else Vector3(-signf(u.start.x), 0, .1), .23)
+			elif camp:
+				var lane = u.start + Vector3(0, 0, 2.65 * sin(clock * .47 + i))
+				u.intent = (lane - u.position).limit_length(1.13) if i % 2 == 0 else Vector3.ZERO
+				u.activity = "salute" if distance < 2.8 else ("work" if i % 2 else "")
+				u.face(
+					(
+						p - u.position
+						if distance < 2.8
+						else (u.intent if i % 2 == 0 else Vector3.RIGHT)
+					),
+					.2
+				)
+			elif m.arc and m.arc.place[1] == "curia":
+				u.activity = "talk" if distance < 3. or sin(clock * .97 + i) > .5 else "rest"
+				u.face(p - u.position if distance < 3. else m.leader.position - u.position, .14)
 			elif m.arc and m.story.saga.place == "procession":
 				u.activity = "salute" if sin(clock + i) > .1 else "talk"
 				u.face(p - u.position, .2)

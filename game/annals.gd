@@ -1,4 +1,6 @@
 extends RefCounted
+const Relief = preload("res://game/relief.gd")
+var work = preload("res://game/fieldwork.gd").new()
 const Company = preload("res://game/detachment.gd")
 const Book = preload("res://game/books/catalog.gd")
 const Council = preload("res://ui/council.gd")
@@ -23,10 +25,18 @@ static func travel(m, id: String):
 		return
 	s.saga.erase("done")
 	s.saga.erase("field")
+	s.saga.erase("mistakes")
+	s.saga.erase("signals")
 	s.saga.merge({"place": id, "step": 0, "time": 0., "battle": false}, true)
 	s.escort = true
 	s.pila = mini(5, 2 + int(s.loyalty >= 4) + int(s.saga.trust >= 3))
 	s.bandages = mini(5, s.bandages + 1)
+	if s.saga.flags.get("spring") == 1 and id == "africa":
+		s.bandages = mini(5, s.bandages + 1)
+	if s.saga.flags.get("vines") == 1 and id == "philippi":
+		s.pila = mini(5, s.pila + 1)
+	if s.saga.flags.get("couriers") == 1 and id == "rhine":
+		s.pila = mini(5, s.pila + 1)
 	s.fleet = {}
 	m.prepare(m.world, {"stage": 24, "session": s, "new_map": true})
 	m.checkpoint()
@@ -52,6 +62,14 @@ func populate(m, data: Dictionary):
 		["citizen", 4, -6],
 		["baker", -6, -12]
 	]
+	var identity = Relief.office(state)
+	if identity:
+		formation[0][0] = Relief.OFFICES[identity][2]
+	if zone in ["thapsus", "munda", "perusia", "philippi", "germania", "boarding"]:
+		formation[3][0] = "tribune"
+		formation[4][0] = "guard"
+	if state.place in ["passage", "beach"]:
+		formation[5][0] = "citizen"
 	for i in range(6):
 		var row = formation[i]
 		var u = m.add_unit(row[0], Vector3(row[1], 0, row[2]), i)
@@ -62,6 +80,11 @@ func populate(m, data: Dictionary):
 			u.collision_mask = 1
 	m.hero = m.roster[0]
 	m.leader = m.roster[3]
+	Relief.assign(m)
+	for j in range(3, 6):
+		var helper = m.roster[j]
+		if not helper.outfit.civil:
+			helper.draw_weapon(false)
 	for i in range(5):
 		var u = m.add_unit("raider", Vector3((i - 2) * 2.12, 0, -14. - (i % 2) * 2.), 6 + i)
 		u.in_city = true
@@ -107,6 +130,12 @@ func setup(m, restored := false):
 	var n = 0
 	if fight:
 		n = task[5]
+		if state.place == "beach" and state.flags.get("oars") == 1:
+			n -= 1
+		if state.place == "asylum" and state.flags.get("refugees") == 0:
+			n -= 2
+		if state.place == "philippi" and state.flags.get("exile") == 0:
+			n -= 1
 		if state.place == "rhine" and state.flags.get("stipend") == 0:
 			n -= 1
 		if state.place == "mutiny" and state.flags.get("amnesty") == 0:
@@ -135,6 +164,8 @@ func setup(m, restored := false):
 	for u in m.roster.slice(3, 6):
 		u.visible = not fight
 		u.activity = ""
+		u.intent = Vector3.ZERO
+	work.setup(m, self)
 	if task[0] in ["banner", "cargo", "take", "drop", "guard", "exit", "order"]:
 		icon = Node3D.new()
 		m.world.zone.add_child(icon)
@@ -175,6 +206,8 @@ func title(en: bool) -> String:
 
 
 func goal(m, en: bool) -> String:
+	if task[0] == "field":
+		return work.goal(self, en)
 	var i = 2 if task[0] in ["talk", "escort"] else 3
 	var text: String = task[i + int(en)]
 	if task[0] == "sea":
@@ -188,6 +221,8 @@ func goal(m, en: bool) -> String:
 
 func objective(m) -> Vector3:
 	match task[0]:
+		"field":
+			return work.objective(self)
 		"fight":
 			var u = m.ai.nearest(m.hero, m.enemies, 70)
 			return u.position if u else m.hero.position
@@ -199,6 +234,9 @@ func objective(m) -> Vector3:
 
 
 func interact(m):
+	if task[0] == "field":
+		work.interact(m, self)
+		return
 	if m.hero.position.distance_to(objective(m)) > radius:
 		return
 	match task[0]:
@@ -217,6 +255,8 @@ func tick(m, dt: float, cam):
 	var hero = m.hero
 	var p = objective(m)
 	var d = hero.position.distance_to(p)
+	if work.tick(m, self, dt):
+		return
 	var alive = 0
 	for i in range(m.roster.size()):
 		var u = m.roster[i]
@@ -224,9 +264,15 @@ func tick(m, dt: float, cam):
 			continue
 		var opposing = m.friends if u.side < 0 else m.enemies
 		if i in [3, 4, 5]:
-			if task[0] == "escort" and task[1] == i:
+			if work.patrol == u:
+				u.activity = "work"
+			elif state.place == "beach" and i == 5 and state.step <= 1:
+				u.activity = "sit"
+			elif task[0] == "escort" and task[1] == i:
 				var speed = 2.45 if u.position.distance_to(hero.position) < 6 else 0.
-				u.intent = (p - u.position).limit_length(speed)
+				u.intent = (
+					(p - u.position).normalized() * minf(speed, 3. * p.distance_to(u.position))
+				)
 				u.face(u.intent, dt)
 			else:
 				u.face(hero.position - u.position, dt)
@@ -242,6 +288,10 @@ func tick(m, dt: float, cam):
 		return
 	m.prompt = ""
 	match task[0]:
+		"field":
+			if d <= radius or work.site(m) >= 0:
+				m.prompt = "field_action" if work.working <= 0. else ""
+			return
 		"guard":
 			if d < 5.:
 				state.time += dt
@@ -270,7 +320,7 @@ func tick(m, dt: float, cam):
 func advance(m):
 	if not active:
 		return
-	m.story.coins += 2
+	m.story.coins = mini(999, m.story.coins + 2)
 	if state.place == "marble" and task[0] == "take":
 		state.fund += 2
 	if state.battle:
@@ -282,6 +332,12 @@ func advance(m):
 		m.checkpoint()
 		m.transition.emit("play")
 	elif place[4]:
+		var office = Relief.office(state)
+		if office:
+			if not state.has("merit"):
+				state.merit = {}
+			state.merit[office] = mini(99, state.merit.get(office, 0) + 1)
+		place = Book.route(state)
 		active = false
 		travel(
 			m, "refuge" if state.place == "ides" and state.flags.get("rescue") == 0 else place[4]

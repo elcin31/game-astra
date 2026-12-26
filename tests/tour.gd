@@ -49,7 +49,7 @@ func run():
 	var turns = 0
 	var pages = []
 	var time = 0
-	for iteration in range(52000):
+	for iteration in range(82000):
 		await physics_frame
 		var s = m.story
 		var a = m.arc
@@ -101,7 +101,7 @@ func run():
 			turns += 1
 			var vote = a.Book.vote(a.task[4])
 			var answer = 1 if en or s.saga.fund + vote[2][6] < 0 else 0
-			if a.task[4] == "rescue":
+			if a.task[4] in ["rescue", "oars"]:
 				answer = 0
 			g.act("vote" + str(answer))
 			continue
@@ -152,6 +152,11 @@ func run():
 					elif h.cooldown < .1:
 						g.act("heavy" if h.stamina > 35 else "hit")
 					move = h.position.direction_to(foe.position) if dist > 1.3 else Vector3.ZERO
+		elif a.task[0] == "field":
+			if gap < 1.6:
+				move = Vector3.ZERO
+				if a.work.working <= 0:
+					g.act("use")
 		elif gap < 1.86:
 			g.act("use")
 			continue
@@ -161,6 +166,10 @@ func run():
 			m.hud(g.hud, g.cam)
 	verify(g.hud.page == "laurels", "finish")
 	verify("procession" in pages, "AD 17")
+	for extra in ["cistern", "survey", "beach", "witnesses", "causeway", "signals"]:
+		verify(extra in pages, extra)
+	verify(("asylum" in pages) == en, "asylum only on alternate route")
+	verify(("watchfire" in pages) == en and ("aqueduct" in pages) != en, "different public works")
 	verify(("refuge" in pages) == en and ("will" in pages) != en, "different route")
 	for i in range(2, 11):
 		var start = m.story.read_slot(100 + i, 11)

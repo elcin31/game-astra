@@ -89,6 +89,10 @@ func build(w):
 			door.position = ENTRANCE + Vector3.BACK * .86
 			w.zone.add_child(door)
 			doorpost = w.box(ENTRANCE + Vector3.UP, Vector3(.19, 2., 1.72))
+	commit(w)
+
+
+func commit(w):
 	for key in batches:
 		var mesh := MultiMesh.new()
 		mesh.transform_format = MultiMesh.TRANSFORM_3D

@@ -466,6 +466,8 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 			dir = dir.limit_length()
 		else:
 			hero.stamina -= dt * (36 - hero.perks[1])
+	if arc and arc.work.held:
+		dir = dir.limit_length(.71)
 	hero.intent = hero.intent.move_toward(
 		dir * (6.2 if hero.horse else 4.32), dt * (33. if dir.length() > .1 else 28.)
 	)
@@ -569,6 +571,9 @@ func hud(view, cam):
 	view.region = arc.title(view.options.english) if arc else ""
 	if arc:
 		view.quest = arc.goal(self, view.options.english)
+		var duty = arc.Relief.office(story.saga)
+		if duty:
+			view.region += "   ·   " + arc.Relief.OFFICES[duty][int(view.options.english)]
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)
@@ -630,6 +635,8 @@ func hud(view, cam):
 					false
 				)
 	var p: Vector3 = objective()
+	if arc:
+		arc.work.labels(self, view, cam)
 	if story.cargo.tracking in Jobs.available(story):
 		var target = Jobs.location(story, story.cargo.tracking)
 		pin(

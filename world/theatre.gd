@@ -14,7 +14,7 @@ static func build(w, zone: String):
 	for s in [-1, 1]:
 		w.box(Vector3(s * 7.82, 1., -4), Vector3(.32, 4, 32))
 		w.box(Vector3(0, 1., -4 + s * 14.12), Vector3(17, 4, .32))
-	if zone in ["alexandria", "philippi", "boarding"]:
+	if zone in ["alexandria", "philippi", "boarding", "cydnus"]:
 		var water = MeshInstance3D.new()
 		water.mesh = PlaneMesh.new()
 		water.mesh.size = Vector2(186, 174)
@@ -33,6 +33,9 @@ static func build(w, zone: String):
 			w.zone.add_child(ship)
 			for part in ship.get_children():
 				part.material_override = w.land
+	if zone in ["alexandria", "cydnus"]:
+		w.light_energy = .49
+		w.ambient_energy = .29
 	if zone == "perusia":
 		for z in [-9, 3]:
 			w.fire(Vector3(-7., 0, z))
@@ -49,8 +52,33 @@ static func build(w, zone: String):
 			w.fire(Vector3(x, 0, -15))
 	if zone == "germania":
 		woodland(w)
-	if zone in ["curia", "augusta", "nola", "alexandria"]:
+	if zone in ["curia", "augusta", "nola", "alexandria", "cydnus", "rostra", "sabina"]:
 		w.zone.set_meta("residents", true)
+	w.zone.set_meta("camp", zone in ["thapsus", "munda", "perusia", "philippi", "boarding"])
+	w.zone.set_meta("district", zone)
+	var d = w.dressing
+	d.batches.clear()
+	if zone in ["cydnus", "alexandria", "augusta", "rostra"]:
+		for side in [-1, 1]:
+			for z in [-11.4, 1.8]:
+				d.item("Stall", 7.44 * side, z, -side * PI / 2, .83)
+				d.item("Fruit", 6.91 * side, z + 1.66, side * .4, .92)
+				w.box(Vector3(side * 7.52, .62, z), Vector3(.88, 1.24, 2.1))
+		d.item("Cart", -7.2, 7.7, .1, .79)
+	elif zone in ["curia", "nola"]:
+		for side in [-1, 1]:
+			for z in range(-13, 10, 5):
+				d.item("Bench", 6.95 * side, z, PI * .5, .92)
+			d.item("Lamp", 6.8 * side, -15)
+	elif w.zone.get_meta("camp"):
+		for side in [-1, 1]:
+			for z in [6., -9., -15.]:
+				d.item("Rack", 7.3 * side, z, PI * .5)
+				d.item("Fruit", 7.22 * side, z - 1.6)
+			if zone != "boarding":
+				d.item("Cart", 7.43 * side, -3, PI * .5, .83)
+	if d.batches:
+		d.commit(w)
 
 
 static func woodland(w):
