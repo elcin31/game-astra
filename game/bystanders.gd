@@ -8,6 +8,8 @@ var near_fire := false
 var zone_id := 0
 var work := 0
 var maximum := 0
+var district := ""
+var phase := 0.
 
 
 func populate(w, count: int):
@@ -19,6 +21,8 @@ func populate(w, count: int):
 	residents = []
 	zone_id = w.zone.get_instance_id()
 	maximum = count
+	district = w.zone.get_meta("district", "")
+	phase = 0.
 	city = w.town or w.zone.get_meta("residents", false)
 	near_fire = not (w.greek or w.town or w.harbour or w.siege)
 	camp = w.zone.get_meta("camp", false)
@@ -40,10 +44,10 @@ func populate(w, count: int):
 		]
 	if w.zone.has_meta("district"):
 		points = [
-			[-5.7, 5.6],
-			[-5.3, 4.7],
-			[5.3, -9.6],
-			[-5.6, -11.4],
+			[-3.4, -5.8],
+			[-4.45, -5.25],
+			[3.17, -8.7],
+			[4.4, -11.4],
 			[5., 7.4],
 			[-5.2, -4.7],
 			[-5.7, -8.32],
@@ -87,7 +91,12 @@ func populate(w, count: int):
 		if not city:
 			u.outfit.blade.hide()
 			u.outfit.guard.hide()
-		if city and not shops and i in [2, 6] and w.zone.get_meta("district", "") != "curia":
+		if (
+			city
+			and (not shops or i >= 5)
+			and i in [2, 6]
+			and w.zone.get_meta("district", "") != "curia"
+		):
 			var cargo = u.outfit.part(u.motion.body, w.land)
 			cargo.mesh = w.dressing.models.Fruit
 			cargo.position = Vector3(0, -.085, -.37)
@@ -97,6 +106,7 @@ func populate(w, count: int):
 
 func tick(dt: float, m):
 	clock += dt
+	phase += dt
 	if residents.is_empty():
 		return
 	for i in range(residents.size()):
@@ -119,6 +129,20 @@ func tick(dt: float, m):
 					"talk" if distance < 2.8 else ("work" if sin(clock + i) > .2 else "trade")
 				)
 				u.face(p - u.position if distance < 3. else Vector3(-signf(u.start.x), 0, .1), .23)
+			elif district and i in [2, 6] and city and district != "curia":
+				# Porters cross the street, unload, then return to the store.
+				var leg = fmod(phase + float(i), 27.)
+				var road = u.start.lerp(
+					Vector3(-u.start.x, 0, -1.7 if i == 2 else -13.),
+					clampf(minf(leg, 25. - leg) / 10., 0., 1.)
+				)
+				var delta: Vector3 = road - u.position
+				u.intent = delta.limit_length(1.37)
+				u.face(delta, .24)
+				u.activity = "work" if delta.length() < .13 else "carry"
+			elif district and i in [0, 1] and city and district != "curia" and distance < 2.8:
+				u.activity = "salute" if m.hero.subjective and m.story.saga.trust >= 3 else "talk"
+				u.face(p - u.position, .22)
 			elif camp:
 				var lane = u.start + Vector3(0, 0, 2.65 * sin(clock * .47 + i))
 				u.intent = (lane - u.position).limit_length(1.13) if i % 2 == 0 else Vector3.ZERO
@@ -167,4 +191,17 @@ func tick(dt: float, m):
 				)
 				u.face(u.intent, .13)
 		u.animation_rate = m.world.rate
-		u.tick(dt, [], distance)
+		if distance > 13. and m.world.rate >= 1.2:
+			# Ambient actors have no combat colliders. Integrate their slow lane
+			# directly while keeping the animation distance for the next update.
+			u.position += u.intent * dt
+			u.travel += u.intent.length() * dt
+			u.elapsed += dt
+			if u.elapsed < .15:
+				continue
+			var motion = u.intent
+			u.intent = Vector3.ZERO
+			u.tick(0., [], distance)
+			u.intent = motion
+		else:
+			u.tick(dt, [], distance)

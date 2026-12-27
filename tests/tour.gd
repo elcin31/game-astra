@@ -131,9 +131,13 @@ func run():
 			verify(false, g.hud.page)
 			break
 		if m.navy:
+			var waiting = m.navy.awaiting_pilots() and m.navy.lead.position.z < -53.
+			if waiting:
+				g.act("brake")
 			if time % 6 == 0:
 				g.act("hit")
-				g.act("roll")
+				if not waiting:
+					g.act("roll")
 			if time == 300:
 				verify(m.save(2), "save convoy")
 				var speed = m.navy.speed
@@ -144,6 +148,12 @@ func run():
 					"resume naval battle"
 				)
 			m.simulate(1. / 60, Vector3.FORWARD, false, g.cam)
+			if m.navy and waiting and not m.navy.awaiting_pilots():
+				var slot = m.story.read_slot(0, 11)
+				verify(slot.fleet.pilots == 1., "pilots checkpoint")
+				g.launch(slot)
+				verify(not m.navy.awaiting_pilots(), "pilots resumed")
+				continue
 			if m.navy:
 				m.navy.camera(g.cam, 1. / 60)
 				m.hud(g.hud, g.cam)

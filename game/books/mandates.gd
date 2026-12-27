@@ -153,7 +153,7 @@ const MAP = {
 	"brundisium":
 	[
 		6,
-		"cydnus",
+		"brundisium",
 		15.,
 		"octavian",
 		"naulochus",
@@ -299,8 +299,8 @@ const MAP = {
 			"The wind turns south. Break Agrippa’s centre now or the queen’s convoy will be rammed."
 		],
 		[
-			"Берегите борт. Пробейте коридор через оба ряда и выведите флагман из пролива.",
-			"Guard your beam. Cut a lane through both lines and take the flagship out of the strait."
+			"Между линиями остались лоцманы. Сбавьте ход у плота, подберите их и выведите флагман из пролива.",
+			"Pilots are adrift between the lines. Slow down by their raft, take them aboard and get the flagship out."
 		],
 		[
 			["order", 0, 1, "Соберите охранение", "Form a screen", 1],

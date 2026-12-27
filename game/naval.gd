@@ -31,6 +31,37 @@ var lead: Node3D
 var quota := 0
 var relief := false
 var reserve := false
+var tender: Node3D
+var rescue_time := 0.
+var low_sea := false
+
+
+func awaiting_pilots() -> bool:
+	return tender != null and rescue_time < 1.
+
+
+func launch_tender(mat):
+	tender = model(RAFT, Vector3(3.2, 0, -59.), mat)
+	tender.scale = Vector3.ONE * .46
+	var pole = preload("res://art/standard.glb").instantiate()
+	tender.add_child(pole)
+	pole.scale = Vector3.ONE * 2.7
+	pole.get_child(0).material_override = mat
+
+
+func assist(dt: float):
+	if not awaiting_pilots():
+		return
+	tender.position.y = .12 * sin(clock * 2.)
+	tender.rotation.z = .054 * sin(clock * 1.63)
+	if lead.position.distance_squared_to(tender.position) < 8. * 8. and absf(speed) < 2.:
+		rescue_time = minf(1., rescue_time + dt)
+		if rescue_time >= 1.:
+			tender.hide()
+			sound.emit("board")
+			event.emit("checkpoint")
+	else:
+		rescue_time = 0.
 
 
 func sunk() -> int:
@@ -67,8 +98,8 @@ func setup(mat: ShaderMaterial):
 	var water := MeshInstance3D.new()
 	var surface := PlaneMesh.new()
 	surface.size = Vector2(350, 320)
-	surface.subdivide_width = 149
-	surface.subdivide_depth = 162
+	surface.subdivide_width = 72 if low_sea else 149
+	surface.subdivide_depth = 80 if low_sea else 162
 	water.mesh = surface
 	sea.shader = preload("res://world/sea.gdshader")
 	sea.set_shader_parameter("flow", preload("res://art/grain.png"))
@@ -110,6 +141,7 @@ func setup(mat: ShaderMaterial):
 func snapshot() -> Dictionary:
 	return {
 		"clock": clock,
+		"pilots": rescue_time,
 		"ships": vessels.map(func(v): return v.position),
 		"life": life.duplicate(),
 		"volley": volley.duplicate(),
@@ -139,7 +171,7 @@ static func valid(state: Variant) -> bool:
 				return false
 			if key == "volley" and (not n is float or not is_finite(n)):
 				return false
-	for optional in ["turn", "sprint", "clock"]:
+	for optional in ["turn", "sprint", "clock", "pilots"]:
 		if state.has(optional) and (not state[optional] is float or not is_finite(state[optional])):
 			return false
 	for key in ["angle", "speed", "rowers", "reload"]:
@@ -147,6 +179,8 @@ static func valid(state: Variant) -> bool:
 			return false
 	return (
 		state.get("command") is bool
+		and state.get("pilots", 0.) >= 0.
+		and state.get("pilots", 0.) <= 1.
 		and state.get("through") is bool
 		and state.get("hull") is int
 		and state.hull in range(1, 101)
@@ -159,6 +193,9 @@ func restore(state: Dictionary):
 	life.assign(state.life)
 	volley.assign(state.volley)
 	clock = state.get("clock", 0.)
+	rescue_time = state.get("pilots", 0.)
+	if tender:
+		tender.visible = awaiting_pilots()
 	if quota:
 		deploy()
 	for i in range(10):
@@ -360,9 +397,11 @@ func tick(dt: float):
 	if hull <= 0:
 		stopped = true
 		event.emit("lost")
-	elif lead.position.z < EXIT and sunk() >= quota:
+	elif lead.position.z < EXIT and sunk() >= quota and not awaiting_pilots():
 		stopped = true
 		event.emit("escaped")
+	elif awaiting_pilots():
+		assist(dt)
 	elif not through and lead.position.z < -54:
 		through = true
 		event.emit("checkpoint")

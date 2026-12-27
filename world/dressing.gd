@@ -16,12 +16,14 @@ func item(key: String, x: float, z: float, heading := 0., scale := 1., height :=
 	)
 
 
-func build(w):
+func build(w, bare := false):
 	if not models:
 		var setpiece = preload("res://art/dressing.glb").instantiate()
 		for item in setpiece.get_children():
 			models[item.name] = item.mesh
 		setpiece.free()
+	if bare:
+		return
 	if w.town:
 		for s in [-1, 1]:
 			for z in [-12., -3., 5.]:

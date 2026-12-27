@@ -224,7 +224,22 @@ func animate(unit, dt: float, dist: float):
 			b.x = .65 - .28 * cos(timer * 6.)
 			l.x = .32 - .35 * sin(timer * 6.)
 			body.rotation.y += .18 * sin(timer * 6.)
-		"talk", "trade", "work":
+		"work":
+			var stroke = .5 - .5 * cos(timer * 4.6)
+			a = Vector3(.34 + .68 * stroke, .08, .17)
+			e.x = .89 - .63 * stroke
+			b.x = .66
+			l.x = .67
+			body.rotation.x -= .21 + .18 * stroke
+			head.rotation.x -= .27
+		"trade":
+			var offer = smoothstep(-.4, .7, sin(timer * 2.35))
+			a = Vector3(.14 + .8 * offer, .26, .24)
+			e.x = 1.1 - .85 * offer
+			b.x = .44
+			l.x = .79
+			head.rotation.y += .16 * (1. - offer)
+		"talk":
 			a.x = .22 + .29 * sin(timer * 3.1)
 			e.x = (.92 if unit.outfit.civil else -.19) + .21 * breathing
 			body.rotation.y += .14 * sin(timer * 2)

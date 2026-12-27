@@ -72,6 +72,10 @@ func populate(m, data: Dictionary):
 		["citizen", 4, -6],
 		["baker", -6, -12]
 	]
+	if state.place in ["harbour", "petition", "brundisium", "accounts", "consuls"]:
+		formation[3] = ["delegate", -2, 1]
+		formation[4] = ["citizen", 2, -3]
+		formation[5] = ["baker", -1, -10]
 	if state.place == "causeway":
 		formation[5] = ["baker", -3, 7]
 	var identity = Relief.office(state)
@@ -118,7 +122,7 @@ func populate(m, data: Dictionary):
 	mandate.begin(m)
 	m.Market.apply(m)
 	Company.formation(m)
-	exchange = state.place in ["nile", "tarsus", "fall", "marble"]
+	exchange = state.place in ["nile", "tarsus", "fall", "marble", "brundisium", "harbour"]
 	m.world.zone.set_meta("exchange", exchange)
 	m.crowd.populate(m.world, m.world.population)
 	for job in m.Jobs.available(m.story):
@@ -233,6 +237,11 @@ func goal(m, en: bool) -> String:
 	if task[0] == "staff":
 		return text + "  ·  %d/2" % state.get("posts", []).size()
 	if task[0] == "sea":
+		if m.navy.awaiting_pilots():
+			return (
+				("Hold by the raft below 2 m/s" if en else "Держитесь у плота медленнее 2 м/с")
+				+ "  ·  %d%%" % int(m.navy.rescue_time * 100.)
+			)
 		return text + "  ·  %d/%d" % [mini(task[5], m.navy.sunk()), task[5]]
 	if task[0] == "guard":
 		text += "  ·  %d" % ceili(task[6] - state.time)

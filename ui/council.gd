@@ -32,6 +32,22 @@ static func portrait(ui, key: String):
 	mat.vertex_color_use_as_albedo = true
 	mat.emission_enabled = true
 	mat.emission = Color("483735")
+	if key in ["caesar", "octavian", "augustus"]:
+		var bust = load("res://art/" + key + "_bust.glb").instantiate()
+		v.add_child(bust)
+		bust.get_child(0).material_override = mat
+		lens.position = Vector3(-.25, .134, -.78)
+		lens.look_at(Vector3(0, .071, 0))
+		lens.fov = 25.5
+		mat.metallic = .18 if key == "augustus" else 0.
+		mat.emission = Color("2c2424")
+		var fill = DirectionalLight3D.new()
+		v.add_child(fill)
+		fill.rotation_degrees = Vector3(-25, 147, 0)
+		fill.light_color = Color("cfdfec")
+		fill.light_energy = .78
+		ui.label(data[int(ui.options.english)], 24, true, ui.GOLD)
+		return
 	var model = Node3D.new()
 	v.add_child(model)
 	Outfit.part(model, mat, "Face" + str(data[2]))

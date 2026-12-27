@@ -1,6 +1,10 @@
 extends RefCounted
 # Optional commissions use existing inhabitants or an object in a safe area.
 const LOCAL = {
+	"freight": ["brundisium", "linum"],
+	"marks": ["petition", "Tablets"],
+	"bond": ["winter", "Planks"],
+	"pilots": ["harbour", "acetum"],
 	"ration": ["nile", "far"],
 	"vineyard": ["survey", "Tablets"],
 	"wax": ["funeral", "Tablets"],
@@ -12,6 +16,10 @@ const LOCAL = {
 	"ferry": ["causeway", "Planks"]
 }
 const ROWS = {
+	"freight": [[24], Vector3(-5.9, 0, -6), Vector3(6.1, 0, -9.6), 7],
+	"marks": [[24], Vector3(-1, 0, -10), Vector3(5, 0, 5), 7],
+	"bond": [[24], Vector3(4, 0, -6), Vector3(-5, 0, 4), 7],
+	"pilots": [[24], Vector3(-5.7, 0, 4), Vector3(5.8, 0, 3), 7],
 	"ration": [[24], Vector3(-6, 0, -12), Vector3(4, 0, -6), 7],
 	"vineyard": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],
 	"wax": [[24], Vector3(-6, 0, -12), Vector3(-5, 0, 4), 7],

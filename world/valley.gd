@@ -64,17 +64,20 @@ func _ready():
 	change(false)
 
 
-func change(city: bool, fort := false, at_sea := false, capital := false, theatre := 0):
-	_load_zone(city, fort, at_sea, capital, theatre)
+func change(
+	city: bool, fort := false, at_sea := false, capital := false, theatre := 0, bare := false
+):
+	_load_zone(city, fort, at_sea, capital, theatre, bare)
 	base_sun = sun.position
 	light_energy = sun.light_energy
 	ambient_energy = env.ambient_light_energy
 	daylight_haze = env.fog_light_color
 
 
-func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: int):
+func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: int, bare: bool):
 	if (
 		zone
+		and not bare
 		and town == city
 		and siege == fort
 		and harbour == at_sea
@@ -103,7 +106,7 @@ func _load_zone(city: bool, fort: bool, at_sea: bool, capital: bool, theatre: in
 	zone = Node3D.new()
 	add_child(zone)
 	dressing = preload("res://world/dressing.gd").new()
-	dressing.build(self)
+	dressing.build(self, bare)
 	if at_sea:
 		sun.position = Vector3(-14, 18, 4)
 		sun.look_at(Vector3.ZERO)

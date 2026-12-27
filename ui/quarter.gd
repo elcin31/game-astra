@@ -2,6 +2,42 @@ extends RefCounted
 const Market = preload("res://game/market.gd")
 const Jobs = preload("res://game/errands.gd")
 const LABELS = {
+	"freight":
+	[
+		"Заплата для паруса",
+		"A patch for the sail",
+		"Хлеботорговец. У лекаря есть лён. Принесите ему отрез для нашего шкипера.",
+		"Grain merchant. Bring a bolt of linen to the physician for our master.",
+		"Лекарь передал лён на судно. В Навлохе вас ждёт запасная смена гребцов.",
+		"The physician sends the cloth aboard. A relief crew awaits at Naulochus."
+	],
+	"marks":
+	[
+		"Заём под залог",
+		"A secured loan",
+		"Писец. На краю площади лежит старая закладная. Посмотрите, не заложен ли дом дважды.",
+		"Clerk. Check the old bond across the square. Has the house been pledged twice?",
+		"Второй заём вычеркнут рукой кредитора. Хозяину вернут ключи.",
+		"The creditor has crossed out the second loan. The owner gets his keys back."
+	],
+	"bond":
+	[
+		"Клин для жернова",
+		"A wedge for the mill",
+		"Сторож. От балки у дороги отщепите клин для жернова. Без него колесо не пойдёт.",
+		"Guard. Cut a wedge from the timber by the road or the mill will not turn.",
+		"Мельница снова работает. В Брундизии будет больше полбы.",
+		"The mill turns again. Brundisium will have more spelt."
+	],
+	"pilots":
+	[
+		"Уксус для гребцов",
+		"Vinegar for the rowers",
+		"Бронник. У воды дурной привкус. Передайте кузнецу уксус для питья.",
+		"Armourer. The water tastes foul. Bring vinegar to the smith for the men’s drink.",
+		"Кузнец разлил кислое питьё по флягам гребцов.",
+		"The smith shares out the sour drink among the oarsmen."
+	],
 	"ration":
 	[
 		"Дополнительный паёк",

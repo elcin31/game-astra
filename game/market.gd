@@ -105,6 +105,10 @@ static func price(s, id: String) -> int:
 	if town(s) == "rome":
 		change += 1
 	if s.saga:
+		if town(s) == "brundisium" and id == "far" and s.saga.flags.get("miller") == 1:
+			change += 2
+		if town(s) == "brundisium" and id == "linum" and s.saga.flags.get("berth") == 0:
+			change += 1
 		if s.saga.flags.get("spring") == 0 and id in FOOD:
 			change -= 1
 		if s.saga.flags.get("exile") == 1 and town(s) == "tarsus":
@@ -132,7 +136,12 @@ static func unlocked(s, id: String) -> bool:
 
 
 static func left(s, id: String) -> int:
-	return s.cargo.stock.get(town(s) + id, 6 if id in FOOD else 1)
+	var supply = 6 if id in FOOD else 1
+	if town(s) == "brundisium" and id == "far":
+		supply = (
+			9 if s.cargo.jobs.get("bond") == 2 else (6 if s.saga.flags.get("miller") == 0 else 3)
+		)
+	return s.cargo.stock.get(town(s) + id, supply)
 
 
 static func worn(s, id: String) -> bool:

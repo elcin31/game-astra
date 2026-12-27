@@ -1,6 +1,101 @@
 extends RefCounted
 # Fictional witnesses react to reconstructed proclamations. No verbatim quotations.
 const SCENES = {
+	"harbour":
+	[
+		[
+			"Счётчик. Цезарь, я сам принимал эти амфоры. Вчера в каждой было по восемь конгиев.",
+			"Clerk. Caesar, I counted the jars myself. Yesterday each held eight congii."
+		],
+		[
+			"Водонос. Так разбейте одну. Услышите, как звенит в ней пустота.",
+			"Carrier. Break one open. Hear the sound of an empty jar."
+		],
+		[
+			"Откупщик. Мне заплатили за вывоз черепков. Я знать не знаю, куда ушла вода.",
+			"Collector. They paid me to cart off shards. I have no idea where the water went."
+		],
+		[
+			"Счётчик. Лишь на два поста хватит стражи. Кого из нас вы оставите у складов?",
+			"Clerk. The guard can cover two posts. Which of us will you leave at the stores?"
+		]
+	],
+	"petition":
+	[
+		[
+			"Писец. Цезарь, две семьи явились за одним и тем же домом. И обе с вашей печатью.",
+			"Clerk. Caesar, two families have come to claim the same house. Both bear your seal."
+		],
+		[
+			"Проситель. У моей дочери сын на руках. Кому идти в суд за младенца?",
+			"Petitioner. My daughter holds a son in her arms. Who can plead in court for a baby?"
+		],
+		[
+			"Сосед. Я служил с его отцом. Пусть покажут дощечку, на которой стёрли имя.",
+			"Neighbour. I served with his father. Show me the tablet where the name was scraped away."
+		],
+		[
+			"Писец. Тогда идёмте вместе. Я принесу список, а вы выслушаете обоих.",
+			"Clerk. Let us go together. I shall bring the roll so you can hear both claims."
+		]
+	],
+	"winter":
+	[
+		[
+			"Трибун. Октавиан, город открыл ворота. Теперь все, кто держал меч, называют себя ремесленниками.",
+			"Tribune. Octavian, the city has opened its gates. Every man who held a sword now calls himself a craftsman."
+		],
+		[
+			"Караульный. На мельнице один старик. Он даже рукоять не обхватит.",
+			"Sentry. The mill holds one old man. His hand cannot even close around a hilt."
+		],
+		[
+			"Мельник. Брат носит то же имя. За его войну я уже отдал двух сыновей.",
+			"Miller. My brother bears the same name. I have already given two sons to his war."
+		],
+		[
+			"Трибун. Свидетель ждёт у вала. Ваша воля, Октавиан. Прикажете сверить имена?",
+			"Tribune. A witness waits by the wall. Shall we compare the names, Octavian?"
+		]
+	],
+	"accounts":
+	[
+		[
+			"Писец. Август, я счёл поступления дважды. Почему в сводке на пятнадцать долей больше?",
+			"Clerk. Augustus, I added the receipts twice. Why do the accounts show fifteen extra shares?"
+		],
+		[
+			"Посыльный. Это семьи людей Вара. Каждую осень они приходят за ответом.",
+			"Messenger. They belong to the families of Varus’ men. They come every autumn for an answer."
+		],
+		[
+			"Ветеран. Я мог бы назвать их поимённо. Но я видел, как они уходили, а не как погибли.",
+			"Veteran. I can name them all. But I saw them march out. I never saw them die."
+		],
+		[
+			"Писец. Внести эти семьи в список сегодня? С вашей печатью деньги выдадут сразу.",
+			"Clerk. Shall I enter the families today? With your seal they will be paid at once."
+		]
+	],
+	"names":
+	[
+		[
+			"Трибун. Мы не увезём в Рим каждую щепку из этого леса. Выбирай, что грузить.",
+			"Tribune. We cannot take every splinter of this forest to Rome. Choose what to load."
+		],
+		[
+			"Караульный. Он третий день чистит обломок щита. На нём ни буквы.",
+			"Sentry. He has spent three days cleaning a broken shield. There is no writing on it."
+		],
+		[
+			"Ветеран. Вон три зарубки. Так мы метили щиты в нашей центурии. Дай мне воск, я покажу.",
+			"Veteran. See the three cuts? That was the mark of our century. Give me wax and I will show you."
+		],
+		[
+			"Трибун. Хорошо. Приведи его к знамени и сделай оттиск, пока не выступили.",
+			"Tribune. Very well. Take him to the standard and make an impression before we march."
+		]
+	],
 	"nile":
 	[
 		[

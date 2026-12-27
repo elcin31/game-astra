@@ -141,7 +141,12 @@ func start_fleet():
 			or (story.saga.place == "naulochus" and story.saga.flags.get("berth") == 1)
 		)
 		navy.reserve = story.saga.get("issued", false) and arc.place[3] == "agrippa"
+	if arc and story.saga.place == "naulochus" and story.cargo.jobs.get("freight") == 2:
+		navy.reserve = true
+	navy.low_sea = world.rate >= 1.5
 	navy.setup(world.land)
+	if arc and story.saga.place == "breakout":
+		navy.launch_tender(world.land)
 	world.water.append(navy.sea)
 	navy.sea.set_shader_parameter("glint", world.glint)
 	if story.fleet:
@@ -598,6 +603,15 @@ func hud(view, cam):
 		view.ammo = -1
 		view.med = 0
 		view.hints = []
+		if navy.awaiting_pilots():
+			pin(
+				view,
+				cam,
+				navy.tender.position + Vector3.UP * 4.,
+				view.GOLD,
+				"%d m" % roundi(navy.lead.position.distance_to(navy.tender.position)),
+				true
+			)
 		var aim: int = navy.target_for(navy.lead)
 		if aim >= 0:
 			pin(
@@ -696,6 +710,8 @@ func hud(view, cam):
 					true
 				)
 	else:
+		if arc and arc.task[0] == "staff":
+			return
 		pin(
 			view,
 			cam,

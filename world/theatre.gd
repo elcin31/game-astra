@@ -2,10 +2,7 @@ extends RefCounted
 
 
 static func build(w, zone: String):
-	w.change(false, false, true)
-	# Separate from the Adriatic harbour. Replace its distant cart batches.
-	for part in w.zone.get_children():
-		part.free()
+	w.change(false, false, true, false, 0, true)
 	var setpiece = load("res://art/" + zone + ".glb").instantiate()
 	w.zone.add_child(setpiece)
 	for item in setpiece.get_children():
@@ -14,7 +11,7 @@ static func build(w, zone: String):
 	for s in [-1, 1]:
 		w.box(Vector3(s * 7.82, 1., -4), Vector3(.32, 4, 32))
 		w.box(Vector3(0, 1., -4 + s * 14.12), Vector3(17, 4, .32))
-	if zone in ["alexandria", "philippi", "boarding", "cydnus"]:
+	if zone in ["alexandria", "philippi", "boarding", "cydnus", "brundisium"]:
 		var water = MeshInstance3D.new()
 		water.mesh = PlaneMesh.new()
 		water.mesh.size = Vector2(186, 174)
@@ -33,9 +30,14 @@ static func build(w, zone: String):
 			w.zone.add_child(ship)
 			for part in ship.get_children():
 				part.material_override = w.land
-	if zone in ["alexandria", "cydnus"]:
-		w.light_energy = .49
-		w.ambient_energy = .29
+	if zone in ["alexandria", "cydnus", "brundisium"]:
+		w.light_energy = .53
+		w.ambient_energy = .32
+	elif zone in ["rostra", "nola", "augusta"]:
+		w.light_energy = .56
+		w.ambient_energy = .35
+	w.sun.light_energy = w.light_energy
+	w.env.ambient_light_energy = w.ambient_energy
 	if zone == "perusia":
 		for z in [-9, 3]:
 			w.fire(Vector3(-7., 0, z))
@@ -52,13 +54,16 @@ static func build(w, zone: String):
 			w.fire(Vector3(x, 0, -15))
 	if zone == "germania":
 		woodland(w)
-	if zone in ["curia", "augusta", "nola", "alexandria", "cydnus", "rostra", "sabina"]:
+	if (
+		zone
+		in ["curia", "augusta", "nola", "alexandria", "cydnus", "brundisium", "rostra", "sabina"]
+	):
 		w.zone.set_meta("residents", true)
 	w.zone.set_meta("camp", zone in ["thapsus", "munda", "perusia", "philippi", "boarding"])
 	w.zone.set_meta("district", zone)
 	var d = w.dressing
 	d.batches.clear()
-	if zone in ["cydnus", "alexandria", "augusta", "rostra"]:
+	if zone in ["cydnus", "brundisium", "alexandria", "augusta", "rostra"]:
 		for side in [-1, 1]:
 			for z in [-11.4, 1.8]:
 				d.item("Stall", 7.44 * side, z, -side * PI / 2, .83)

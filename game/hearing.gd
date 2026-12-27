@@ -8,10 +8,14 @@ var lines = []
 var elapsed := 0.
 var previous := -1
 var dais := false
+var intimate := false
+var pier := false
 
 
 func stage(g, id: String):
-	dais = id == "procession"
+	dais = id in ["procession", "petition"]
+	intimate = id in ["accounts", "winter"]
+	pier = id in ["harbour", "names"]
 	lines = Book.SCENES[id]
 	for index in [3, 4, 5]:
 		var u = g.mission.roster[index]
@@ -51,6 +55,10 @@ func play(g, caption: Label, dt: float) -> bool:
 	var points = [Vector3(-1.3, 0, -6), Vector3(1.48, 0, -3.68), Vector3(-2.51, 0, -2.36)]
 	if dais:
 		points = [Vector3(1.28, 0, -7), Vector3(-1.85, 0, -4), Vector3(2.6, 0, -2.8)]
+	if intimate:
+		points = [Vector3(-.25, 0, -4), Vector3(-2.31, 0, -2.36), Vector3(1.38, 0, -1.75)]
+	elif pier:
+		points = [Vector3(1.8, 0, -5), Vector3(-.83, 0, -4.34), Vector3(2.58, 0, -2.36)]
 	var pace = smoothstep(.04, 2.1, elapsed)
 	points[0].z -= 2.34 * (1. - pace)
 	for i in range(3):
@@ -63,7 +71,11 @@ func play(g, caption: Label, dt: float) -> bool:
 		var walk = i == 0 and pace < 1.
 		u.velocity = step / maxf(.001, dt) if walk else Vector3.ZERO
 		u.look_angle = .12 * sin(elapsed * 1.6 + i)
-		u.activity = "" if walk else ("address" if i == k else "listen")
+		u.activity = "" if walk else (("trade" if intimate else "address") if i == k else "listen")
+		if intimate and not walk and i == 0:
+			u.face(Vector3.BACK, dt * 1.5)
+		if pier and i == 2 and beat == 0:
+			u.activity = "work"
 		u.motion.animate(u, clampf(dt, .001, .05), minf(step.length(), .11) if walk else 0.)
 		if cut:
 			u.reset_physics_interpolation()
@@ -98,6 +110,20 @@ func play(g, caption: Label, dt: float) -> bool:
 			)
 			gaze.y = 1.36
 			cam.fov = 40. + 4. * t
+	if intimate and beat in [0, 3]:
+		# The official looks directly at the seated listener across the table.
+		var gap = 2.7 - t * .85 if beat == 0 else 1.65 + t * 1.15
+		cam.position = lead.position + Vector3(-.64 + .81 * t, 1.52 + .13 * t, gap)
+		gaze.y = 1.38
+		cam.fov = 38. + 4. * t
+	elif pier and beat == 0:
+		cam.position = Vector3(-3.2 + t * 3., 2.55 - t * .85, 2. - t * 3.)
+		gaze.y = 1.21
+		cam.fov = 54. - 11. * t
+	elif pier and beat == 3:
+		cam.position = Vector3(3.9 + 1.6 * t, 1.62 + t * 2.7, -6.8 - t)
+		gaze = gaze.lerp(Vector3(1., .75, -3.3), t)
+		cam.fov = 48. + 7. * t
 	cam.look_at(gaze)
 	if cut:
 		cam.reset_physics_interpolation()
