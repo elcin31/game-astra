@@ -15,7 +15,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk, zipfile.ZipFile("android.zip","w") as 
             out.writestr(name[7:], apk.read(name))
 PY
 unzip -qo "$dest/ROMA-Windows-x64.zip" ROMA.exe
-for name in run consequences screen civic_input; do
+for name in run consequences screen civic_input naval_budget; do
     sed "s@res://tests/run.gd@$work/run.gd@g" "$project/tests/$name.gd" >"$name.gd"
 done
 test_driver() {
@@ -35,6 +35,7 @@ for pack in android.zip ROMA.exe; do
     mkdir -p "$ROMA_TEST_HOME"
     test_driver "$work/consequences"
     test_driver "$work/screen"
+    test_driver "$work/naval_budget"
     simulation_fps=30 test_driver "$work/civic_input"
     if [[ $pack == android.zip ]]; then
         test_driver "$work/run" alt

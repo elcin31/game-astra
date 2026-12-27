@@ -1,0 +1,11 @@
+test_intervals (__main__.AndroidCollection.test_intervals) ... ok
+test_metric_unavailable (__main__.AndroidCollection.test_metric_unavailable) ... ok
+test_select_only_game (__main__.AndroidCollection.test_select_only_game) ... ok
+test_sort_and_filter (__main__.AndroidCollection.test_sort_and_filter) ... ok
+test_summary (__main__.AndroidCollection.test_summary) ... ok
+test_units (__main__.AndroidCollection.test_units) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK

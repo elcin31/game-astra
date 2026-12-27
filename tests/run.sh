@@ -41,4 +41,5 @@ run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/tableaux.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/command.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/mandates.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/civic_input.gd
+run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/naval_budget.gd
 run_engine --headless -s tests/lifecycle.gd
