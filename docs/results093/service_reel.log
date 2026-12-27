@@ -1,0 +1,162 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 118 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+nile 0 talk hp 100 cinema
+nile 1 cargo hp 100 play
+nile 2 drop hp 100 play
+nile 3 guard hp 100 play
+nile 4 exit hp 58 play
+harbour 0 staff hp 100 cinema
+harbour 1 take hp 100 play
+harbour 2 talk hp 100 play
+harbour 3 exit hp 100 play
+cistern 0 field hp 100 cinema
+cistern 1 field hp 100 play
+cistern 2 field hp 100 play
+cistern 3 talk hp 100 play
+cistern 4 escort hp 100 play
+africa 0 order hp 100 cinema
+africa 1 fight hp 100 play
+africa 2 exit hp 76 play
+hispania 0 order hp 100 cinema
+hispania 1 fight hp 100 play
+hispania 2 banner hp 93 play
+hispania 3 exit hp 93 play
+survey 0 field hp 100 cinema
+survey 1 field hp 100 play
+survey 2 field hp 100 play
+survey 3 talk hp 100 play
+survey 4 field hp 100 play
+petition 0 escort hp 100 cinema
+petition 1 take hp 100 play
+petition 2 talk hp 100 play
+petition 3 staff hp 100 play
+triumph 0 talk hp 100 cinema
+triumph 1 escort hp 100 play
+triumph 2 take hp 100 play
+ides 0 take hp 100 cinema
+ides 1 take hp 100 play
+ides 2 talk hp 100 play
+funeral 0 field hp 100 cinema
+funeral 1 field hp 100 play
+funeral 2 escort hp 100 play
+funeral 3 talk hp 100 play
+will 0 cargo hp 100 cinema
+will 1 drop hp 100 play
+will 2 talk hp 100 play
+pact 0 talk hp 100 cinema
+pact 1 take hp 100 play
+pact 2 escort hp 100 play
+passage 0 field hp 100 cinema
+passage 1 field hp 100 play
+passage 2 talk hp 100 play
+passage 3 escort hp 100 play
+philippi 0 order hp 100 cinema
+philippi 1 guard hp 100 play
+philippi 2 banner hp 68 play
+philippi 3 exit hp 68 play
+tarsus 0 take hp 100 cinema
+tarsus 1 talk hp 100 play
+signals 0 field hp 100 cinema
+signals 1 order hp 100 play
+signals 2 escort hp 100 play
+perusia 0 cargo hp 100 cinema
+perusia 1 drop hp 100 play
+perusia 2 escort hp 100 play
+winter 0 take hp 100 cinema
+winter 1 escort hp 100 play
+winter 2 talk hp 100 play
+brundisium 0 talk hp 100 cinema
+brundisium 1 staff hp 100 play
+brundisium 2 exit hp 100 play
+naulochus 0 talk hp 100 cinema
+naulochus 1 sea hp 100 play
+donations 0 talk hp 100 cinema
+donations 1 exit hp 100 play
+actium 0 order hp 100 cinema
+actium 1 sea hp 100 play
+grapples 0 banner hp 100 cinema
+grapples 1 fight hp 100 play
+grapples 2 exit hp 72 play
+beach 0 field hp 100 cinema
+beach 1 field hp 100 play
+beach 2 talk hp 100 play
+beach 3 guard hp 100 play
+beach 4 escort hp 90 play
+fall 0 escort hp 100 cinema
+fall 1 talk hp 100 play
+settlement 0 talk hp 100 cinema
+settlement 1 take hp 100 play
+settlement 2 exit hp 100 play
+marble 0 take hp 100 cinema
+marble 1 talk hp 100 play
+marble 2 exit hp 100 play
+aqueduct 0 field hp 100 cinema
+aqueduct 1 field hp 100 play
+aqueduct 2 field hp 100 play
+aqueduct 3 talk hp 100 play
+saltus 0 take hp 100 cinema
+saltus 1 escape hp 100 play
+accounts 0 take hp 100 cinema
+accounts 1 talk hp 100 play
+accounts 2 staff hp 100 play
+accounts 3 exit hp 100 play
+nola 0 escort hp 100 cinema
+nola 1 talk hp 100 play
+nola 2 cargo hp 100 play
+nola 3 drop hp 100 play
+witnesses 0 field hp 100 cinema
+witnesses 1 field hp 100 play
+witnesses 2 escort hp 100 play
+witnesses 3 talk hp 100 play
+accession 0 talk hp 100 cinema
+accession 1 exit hp 100 play
+rhine 0 take hp 100 cinema
+rhine 1 fight hp 100 play
+rhine 2 banner hp 82 play
+rhine 3 exit hp 82 play
+causeway 0 field hp 100 cinema
+causeway 1 field hp 100 play
+causeway 2 field hp 100 play
+causeway 3 escort hp 100 play
+causeway 4 order hp 100 play
+names 0 escort hp 100 cinema
+names 1 field hp 100 play
+names 2 talk hp 100 play
+names 3 exit hp 100 play
+procession 0 banner hp 100 cinema
+procession 1 exit hp 100 play
+TOUR 125 tasks 26 councils ["nile", "harbour", "cistern", "africa", "hispania", "survey", "petition", "triumph", "ides", "funeral", "will", "pact", "passage", "philippi", "tarsus", "signals", "perusia", "winter", "brundisium", "naulochus", "donations", "actium", "grapples", "beach", "fall", "settlement", "marble", "aqueduct", "saltus", "accounts", "nola", "witnesses", "accession", "rhine", "causeway", "names", "procession"] 336 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 15 FPS...
+WARNING: Current available space on disk is low (599.0 MiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+REEL hits 3
+FILM 2 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /workspace/game-astra/build/reel.xLtSJk/take.avi
+517 frames at 15 FPS (movie length: 00:00:34:07), recorded in 00:14:33 (3% of real-time speed).
+CPU render time: 750.91 seconds (average: 1452.44 ms/frame)
+GPU render time: 764.75 seconds (average: 1479.21 ms/frame)
+Encoding time: 38.14 seconds (average: 73.76 ms/frame)
+--------------------------------------------------------------------------------
+codec_name=h264
+width=1280
+height=720
+duration=34.466667
+nb_frames=517
+codec_name=aac
+duration=34.466000
+nb_frames=1617
