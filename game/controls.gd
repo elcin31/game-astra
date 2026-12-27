@@ -4,6 +4,7 @@ const KEYS = {
 	KEY_V: "swap",
 	KEY_R: "pilum",
 	KEY_E: "use",
+	KEY_C: "orders",
 	KEY_SPACE: "roll",
 	KEY_F: "heavy",
 	KEY_Q: "lock",

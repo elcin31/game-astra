@@ -1,5 +1,5 @@
 extends RefCounted
-# Historical commands are played from the council. The field avatar is a fictional soldier.
+# First-person civic chapters and third-person field service share a campaign.
 const PATHS = {
 	"line": "user://roma_", "hist": "user://roma_history_", "alt": "user://roma_alternative_"
 }

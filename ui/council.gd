@@ -58,9 +58,9 @@ static func choose(g):
 	ui.label("The civil wars" if en else "Гражданские войны", 30, true, ui.GOLD)
 	ui.label(
 		(
-			"Issue orders at council. Carry them out as a soldier of the XIII."
+			"Play civic missions in first person and fight in the ranks of the XIII."
 			if en
-			else "Принимайте решения на совете. Исполняйте приказы в рядах XIII легиона."
+			else "Личные миссии от первого лица и сражения в рядах XIII легиона."
 		),
 		20
 	)

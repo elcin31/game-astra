@@ -46,7 +46,10 @@ func validate_books():
 				"map " + id
 			)
 			verify(
-				(id == "procession" and not entry[4]) or not Catalog.scene(entry[4]).is_empty(),
+				(
+					(id in ["procession", "consuls", "treaty"] and not entry[4])
+					or not Catalog.scene(entry[4]).is_empty()
+				),
 				"successor " + id
 			)
 			for step in entry[8]:

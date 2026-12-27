@@ -15,6 +15,7 @@ var options
 var page := "title"
 var panel: VBoxContainer
 var focus_button: Button
+var subjective := false
 var region := ""
 var quest := ""
 var prompt := ""
@@ -329,6 +330,13 @@ func areas() -> Dictionary:
 
 	if not sailing:
 		result.sprint = Vector3(250 * s, h - 282 * s, 34 * s)
+	if subjective and not sailing:
+		var civic = {
+			"use": result.hit, "move": result.move, "pause": result.pause, "sprint": result.sprint
+		}
+		if order:
+			civic.orders = result.orders
+		return civic
 	if quest in ["q15", "q16", "q17"]:
 		for id in ["hit", "heavy", "block", "heal", "orders", "lock"]:
 			result.erase(id)

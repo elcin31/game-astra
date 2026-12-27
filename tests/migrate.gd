@@ -28,6 +28,7 @@ func run():
 	g.set_physics_process(false)
 	g.set_process(false)
 	var m = g.mission
+	var schema = 5 if "5" in OS.get_cmdline_user_args() else 4
 	var prior = m.Campaign.new()
 	for mode in ["line", "hist", "alt"]:
 		prior.path = prior.Archive.PATHS[mode]
@@ -37,7 +38,7 @@ func run():
 		for slot in slots:
 			var id = mode + " " + str(slot)
 			var original = prior.read_slot(slot, 11)
-			verify(original.get("version") == 4, "old slot " + id)
+			verify(original.get("version") == schema, "old slot " + id)
 			if not original:
 				continue
 			g.launch(original)
@@ -73,5 +74,5 @@ func run():
 				g.launch(saved)
 				verify(m.story.path == prior.path, "restore " + id)
 	g.music.silence()
-	print("UPGRADE 0.9.1 ", checked, " FAILED ", failed)
+	print("UPGRADE ", "0.9.1 " if schema == 4 else "0.9.2 ", checked, " FAILED ", failed)
 	quit(int(failed > 0))

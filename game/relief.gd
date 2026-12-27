@@ -42,11 +42,11 @@ static func office(a) -> String:
 	match a.place:
 		"cistern", "survey", "aqueduct", "causeway":
 			return "titus"
-		"funeral", "passage", "watchfire", "asylum":
+		"urns", "funeral", "passage", "watchfire", "asylum":
 			return "severus"
-		"signals", "beach", "grapples", "naulochus", "actium":
+		"strait", "pharos", "breakout", "signals", "beach", "grapples", "naulochus", "actium":
 			return "nauta"
-		"will", "nola", "witnesses", "accession", "rhine", "procession", "saltus":
+		"names", "nola", "witnesses", "accession", "rhine", "procession", "saltus":
 			return "felix"
 	return ""
 

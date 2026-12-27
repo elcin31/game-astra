@@ -28,7 +28,7 @@ execute(){
     return "$status"
 }
 extract_pack "$dest/ROMA.apk" current.zip
-for tag in v0.2.0 v0.9.1; do
+for tag in v0.2.0 v0.9.1 v0.9.2; do
     echo "Android resources $tag -> current"
     export XDG_DATA_HOME="$work/data-$tag"
     export ROMA_TEST_HOME="$XDG_DATA_HOME"
@@ -38,7 +38,7 @@ for tag in v0.2.0 v0.9.1; do
     extract_pack old.apk old.zip
     git -C "$project" show "$tag:tests/service.gd" >service.gd
     execute old "$work/service.gd" write
-    if [[ $tag == v0.9.1 ]]; then
+    if [[ $tag != v0.2.0 ]]; then
         for mode in hist alt; do
             for driver in run tour; do
                 git -C "$project" show "$tag:tests/$driver.gd" >"$driver.gd"
@@ -51,7 +51,9 @@ for tag in v0.2.0 v0.9.1; do
     if [[ $tag == v0.2.0 ]]; then
         execute current "$project/tests/service.gd" read
     else
-        execute current "$project/tests/migrate.gd"
+        schema=4
+        if [[ $tag == v0.9.2 ]]; then schema=5; fi
+        execute current "$project/tests/migrate.gd" "$schema"
     fi
     sha256sum -c original.sums
 done

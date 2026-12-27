@@ -53,17 +53,22 @@ static func show(g, id: String):
 					state.fund + row[6] >= 0
 				)
 		"laurels":
-			ui.label("The eagle returns" if en else "Возвращение орла", 29, true)
-			(
-				ui
-				. label(
-					(
-						"From the Rubicon to the triumph of Germanicus. The Republic has given way to the Principate. Your record of service ends here."
-						if en
-						else "От Рубикона до триумфа Германика. Республика уступила место принципату. Здесь заканчивается ваша летопись службы."
+			if state.place in Book.Mandates.ENDINGS:
+				var ending = Book.Mandates.ENDINGS[state.place]
+				ui.label(ending[0][lang], 29, true)
+				ui.label(ending[1][lang])
+			else:
+				ui.label("The eagle returns" if en else "Возвращение орла", 29, true)
+				(
+					ui
+					. label(
+						(
+							"From the Rubicon to the triumph of Germanicus. The Republic has given way to the Principate. Your record of service ends here."
+							if en
+							else "От Рубикона до триумфа Германика. Республика уступила место принципату. Здесь заканчивается ваша летопись службы."
+						)
 					)
 				)
-			)
 			ui.label(
 				(
 					(

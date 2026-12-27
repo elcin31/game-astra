@@ -39,4 +39,5 @@ done
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/field.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/tableaux.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/command.gd
+run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/mandates.gd
 run_engine --headless -s tests/lifecycle.gd

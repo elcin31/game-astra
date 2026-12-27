@@ -10,6 +10,7 @@ const MODELS = {
 	"raider": preload("res://art/raider.glb")
 }
 var outfit = preload("res://characters/outfit.gd").new()
+var subjective := false
 var activity := ""
 var gesture := 0.
 var combat_ready := false
@@ -499,6 +500,10 @@ func tick(dt: float, opponents: Array, dist: float):
 	if slot == 0 and pace > .94:
 		pace = 0
 		sound.emit("board" if picture.position.y > 0 else "step")
+	if subjective:
+		elapsed = 0.
+		travel = 0.
+		return
 	if distant and distant.visible:
 		distant.position.y = picture.position.y + .017 * absf(sin(pace * 3.1))
 		elapsed = 0.

@@ -23,7 +23,7 @@ export ROMA_TEST_HOME="$XDG_DATA_HOME"
 mkdir "$XDG_DATA_HOME"
 trial run hist
 trial run alt
-for choices in 'hist watch reserve' 'alt admit water' 'alt reserve' 'alt admit reserve water'; do
+for choices in 'hist watch reserve' 'alt admit water' 'alt reserve' 'alt admit reserve water' 'alt east' 'alt admit republic'; do
     export XDG_DATA_HOME="$work/case-${choices// /-}"
     export ROMA_TEST_HOME="$XDG_DATA_HOME"
     cp -R "$work/seed" "$XDG_DATA_HOME"

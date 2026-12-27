@@ -54,6 +54,13 @@ func follow(hero, dt: float):
 	aim.x = lerp_angle(aim.x, yaw, weight)
 	aim.y = lerpf(aim.y, pitch, weight)
 	rotation = Vector3(-aim.y - combat * .069, aim.x, 0)
+	if hero.subjective:
+		position = hero.position + Vector3.UP * 1.61
+		fov = 67.
+		if not tracking:
+			reset_physics_interpolation()
+		tracking = true
+		return
 	fov = 55. + combat * 4.
 	var base: Vector3 = (
 		hero.position + Vector3.UP * (1.38 + combat * .24 + (.7 if hero.horse else 0.))

@@ -38,7 +38,7 @@ execute() {
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
     return "$status"
 }
-for f in run tour service mechanics combat helm trade commissions tableaux command stride lifecycle field; do
+for f in run tour service mechanics combat helm trade commissions tableaux command mandates stride lifecycle field; do
     sed "s@res://tests/run.gd@$work/run.gd@g" "$project/tests/$f.gd" >"$f.gd"
 done
 for pack in android.zip ROMA.exe; do
@@ -64,5 +64,6 @@ for pack in android.zip ROMA.exe; do
     execute field
     execute tableaux
     execute command
+    execute mandates
     execute lifecycle
 done

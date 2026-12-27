@@ -1,5 +1,6 @@
 extends RefCounted
 const Relief = preload("res://game/relief.gd")
+var mandate = preload("res://game/mandate.gd").new()
 var work = preload("res://game/fieldwork.gd").new()
 const Company = preload("res://game/detachment.gd")
 const Book = preload("res://game/books/catalog.gd")
@@ -26,6 +27,9 @@ static func travel(m, id: String):
 	s.stage = 24
 	s.saga.erase("done")
 	s.saga.erase("issued")
+	s.saga.erase("invoked")
+	s.saga.erase("rally")
+	s.saga.erase("posts")
 	s.saga.erase("field")
 	s.saga.erase("mistakes")
 	s.saga.erase("signals")
@@ -39,6 +43,10 @@ static func travel(m, id: String):
 		s.pila = mini(5, s.pila + 1)
 	if s.saga.flags.get("couriers") == 1 and id == "rhine":
 		s.pila = mini(5, s.pila + 1)
+	if id == "cistern" and s.saga.flags.get("dues") == 0:
+		s.bandages = mini(5, s.bandages + 1)
+	if id == "brundisium" and s.saga.flags.get("miller") == 0:
+		s.saga.fund = mini(999, s.saga.fund + 1)
 	s.fleet = {}
 	m.prepare(m.world, {"stage": 24, "session": s, "new_map": true})
 	m.checkpoint()
@@ -107,6 +115,7 @@ func populate(m, data: Dictionary):
 		m.ai.command(data.order, data.anchor)
 		for u in m.roster:
 			u.reset_physics_interpolation()
+	mandate.begin(m)
 	m.Market.apply(m)
 	Company.formation(m)
 	exchange = state.place in ["nile", "tarsus", "fall", "marble"]
@@ -144,6 +153,8 @@ func setup(m, restored := false):
 			n -= 2
 		if state.place == "philippi" and state.flags.get("exile") == 0:
 			n -= 1
+		if state.place == "rhine" and state.flags.get("widows") == 0:
+			n -= 1
 		if state.place == "rhine" and state.flags.get("stipend") == 0:
 			n -= 1
 		if state.place == "mutiny" and state.flags.get("amnesty") == 0:
@@ -174,6 +185,7 @@ func setup(m, restored := false):
 		u.activity = ""
 		u.intent = Vector3.ZERO
 	work.setup(m, self)
+	mandate.setup(m, self)
 	if task[0] in ["banner", "cargo", "take", "drop", "guard", "exit", "order"]:
 		icon = Node3D.new()
 		m.world.zone.add_child(icon)
@@ -218,6 +230,8 @@ func goal(m, en: bool) -> String:
 		return work.goal(self, en)
 	var i = 2 if task[0] in ["talk", "escort"] else 3
 	var text: String = task[i + int(en)]
+	if task[0] == "staff":
+		return text + "  ·  %d/2" % state.get("posts", []).size()
 	if task[0] == "sea":
 		return text + "  ·  %d/%d" % [mini(task[5], m.navy.sunk()), task[5]]
 	if task[0] == "guard":
@@ -229,6 +243,8 @@ func goal(m, en: bool) -> String:
 
 func objective(m) -> Vector3:
 	match task[0]:
+		"staff":
+			return mandate.staff[mandate.closest(m, self)].position
 		"field":
 			return work.objective(self)
 		"fight":
@@ -248,6 +264,8 @@ func interact(m):
 	if m.hero.position.distance_to(objective(m)) > radius:
 		return
 	match task[0]:
+		"staff":
+			mandate.send(m, self, mandate.closest(m, self))
 		"talk":
 			m.transition.emit("debate")
 		"take":
@@ -272,7 +290,9 @@ func tick(m, dt: float, cam):
 			continue
 		var opposing = m.friends if u.side < 0 else m.enemies
 		if i in [3, 4, 5]:
-			if work.patrol == u:
+			if mandate.guide(self, i - 3, dt):
+				pass
+			elif work.patrol == u:
 				u.activity = "work"
 			elif state.place == "beach" and i == 5 and state.step <= 1:
 				u.activity = "sit"
@@ -319,7 +339,7 @@ func tick(m, dt: float, cam):
 				return
 		_:
 			if d <= radius:
-				m.prompt = "talk" if task[0] == "talk" else "take"
+				m.prompt = "talk" if task[0] in ["staff", "talk"] else "take"
 			return
 	cam.locked = false
 	advance(m)
@@ -328,6 +348,8 @@ func tick(m, dt: float, cam):
 func advance(m):
 	if not active:
 		return
+	if state.step + 1 == place[8].size():
+		mandate.complete(state)
 	m.story.coins = mini(999, m.story.coins + 2)
 	if state.place == "marble" and task[0] == "take":
 		state.fund += 2

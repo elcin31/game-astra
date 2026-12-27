@@ -136,7 +136,10 @@ func start_fleet():
 	add_child(navy)
 	if arc:
 		navy.quota = arc.task[5]
-		navy.relief = story.saga.flags.get("sails") == 0
+		navy.relief = (
+			story.saga.flags.get("sails") == 0
+			or (story.saga.place == "naulochus" and story.saga.flags.get("berth") == 1)
+		)
 		navy.reserve = story.saga.get("issued", false) and arc.place[3] == "agrippa"
 	navy.setup(world.land)
 	world.water.append(navy.sea)
@@ -343,6 +346,12 @@ func act(id: String, dir: Vector3, cam):
 	if navy:
 		navy.action(id)
 		return
+	if hero.subjective:
+		if id == "use":
+			interact()
+		elif id == "orders":
+			arc.mandate.power(self, arc)
+		return
 	if hero.outfit.bow:
 		if id in ["pilum", "hit", "heavy"]:
 			var foe = ai.nearest(hero, enemies, 17.) if story.combat() else null
@@ -475,9 +484,11 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 	hero.intent = hero.intent.move_toward(
 		dir * (6.2 if hero.horse else 4.32), dt * (33. if dir.length() > .1 else 28.)
 	)
-	hero.defend(guarding and not world.rome and not hero.outfit.bow)
+	hero.defend(guarding and not hero.subjective and not world.rome and not hero.outfit.bow)
 	if hero.cooldown <= .17 and hero.evade <= 0:
-		if cam.locked or hero.block:
+		if hero.subjective:
+			hero.rotation.y = cam.yaw
+		elif cam.locked or hero.block:
 			hero.face(Vector3.FORWARD.rotated(Vector3.UP, cam.yaw), dt)
 		else:
 			hero.face(dir, dt)
@@ -578,6 +589,7 @@ func hud(view, cam):
 		var duty = arc.Relief.office(story.saga)
 		if duty:
 			view.region += "   ·   " + arc.Relief.OFFICES[duty][int(view.options.english)]
+	view.subjective = hero.subjective
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)
@@ -641,6 +653,7 @@ func hud(view, cam):
 	var p: Vector3 = objective()
 	if arc:
 		arc.work.labels(self, view, cam)
+		arc.mandate.labels(self, arc, view, cam)
 		if not story.cargo.tracking in Jobs.available(story):
 			for key in Jobs.available(story):
 				if story.cargo.jobs.get(key, 0) < 2:
@@ -686,7 +699,7 @@ func hud(view, cam):
 		pin(
 			view,
 			cam,
-			p + Vector3.UP * 2.37,
+			p + Vector3.UP * (1.55 if hero.subjective else 2.37),
 			view.GOLD,
 			("%d " % d) + view.word("meter") if d > 2 else "",
 			true
