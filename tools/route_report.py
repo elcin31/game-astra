@@ -29,7 +29,7 @@ def check(log: Path):
                 raise ValueError(line)
             count, votes, seen, checks = final.groups()
             if (int(count) != len(steps) or int(votes) != steps.count("talk")
-                    or json.loads(seen) != ids or ids[-1] != "procession"):
+                    or json.loads(seen) != ids or ids[-1] not in {"procession","treaty","consuls"}):
                 raise ValueError(f"incomplete tour {log}")
             groups.append(dict(episodes=ids, steps=len(steps), checks=int(checks), by_type=Counter(steps)))
             steps, ids = [], []
@@ -40,20 +40,29 @@ def check(log: Path):
 
 def audit(folder: Path):
     baseline, packed, variants = (check(folder / name) for name in ("run.final", "packed.log", "variants.log"))
-    if len(baseline) != 2 or packed != baseline * 2 or len(variants) != 4:
+    if len(baseline) != 2 or packed != baseline * 2 or len(variants) not in [4,6]:
         raise ValueError("Check package parity, order and number of scenarios")
     labels = ["hist", "alt", "hist-watch-reserve", "alt-admit-water", "alt-reserve", "alt-admit-reserve-water"]
+    if len(variants)==6:
+        labels += ["alt-east","alt-admit-republic"]
     results = dict(zip(labels, baseline + variants, strict=True))
     for label, route in results.items():
         e = route["episodes"]
         if ("refuge" in e) != (label.startswith("alt") and "admit" not in label):
             raise ValueError(label)
-        if ("asylum" in e) != (label.startswith("alt") and "reserve" not in label):
+        if ("asylum" in e) != (label.startswith("alt") and "reserve" not in label and label!="alt-east"):
             raise ValueError(label)
+        final = {"alt-east":"treaty","alt-admit-republic":"consuls"}.get(label,"procession")
+        if e[-1] != final:
+            raise ValueError(f"{label} ended at {e[-1]}")
+        if final != "procession":
+            if "procession" in e or "marble" in e:
+                raise ValueError(label)
+            continue
         if ("aqueduct" in e) == ("watchfire" in e):
             raise ValueError(label)
     print(json.dumps(results, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    audit(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/results092"))
+    audit(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/results093"))
