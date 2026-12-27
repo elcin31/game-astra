@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SHOT triumph_wide
+SHOT triumph_reverse
+SHOT triumph
+SHOT triumph_bust
+SHOT winter_wide
+SHOT winter_reverse
+SHOT winter
+SHOT winter_bust
+SHOT accounts_wide
+SHOT accounts_reverse
+SHOT accounts
+SHOT accounts_bust
+SHOT harbour_wide
+SHOT harbour_reverse
+SHOT harbour
+SHOT petition_wide
+SHOT petition_reverse
+SHOT petition
+SHOT brundisium
+SHOT profile1
+SHOT profile2
+SHOT profile3
+SHOT profile4
+SHOT profile0
+SHOT names_wide
+SHOT names_reverse
+SHOT names
+SHOT survey
+SHOT aqueduct
+SHOT breakout
+SHOT rescue
+SHOT treaty
+SHOT consuls
+STILLS 35 FAILED 0
