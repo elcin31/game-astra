@@ -61,6 +61,7 @@ func add_unit(kind, p, i):
 
 
 func prepare(land, data: Dictionary = {}):
+	crowd.show()
 	for u in roster:
 		remove_child(u)
 		u.queue_free()
@@ -128,6 +129,8 @@ func prepare(land, data: Dictionary = {}):
 
 
 func start_fleet():
+	# Residents are siblings of the tactical roster and the land zone.
+	crowd.hide()
 	for u in roster:
 		u.hide()
 		u.collision_layer = 0

@@ -93,6 +93,7 @@ func run():
 	m.Annals.travel(m, "breakout")
 	g.act("skip")
 	m.arc.advance(m)
+	verify(not m.crowd.is_visible_in_tree(), "no land crowd")
 	for t in range(650):
 		await physics_frame
 		var waiting = m.navy.awaiting_pilots() and m.navy.lead.position.z < -53.

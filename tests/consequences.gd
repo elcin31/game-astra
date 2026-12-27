@@ -87,6 +87,7 @@ func strait():
 	m.story.saga.flags["fleet_side"] = 1
 	await visit("breakout")
 	m.arc.advance(m)
+	expect(not m.crowd.is_visible_in_tree() and not m.crowd.residents.is_empty(), "no cast at sea")
 	var f = m.navy
 	f.lead.position = f.tender.position + Vector3.LEFT * 5.
 	f.speed = 3.
@@ -112,6 +113,10 @@ func strait():
 	expect(resume.fleet.pilots == 1., "auto rescue")
 	g.launch(resume)
 	expect(not m.navy.awaiting_pilots(), "permanent rescue")
+	expect(not m.crowd.is_visible_in_tree(), "crew hidden after loading")
+	m.arc.advance(m)
+	await physics_frame
+	expect(m.navy == null and m.crowd.is_visible_in_tree(), "restore crowd on shore")
 
 
 func run():

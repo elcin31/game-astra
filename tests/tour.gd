@@ -68,6 +68,7 @@ func run():
 			steps += 1
 			print(key, " ", a.task[0], " hp ", m.hero.hp, " ", g.hud.page)
 			prior = key
+			verify(m.crowd.is_visible_in_tree() == (m.navy == null), "crowd boundary " + key)
 			var saved = s.read_slot(0, 11)
 			verify(saved.get("saga", {}) == s.saga, "checkpoint " + key)
 			if not saved:
