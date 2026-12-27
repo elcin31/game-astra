@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<defs>
+<linearGradient id="bronze" x1="0%" y1="0%" x2="100%" y2="8%">
+<stop offset="0.000" stop-color="#8a491d"/>
+<stop offset="0.200" stop-color="#ffd677"/>
+<stop offset="0.400" stop-color="#ffecac"/>
+<stop offset="0.600" stop-color="#c87d32"/>
+<stop offset="0.800" stop-color="#975124"/>
+<stop offset="1.000" stop-color="#e3a74d"/>
+</linearGradient>
+<linearGradient id="gold" x1="0%" y1="0%" x2="32%" y2="100%">
+<stop offset="0.000" stop-color="#fff2b0"/>
+<stop offset="0.333" stop-color="#f8ce66"/>
+<stop offset="0.667" stop-color="#d88e30"/>
+<stop offset="1.000" stop-color="#77391f"/>
+</linearGradient>
+<linearGradient id="tin" x1="0%" y1="0%" x2="100%" y2="8%">
+<stop offset="0.000" stop-color="#637481"/>
+<stop offset="0.200" stop-color="#fff9e7"/>
+<stop offset="0.400" stop-color="#dfe9e6"/>
+<stop offset="0.600" stop-color="#a6bbc0"/>
+<stop offset="0.800" stop-color="#4c5c6e"/>
+<stop offset="1.000" stop-color="#929ca1"/>
+</linearGradient>
+<linearGradient id="edge" x1="0%" y1="0%" x2="100%" y2="8%">
+<stop offset="0.000" stop-color="#b4d7da"/>
+<stop offset="0.250" stop-color="#fffff8"/>
+<stop offset="0.500" stop-color="#c7d7d0"/>
+<stop offset="0.750" stop-color="#8caab1"/>
+<stop offset="1.000" stop-color="#fffbed"/>
+</linearGradient>
+<linearGradient id="iron" x1="0%" y1="0%" x2="100%" y2="8%">
+<stop offset="0.000" stop-color="#87a8b1"/>
+<stop offset="0.250" stop-color="#647f91"/>
+<stop offset="0.500" stop-color="#314452"/>
+<stop offset="0.750" stop-color="#212b38"/>
+<stop offset="1.000" stop-color="#546979"/>
+</linearGradient>
+<linearGradient id="wood" x1="0%" y1="0%" x2="100%" y2="8%">
+<stop offset="0.000" stop-color="#904819"/>
+<stop offset="0.250" stop-color="#e4aa5a"/>
+<stop offset="0.500" stop-color="#bb7137"/>
+<stop offset="0.750" stop-color="#9a4f24"/>
+<stop offset="1.000" stop-color="#6c3319"/>
+</linearGradient>
+<linearGradient id="red" x1="0%" y1="0%" x2="100%" y2="8%">
+<stop offset="0.000" stop-color="#781a21"/>
+<stop offset="0.250" stop-color="#e45641"/>
+<stop offset="0.500" stop-color="#b72827"/>
+<stop offset="0.750" stop-color="#87171e"/>
+<stop offset="1.000" stop-color="#551426"/>
+</linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(44 96 96)">
+<rect x="89" y="39" width="14" height="169" rx="2" fill="url(#wood)" stroke="#362322" stroke-width="3"/>
+<path d="M93 89 V197 M100 115 V186" fill="none" stroke="#ffe394" stroke-width="1.5"/>
+<path d="M96 -15 Q100 -3 110 19 Q131 59 104 73 H88 Q61 59 82 19 Q92 -3 96 -15 Z" fill="url(#tin)" stroke="#25212a" stroke-width="3"/>
+<path d="M96 -8 Q125 49 103 66 L96 72 Z" fill="url(#iron)"/>
+<path d="M96 -7 C80 36 74 52 88 64 L96 1 Z" fill="url(#edge)"/>
+<path d="M96 -3 L102 73 H90 Z" fill="url(#tin)" stroke="#25212a" stroke-width="1"/>
+<rect x="87" y="67" width="18" height="24" rx="2" fill="url(#iron)" stroke="#362322" stroke-width="2"/>
+<rect x="86" y="68" width="20" height="5" rx="2" fill="url(#bronze)" stroke="#362322" stroke-width="1.6"/>
+<rect x="86" y="87" width="20" height="5" rx="2" fill="url(#bronze)" stroke="#362322" stroke-width="1.6"/>
+<rect x="86" y="196" width="20" height="5" rx="2" fill="url(#bronze)" stroke="#362322" stroke-width="1.6"/>
+<ellipse cx="96" cy="79" rx="3.8" ry="3.8" fill="url(#gold)" stroke="#673820" stroke-width="1.4"/>
+<ellipse cx="95.164" cy="77.936" rx="1.52" ry="1.52" fill="#fff6d0"/>
+<rect x="87" y="101" width="18" height="6" rx="2" fill="url(#red)" stroke="#362322" stroke-width="1"/>
+<rect x="87" y="107" width="18" height="6" rx="2" fill="url(#red)" stroke="#362322" stroke-width="1"/>
+<rect x="87" y="113" width="18" height="6" rx="2" fill="url(#red)" stroke="#362322" stroke-width="1"/>
+<rect x="87" y="119" width="18" height="6" rx="2" fill="url(#red)" stroke="#362322" stroke-width="1"/>
+<rect x="87" y="125" width="18" height="6" rx="2" fill="url(#red)" stroke="#362322" stroke-width="1"/>
+<rect x="87" y="131" width="18" height="6" rx="2" fill="url(#red)" stroke="#362322" stroke-width="1"/>
+</g>
+</g>
+</svg>
