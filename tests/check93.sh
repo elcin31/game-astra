@@ -15,7 +15,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk, zipfile.ZipFile("android.zip","w") as 
             out.writestr(name[7:], apk.read(name))
 PY
 unzip -qo "$dest/ROMA-Windows-x64.zip" ROMA.exe
-for name in run consequences screen; do
+for name in run consequences screen civic_input; do
     sed "s@res://tests/run.gd@$work/run.gd@g" "$project/tests/$name.gd" >"$name.gd"
 done
 test_driver() {
@@ -24,7 +24,7 @@ test_driver() {
     echo "$pack $driver $*"
     local status=0
     godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 \
-        --fixed-fps 60 --script "$driver.gd" -- "$@" >qa.log 2>&1 || status=$?
+        --fixed-fps "${simulation_fps:-60}" --script "$driver.gd" -- "$@" >qa.log 2>&1 || status=$?
     cat qa.log
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
     return "$status"
@@ -35,6 +35,7 @@ for pack in android.zip ROMA.exe; do
     mkdir -p "$ROMA_TEST_HOME"
     test_driver "$work/consequences"
     test_driver "$work/screen"
+    simulation_fps=30 test_driver "$work/civic_input"
     if [[ $pack == android.zip ]]; then
         test_driver "$work/run" alt
         test_driver "$project/tests/tour" alt east
