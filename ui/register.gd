@@ -2,6 +2,12 @@ extends RefCounted
 const Book = preload("res://game/books/catalog.gd")
 const Council = preload("res://ui/council.gd")
 const VITA = {
+	"pompey":
+	[
+		"Гней Помпей Магн трижды был консулом. Разбит Цезарем при Фарсале в 48 году до н. э. и убит у берегов Египта. Его возвращение в Рим по нашей альтернативной ветке вымышлено.",
+		"Gnaeus Pompeius Magnus was consul three times. Defeated by Caesar at Pharsalus in 48 BC, he was killed off Egypt. His return to Rome in the alternate campaign is fictional.",
+		"Plutarch · Pompey 69–80"
+	],
 	"caesar":
 	[
 		"После победы при Фарсале Цезарь вмешался в династическую войну Птолемеев. В Риме он получил бессрочную диктатуру и был убит 15 марта 44 года до н. э.",

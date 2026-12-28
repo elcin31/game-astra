@@ -32,7 +32,7 @@ static func portrait(ui, key: String):
 	mat.vertex_color_use_as_albedo = true
 	mat.emission_enabled = true
 	mat.emission = Color("483735")
-	if key in ["caesar", "octavian", "augustus"]:
+	if key in ["caesar", "octavian", "augustus", "pompey", "agrippa", "antony", "cleopatra"]:
 		var bust = load("res://art/" + key + "_bust.glb").instantiate()
 		v.add_child(bust)
 		bust.get_child(0).material_override = mat
@@ -84,12 +84,20 @@ static func choose(g):
 		var name = "HISTORICA" if mode == "hist" else "ALTERNATIVA"
 		var p = st.path
 		st.path = Archive.PATHS[mode]
-		var has_save = not st.read_slot(0, g.mission.ROSTER_SIZE).is_empty()
+		var saved = st.read_slot(0, g.mission.ROSTER_SIZE)
 		if [1, 2, 3].any(func(i): return not st.read_slot(i, g.mission.ROSTER_SIZE).is_empty()):
 			ui.button("slots_" + mode, name + "   ·   " + ui.word("slots"))
 		st.path = p
-		if has_save:
-			ui.button("resume_" + mode, name + "   ·   " + ui.word("continue"))
+		if saved:
+			var id = saved.get("destination", saved.saga.place)
+			var loc: String = (
+				preload("res://game/books/catalog.gd").scene(id)[5][int(en)]
+				if id
+				else ui.word("q" + str(saved.stage))
+			)
+			ui.button(
+				"resume_" + mode, name + "   ·   " + ui.word("continue") + "   ·   " + loc.left(25)
+			)
 		ui.button("new_" + mode, name + "   ·   " + ui.word("start"))
 	ui.label(
 		"Each chronicle has its own slots." if en else "У каждой хроники свои ячейки сохранения.",

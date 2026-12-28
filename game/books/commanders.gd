@@ -93,8 +93,8 @@ const MAP = {
 				"field",
 				4,
 				-11,
-				"Снимите оттиск печати Помпея",
-				"Take an impression of Pompey’s seal",
+				"Скрепите показания своей печатью",
+				"Seal the testimony with your signet",
 				"writ",
 				"Tablets"
 			],
@@ -106,7 +106,7 @@ const MAP = {
 				2,
 				-8
 			],
-			["talk", 4, "Передайте слова полководца", "Deliver the general’s pledge", "clemency"],
+			["talk", 4, "Подтвердите клятву перед Сенатом", "Reaffirm your pledge to the Senate", "clemency"],
 			[
 				"field",
 				-4,
@@ -346,8 +346,8 @@ const VOTES = {
 	],
 	"clemency":
 	[
-		"Помпей обещал пощадить пленных. Распространяется ли клятва на их дома и землю?",
-		"Pompey pledged to spare his prisoners. Does his oath cover their homes and land?",
+		"Ты обещал пощадить пленных, Магн. Распространяется ли клятва на их дома и землю?",
+		"Magnus, you pledged to spare the prisoners. Does your oath cover their homes and land?",
 		["Защитить семьи от конфискаций", "Protect the families", 2, -1, 1, 1, 0],
 		["Оставить имения Сенату", "Leave the estates to the Senate", -2, 2, -1, -1, 3]
 	],

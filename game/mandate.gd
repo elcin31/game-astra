@@ -1,6 +1,7 @@
 extends RefCounted
 # In-person civic missions use a first-person camera. One persistent record per career.
 const ROLES = {
+	"capitol": "pompey",
 	"tarsus": "antony",
 	"surety": "antony",
 	"basin": "agrippa",
@@ -24,6 +25,7 @@ const ROLES = {
 const POSTS = [Vector3(5, 0, -13), Vector3(-5, 0, 3), Vector3(5, 0, 2)]
 const BADGES = [["Сенат", "Senate"], ["Народ", "People"], ["Казна", "Treasury"]]
 const SPECIAL = {
+	"pompey": ["Поручиться за пленных · казна −1, Сенат +2", "Post bail · funds −1, Senate +2"],
 	"antony":
 	["Грамота · доверие +1, быстрее вести людей", "Safe conduct · trust +1, faster escort"],
 	"agrippa": ["Вторая смена · ускорить работы", "Extra crew · faster field work"],
@@ -86,7 +88,7 @@ static func valid(a, task) -> bool:
 		return false
 	for id in career:
 		if (
-			id not in ["caesar", "octavian", "antony", "agrippa"]
+			id not in ["caesar", "octavian", "antony", "agrippa", "pompey"]
 			or not career[id] is int
 			or career[id] not in range(100)
 		):
@@ -161,6 +163,8 @@ func complete(a):
 func available(a) -> bool:
 	if not role or a.state.get("invoked", false):
 		return false
+	if role == "pompey":
+		return a.state.fund > 0 and a.state.senate <= 997
 	if role == "antony":
 		return a.state.trust < 999
 	if role == "agrippa":
@@ -176,6 +180,10 @@ func power(m, a):
 	var s = a.state
 	s.invoked = true
 	match role:
+		"pompey":
+			s.fund -= 1
+			s.senate += 2
+			staff[0].gesture_for("salute", .72)
 		"antony":
 			s.trust += 1
 			for member in staff:

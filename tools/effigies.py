@@ -39,8 +39,8 @@ def oval(x, y, z, w, d, h, shade):
 def sweep(a, b, c, r, value=.96, depth=1., power=.54):
     a,b,c = map(Vector, (a,b,c))
     prev = None
-    for j in range(13):
-        t = j/12
+    for j in range(9):
+        t = j/8
         pos = a*(1-t)**2+b*2*t*(1-t)+c*t*t
         tangent = ((b-a)*(1-t)+(c-b)*t).normalized()
         axis = tangent.cross(Vector((0,1,0))).normalized()
@@ -57,8 +57,18 @@ def bell(x, z, a, b, w, h):
 def effigy(name):
     old = name == 'caesar'
     adult = name == 'augustus'
-    length = 1.055 if old else 1.
-    breadth = .95 if old else (1.025 if adult else 1.)
+    # Distinct profile, mandible, bridge and attitude of each static portrait.
+    pompey, admiral, consul, queen = [name == key for key in
+                                        ('pompey','agrippa','antony','cleopatra')]
+    length, breadth, nose, jaw = {
+        "caesar": (1.055, .95, 119, -.03),
+        "octavian": (1., 1., 113, 0.),
+        "augustus": (1., 1.025, 113, .01),
+        "pompey": (.95, 1.085, 110, .04),
+        "agrippa": (.978, 1.05, 115, .085),
+        "antony": (1.033, 1.04, 121, .122),
+        "cleopatra": (1.02, .947, 117, -.074)
+    }[name]
     # Chin to vault: half breadth, rear, front. Flatten the facial mask.
     skull = [(0,3,68,76),(6,25,30,85),(14,39,9,92),(25,49,-18,91),
              (39,59,-40,91),(57,64,-68,88),(80,70,-89,87),(96,73,-98,88),
@@ -66,12 +76,12 @@ def effigy(name):
              (164,76,-102,84),(181,72,-94,76),(199,59,-81,59),
              (211,43,-65,39),(219,21,-40,10),(222,.2,-17,-16)]
     prev = None
-    for z in range(0,223,2):
+    for z in range(0,223,3):
         l,h = next((l,h) for l,h in zip(skull,skull[1:]) if l[0]<=z<=h[0])
         w,back,front = [p+(q-p)*(z-l[0])/(h[0]-l[0]) for p,q in zip(l[1:],h[1:])]
         points, shades_row = [], []
-        for i in range(96):
-            a = (i/96-.25)*tau
+        for i in range(64):
+            a = (i/64-.25)*tau
             x = w*cos(a)
             f = sin(a)
             y = (front+back)*.5+(front-back)*.5*(f if f<0 else f**.73)
@@ -87,17 +97,26 @@ def effigy(name):
                       +3*bell(X,z,6,18,16,8)-(3.6 if old else 1.45)*fold
                       -(9 if old else (4 if adult else 2))*bell(X,z,53,60,14,21))
                 v -= .24*eye+.14*fold+.10*bell(X,z,5,71,20,4)
-                if old:
+                if admiral:
+                    y += 6*bell(X,z,21,121+.23*X,27,6)-3.4*eye
+                    v -= .11*eye
+                elif consul:
+                    y += 4*bell(X,z,10,20,20,18)-3*fold+2.7*cheek
+                elif pompey:
+                    y += 7*bell(X,z,44,66,21,27)-2.4*fold
+                    y += 2.8*bell(X,z,5,10,19,12)
+                elif queen:
+                    y += 2*cheek-1.6*bell(X,z,45,53,18,24)
+                if old or pompey:
                     crease = bell(X,z,30,101-.12*X,17,1.8)
                     for k in range(3):
                         crease += bell(X,z,9,142+7*k+cos(X*.11),39,1.18)
                     y -= 1.2*crease
                     v -= .13*crease
-            points.append((x*breadth,y,z*length))
+            points.append((x*breadth*(1+jaw*exp(-((z-35)/31)**2)),y,z*length))
             shades_row.append(v)
         prev = row(points,prev,shades_row)
     # Inclination of bridge, columella and wings.
-    nose = 119 if old else 113
     loft([(z*length,0,y,w,d) for z,y,w,d in
           [(70,99,2,2),(75,99,8,11),(81,100,11,nose-100),(87,99,10,nose-101),
            (99,93,9,15),(111,89,8,10),(121,87,9,7),(131,85,11,4),(136,81,1,1)]])
@@ -111,7 +130,7 @@ def effigy(name):
         sweep(p(14,86,108),p(29,88,119),p(48,69,109),2.65,.85,1.4)
         sweep(p(14,86,108),p(30,88,100),p(48,69,109),2.15,.94,1.45)
         sweep(p(10,89,120),p(33,91,129),p(56,60,119),3.7,.90,1.22)
-        if adult:
+        if adult or queen:
             oval(*p(29,84.6,109),4.6,1.1,4.6,.41)
             oval(*p(29,85.4,109),2.4,.85,2.4,.19)
         sweep(p(2,98,54),p(6,94,63),p(6,95,71),1.25)
@@ -146,11 +165,35 @@ def effigy(name):
             sweep((s*(x-26),y-13,207*length),(s*(x+11),y,175*length),
                   (s*(x-3),y+9,(119-abs(j-3)*6)*length),7 if old else 13,
                   hair+.016*(j%3),1.5)
-    for j in range(-5,6):
+    # Pompey's raised forelock; Agrippa's low cropped locks; waved temple
+    # curls and pronounced bridge for Antonius. A separately lofted royal band.
+    if queen:
+        oval(0,-95,131,45,39,40,.72)
+        for j in range(-6,7):
+            x=j*11
+            sweep((x,78-.006*x*x,155),(x*1.14,25,268-.009*x*x),
+                  (x*.36,-121,153),10,.69+.019*(j%3),1.25)
+        loft([(141,0,-10,78,100),(144,0,-10,82,102),
+              (154,0,-10,82,102),(158,0,-10,78,100)],1.,48)
+        for sign in (-1,1):
+            oval(sign*75,12,65,4,4,9,.99)
+    for j in ([] if queen else range(-5,6)):
         x=j*11
         y=86-.007*x*x
         z=(205-.004*x*x) if old else (151+.003*x*x+5*sin(j*4)+(0 if adult else 6*cos(j*.7)))
         slide=(-1 if j in [-1,0,3,4,5] else 1)*(10 if adult else 6) if not old else -14
+        if pompey:
+            slide = -15 if j<0 else 15
+            z += 13 + 19*exp(-.38*j*j)
+            sweep((x+slide,y,z-15),(x-2*slide,119-.009*x*x,222),
+                  (x+slide,38,195),9,.8,1.56)
+        if admiral:
+            slide = j*.8
+            z -= 11
+        if consul:
+            slide = 11*cos(j*2.7)
+            z += 7
+            oval(x,y+1,z+9,11,11,10,.81)
         sweep((x*.63,-17,220*length),(x-slide,(62 if old else 86)-.007*x*x,218*length),
               (x+slide,y- (28 if old else 0),z*length),4 if old else 12,
               hair+.02*(j%4),1.32)
@@ -166,10 +209,17 @@ def effigy(name):
     bm.free()
     for f in obj.polygons:
         f.use_smooth=True
+    # Council portraits occupy a 244x178 viewport once per debate.
+    # Preserve the vertex tint and smooth normals when collapsing topology.
     attr=obj.color_attributes.new(name="Stone",type="BYTE_COLOR",domain="POINT")
     base = (.83,.72,.54) if not adult else (.52,.36,.19)
     attr.data.foreach_set("color",[c for v in shades for c in (*[k*v*v for k in base],1.)])
-    bpy.context.collection.objects.link(bpy.data.objects.new(name,obj))
+    bust = bpy.data.objects.new(name,obj)
+    bpy.context.collection.objects.link(bust)
+    bpy.context.view_layer.objects.active = bust
+    dec=bust.modifiers.new("Mobile", "DECIMATE")
+    dec.ratio = .45
+    bpy.ops.object.modifier_apply(modifier=dec.name)
     verts.clear()
     shades.clear()
     faces.clear()
@@ -178,5 +228,5 @@ def effigy(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-for key in ('caesar','octavian','augustus'):
+for key in ('caesar','octavian','augustus','pompey','agrippa','antony','cleopatra'):
     effigy(key)

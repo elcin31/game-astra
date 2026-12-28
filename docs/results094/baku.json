@@ -1,0 +1,61 @@
+{
+  "blender_version": "5.3.0",
+  "protocol": 6,
+  "pong": true,
+  "clean_park": {
+    "commit_time": "1797552896",
+    "format": 1,
+    "version": "0.7.5"
+  },
+  "meshes": [
+    {
+      "animated": false,
+      "faces": 11441,
+      "name": "caesar",
+      "skinned": false,
+      "vertices": 6026
+    },
+    {
+      "animated": false,
+      "faces": 12075,
+      "name": "octavian",
+      "skinned": false,
+      "vertices": 6403
+    },
+    {
+      "animated": false,
+      "faces": 12652,
+      "name": "augustus",
+      "skinned": false,
+      "vertices": 6705
+    },
+    {
+      "animated": false,
+      "faces": 12709,
+      "name": "pompey",
+      "skinned": false,
+      "vertices": 6739
+    },
+    {
+      "animated": false,
+      "faces": 12075,
+      "name": "agrippa",
+      "skinned": false,
+      "vertices": 6401
+    },
+    {
+      "animated": false,
+      "faces": 13660,
+      "name": "antony",
+      "skinned": false,
+      "vertices": 7217
+    },
+    {
+      "animated": false,
+      "faces": 12694,
+      "name": "cleopatra",
+      "skinned": false,
+      "vertices": 6756
+    }
+  ]
+}
