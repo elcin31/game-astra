@@ -29,7 +29,7 @@ package: name='org.gameastra.roma' versionCode='13' versionName='0.9.4' platform
 native-code: 'arm64-v8a'
 Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
 current
-5ffc667189ee1e0204e9e7b5581c8a7150bff63031747ac9cc9d90704be6619e
+e58a07cd6dcb154855e770fa062e72ffcf96203d7bae140e8f52761f05991a79
 warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
 package: name='org.gameastra.roma' versionCode='14' versionName='0.9.5' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 native-code: 'arm64-v8a'

@@ -30,17 +30,25 @@ func run():
 	g.options.touch = true
 	g.launch()
 	var m = g.mission
-	m.story.saga = m.story.Archive.begin("hist")
-	m.story.path = m.story.Archive.PATHS.hist
 	for en in [false, true]:
 		g.options.english = en
 		for px in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(960, 540)]:
 			root.size = px
 			await process_frame
 			for id in Scenes:
+				# The Pompeian ending is reachable only from the alternative ford.
+				var mode := "alt" if id == "capitol" else "hist"
+				m.story.saga = m.story.Archive.begin(mode)
+				m.story.path = m.story.Archive.PATHS[mode]
+				if id == "capitol":
+					m.story.saga.flags["ford"] = 0
 				m.Annals.travel(m, id)
 				for k in range(4):
 					await bounds("cinema")
+					if g.hud.page != "cinema" or not is_instance_valid(g.director.caption):
+						printerr("FAIL missing subtitle ", id, " beat ", k, " page ", g.hud.page)
+						quit(1)
+						return
 					expect(g.director.caption.text == Scenes[id][k][int(en)], "subtitle " + id)
 					g.director.tick(g, 4.701)
 				expect(g.hud.page == "play", "release")

@@ -18,5 +18,5 @@ for mode in hist alt; do
 done
 find "$XDG_DATA_HOME" -type f -name 'roma_*' -exec sha256sum {} + > "$dest/original.sums"
 test -s "$dest/original.sums"
-godot --headless --fixed-fps 60 -s tests/migrate.gd
+godot --headless --fixed-fps 60 -s tests/migrate.gd -- 4
 sha256sum -c "$dest/original.sums"

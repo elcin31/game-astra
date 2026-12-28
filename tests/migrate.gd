@@ -74,5 +74,5 @@ func run():
 				g.launch(saved)
 				verify(m.story.path == prior.path, "restore " + id)
 	g.music.silence()
-	print("UPGRADE ", "0.9.%d " % (schema - 3), checked, " FAILED ", failed)
+	print("UPGRADE schema ", schema, " checks ", checked, " FAILED ", failed)
 	quit(int(failed > 0))

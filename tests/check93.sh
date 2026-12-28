@@ -23,7 +23,7 @@ test_driver() {
     shift
     echo "$pack $driver $*"
     local status=0
-    godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 \
+    timeout 600 godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 \
         --fixed-fps "${simulation_fps:-60}" --script "$driver.gd" -- "$@" >qa.log 2>&1 || status=$?
     cat qa.log
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
