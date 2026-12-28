@@ -247,5 +247,157 @@ const SCENES = {
 			"Глашатай. Дорогу орлу! До храма его пронесут те, кто прошёл за Рейн.",
 			"Herald. Make way for the eagle. Those who crossed the Rhine shall carry it to the temple."
 		]
+	],
+	"will":
+	[
+		[
+			"Хранитель. Сад за Тибром завещан народу. Каменщик уже выламывает в стене проход.",
+			"Keeper. The gardens across the Tiber were left to the people. A mason is cutting a gate in the wall."
+		],
+		[
+			"Ветеран. А триста сестерциев каждому? Хлебник согласен ждать до нон. Потом придёт за жерновом.",
+			"Veteran. What about the three hundred sesterces each? The baker will wait until the Nones. Then he takes my millstone."
+		],
+		[
+			"Писец. В сундуке завещание. Чтобы исполнить его, наследнику придётся продать собственную землю.",
+			"Scribe. The will is in the chest. To honour it, the heir may have to sell his own land."
+		],
+		[
+			"Хранитель. Гай, отнеси ларец к свидетелям. За дверью уже спорят, кто первым назовёт тебя Цезарем.",
+			"Keeper. Gaius, take the chest to the witnesses. Outside they already argue over who gets to call you Caesar first."
+		]
+	],
+	"capitol":
+	[
+		[
+			"Пленный. Помпей, я привёл к тебе сына. Под Фарсалом он стоял напротив меня, под орлом Цезаря.",
+			"Prisoner. Pompey, I brought my son. At Pharsalus he stood across from me under Caesar’s eagle."
+		],
+		[
+			"Сенатор. Ты поручишься за него домом. Кто поручится за всю когорту?",
+			"Senator. You can pledge your house for him. Who can stand surety for a whole cohort?"
+		],
+		[
+			"Свидетель. У брода они сложили оружие, услышав твоё слово. Я держал узду твоего коня.",
+			"Witness. They laid down their arms at the ford on your word. I was holding your horse."
+		],
+		[
+			"Пленный. Дай мне копию клятвы с твоей печатью. До утра стража трижды сменится.",
+			"Prisoner. Give me a copy of the oath with your seal. The guard will change three times before dawn."
+		]
+	],
+	"surety":
+	[
+		[
+			"Писец. У капитана в залоге были парус и два каната. Смотри, как светел воск над этой строкой.",
+			"Clerk. The captain pledged a sail and two ropes. See how pale the wax is over that line."
+		],
+		[
+			"Гребец. Теперь там имя моего брата. Он уже третий день спит под скамьёй, чтобы его не нашли.",
+			"Oarsman. It has my brother’s name now. He’s slept under the bench for three days to avoid them."
+		],
+		[
+			"Заимодавец. Пусть Антоний забирает снасти. Спросите у кормчего, как он выйдет из гавани.",
+			"Creditor. Let Antony take the rigging. Ask the helmsman how he plans to leave port."
+		],
+		[
+			"Писец. У печатника хранится вторая запись. Проводите туда гребца, пока наш судья ещё на берегу.",
+			"Clerk. The keeper of the seal has a second copy. Walk the oarsman there while our judge is still ashore."
+		]
+	],
+	"brundisium":
+	[
+		[
+			"Привратник. Сверху я узнал походку брата. Он в войске Антония. Мать думает, что мы оба в Галлии.",
+			"Gatekeeper. From the wall I knew my brother by his walk. He serves Antony. Mother thinks we are both in Gaul."
+		],
+		[
+			"Пекарь. Дайте мне открыть ворота на ширину телеги. К вечеру два войска будут есть из одной печи.",
+			"Baker. Let me open the gates one cart wide. By evening one oven will feed both armies."
+		],
+		[
+			"Лоцман. Я могу впустить в гавань только одну вереницу судов. Другим до утра стоять на якоре.",
+			"Pilot. I can guide one line of ships through the harbour. The rest must ride at anchor till morning."
+		],
+		[
+			"Привратник. Октавиан, назови первый груз. Я вывешу знак на башне, а брат передаст ответ.",
+			"Gatekeeper. Octavian, name the first cargo. I’ll hang the signal on the tower. My brother will send the reply."
+		]
+	],
+	"basin":
+	[
+		[
+			"Кормчий. Агриппа, вчера на рассвете я провёл лодку тем проходом. В полдень её пришлось тащить волоком.",
+			"Helmsman. Agrippa, at dawn yesterday I took a boat through that channel. At noon I had to drag her back."
+		],
+		[
+			"Мерщик. Линь соскочил с ворота. Когда я достал груз, в углублении был серый песок.",
+			"Surveyor. The line slipped off the drum. When I recovered the lead, its hollow was full of grey sand."
+		],
+		[
+			"Плотник. На мели у меня ещё два целых весла. За новым килем придётся идти в лес.",
+			"Shipwright. I have two sound oars left on the bank. For a new keel we would have to go to the forest."
+		],
+		[
+			"Кормчий. Поднимите лот и промерьте три места. По первому знаку я поведу туда учебные суда.",
+			"Helmsman. Raise the lead and sound three places. At your signal I’ll take the training ships through."
+		]
+	],
+	"harpax":
+	[
+		[
+			"Плотник. Железо держит. Вчера у меня под ногами вырвало доску вместе с кольцом.",
+			"Shipwright. The iron held. Yesterday the plank under my feet tore away with the ring."
+		],
+		[
+			"Кормчий. Если нас потянет бортом, первая же волна захлестнёт нижний ряд.",
+			"Helmsman. If we are pulled broadside, the first wave will swamp the lower bank."
+		],
+		[
+			"Гребец. Дайте нам канат подлиннее. Успеем убрать вёсла, пока крюк в полёте.",
+			"Rower. Give us a longer rope. We can ship the oars while the hook is in the air."
+		],
+		[
+			"Плотник. Агриппа, сначала укрепим настил. Ворот потянет мишень, когда дадите знак.",
+			"Shipwright. Agrippa, brace the deck first. The winch can draw in the target on your signal."
+		]
+	],
+	"marble":
+	[
+		[
+			"Подрядчик. Мрамор привезён, Август. На новом форуме даже мальчишки знают имена полководцев.",
+			"Builder. The marble arrived, Augustus. Even the boys know the generals’ names in the new forum."
+		],
+		[
+			"Водонос. Они читают надписи, пока стоят с кувшинами. Из четырёх фонтанов воду дают два.",
+			"Carrier. They read while they queue with their jars. Only two of the four fountains run."
+		],
+		[
+			"Сосед. А у нас вчера горела лавка. Я бегал к реке, пока хозяин ломал крышу.",
+			"Neighbour. A shop burned in our street yesterday. I ran to the river while the owner tore off the roof."
+		],
+		[
+			"Подрядчик. Счета открыты. Вот плата за камень. А эту строку велел оставить пустой смотритель.",
+			"Builder. My accounts are open. Here is the price of stone. The overseer told me to leave this line blank."
+		]
+	],
+	"nola":
+	[
+		[
+			"Домоправитель. Ливия велела оседлать двух коней. Второй всадник повезёт копию письма.",
+			"Steward. Livia ordered two horses saddled. A second rider will carry a copy of the letter."
+		],
+		[
+			"Гонец. У ворот ждут люди из города. С утра они спрашивают, выходил ли Август в сад.",
+			"Messenger. Men from town wait by the gate. All morning they have asked if Augustus walked in the garden."
+		],
+		[
+			"Свидетель. Я видел его перстень в руках писца. Больше я под присягой ничего не скажу.",
+			"Witness. I saw his signet in the scribe’s hands. I will swear to nothing more."
+		],
+		[
+			"Домоправитель. Проведите гонца мимо толпы. Никто не должен сломать печать в дороге.",
+			"Steward. Get the messenger past the crowd. No one must break the seal on the road."
+		]
 	]
 }

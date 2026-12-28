@@ -291,8 +291,33 @@ func animate(unit, dt: float, dist: float):
 		e.x = .21 + .08 * breathing
 		l.x = .15
 	body.rotation.x -= .37 * effort_weight
-	head.rotation.x += .12 * effort_weight
+	head.rotation.x += k * .12 * effort_weight
 	match unit.activity:
+		"scribe":
+			# Forearm cradles a wax tablet. The stylus advances then returns
+			# for a new line. The head follows the tip at a slower cadence.
+			var line = fmod(timer * .72, 1.)
+			var stroke = smoothstep(.02, .87, line) - smoothstep(.87, 1., line)
+			a = Vector3(.55 + .07 * sin(timer * 16.), .44 - .41 * stroke, .14)
+			e = Vector3(.72 + .08 * sin(timer * 9.), .27, -.38)
+			b = Vector3(.48, -.21, -.13)
+			l = Vector3(1., -.26, .21)
+			body.rotation.x -= .12
+			head.rotation.x -= .28 * k
+			head.rotation.y += (.12 - .24 * stroke) * k
+		"oath":
+			a = Vector3(1.09 + .04 * breathing, -.25, .48)
+			e = Vector3(1.26, -.17, -.22)
+			l.x = .55
+			head.rotation.x += .076 * k
+		"point":
+			var indicate := .5 - .5 * cos(timer * 2.32)
+			a = Vector3(1.14 + .3 * indicate, -.22, .26)
+			e.x = .17 - .11 * indicate
+			b.x = .36
+			l.x = .28
+			body.rotation.y -= .26 * indicate
+			head.rotation.y -= .19 * k
 		"address":
 			var phrase = .5 - .5 * cos(timer * 3.1)
 			a = Vector3(.32 + .45 * phrase, .12 - .46 * phrase, .25 + .29 * phrase)
@@ -300,11 +325,11 @@ func animate(unit, dt: float, dist: float):
 			b.x = .21 + .18 * phrase
 			l.x = .64 - .22 * phrase
 			body.rotation.y += .14 * sin(timer * 1.7)
-			head.rotation.x += .07 * sin(timer * 3.3)
+			head.rotation.x += k * .07 * sin(timer * 3.3)
 		"listen":
 			e.x = .89
 			a.x = .24
-			head.rotation.x += .07 * sin(timer * 3.) * maxf(0., cos(timer * .91))
+			head.rotation.x += k * .07 * sin(timer * 3.) * maxf(0., cos(timer * .91))
 		"kneel":
 			a.x = .83 + .25 * sin(timer * 6.)
 			e.x = .25
@@ -322,14 +347,14 @@ func animate(unit, dt: float, dist: float):
 			b.x = .66
 			l.x = .67
 			body.rotation.x -= .21 + .18 * stroke
-			head.rotation.x -= .27
+			head.rotation.x -= k * .27
 		"trade":
 			var offer = smoothstep(-.4, .7, sin(timer * 2.35))
 			a = Vector3(.14 + .8 * offer, .26, .24)
 			e.x = 1.1 - .85 * offer
 			b.x = .44
 			l.x = .79
-			head.rotation.y += .16 * (1. - offer)
+			head.rotation.y += k * .16 * (1. - offer)
 		"talk":
 			a.x = .22 + .29 * sin(timer * 3.1)
 			e.x = (.92 if unit.outfit.civil else -.19) + .21 * breathing
@@ -401,7 +426,7 @@ func animate(unit, dt: float, dist: float):
 		hips.position.x += side * .055 * check_step
 		hips.rotation.y -= side * .115 * follow * strength
 		body.rotation.z -= side * .073 * follow
-		head.rotation.y += side * .18 * follow
+		head.rotation.y += k * side * .18 * follow
 		legs[0][1].rotation.x -= .115 * check_step
 		legs[0][2].rotation.x += .115 * check_step
 		if blade_attack:

@@ -1,6 +1,6 @@
 extends Skeleton3D
-# Combine the fixed armour and limbs of each reusable body. Vertices are
-# authored in joint space, so bind transforms in this skin are identity.
+# Combine the fixed armour and limbs of each reusable body. Work in a common
+# rest space so the seams of adjoining limbs can share influences.
 static var skins: Dictionary = {}
 var joints: Array[Node3D] = []
 var avatar := MeshInstance3D.new()
@@ -9,6 +9,7 @@ var avatar := MeshInstance3D.new()
 func assemble(model: Node3D, parts: Array[Node], material: Material, kind: String):
 	var joint_for: Dictionary = {}
 	var source: Array = []
+	var rest: Array[Transform3D] = []
 	for part in parts:
 		if part.name == "Cloak":
 			continue
@@ -16,27 +17,29 @@ func assemble(model: Node3D, parts: Array[Node], material: Material, kind: Strin
 		add_bone(part.name)
 		if joint_for.has(part.get_parent()):
 			set_bone_parent(idx, joint_for[part.get_parent()])
+		var parent := get_bone_parent(idx)
+		rest.append(part.transform if parent < 0 else rest[parent] * part.transform)
 		joint_for[part] = idx
 		joints.append(part)
 		set_bone_rest(idx, part.transform)
 		source.append(part.mesh)
 		part.mesh = null
 	if not skins.has(kind):
-		skins[kind] = bake(source)
+		skins[kind] = bake(source, rest)
 	model.add_child(self)
 	avatar.mesh = skins[kind]
 	avatar.material_override = material
 	avatar.custom_aabb = AABB(Vector3(-1.35, -.3, -1.45), Vector3(2.7, 2.7, 2.9))
 	var skin := Skin.new()
 	for i in range(joints.size()):
-		skin.add_bind(i, Transform3D.IDENTITY)
+		skin.add_bind(i, rest[i].affine_inverse())
 	avatar.skin = skin
 	add_child(avatar)
 	avatar.skeleton = NodePath("..")
 	sync()
 
 
-func bake(source: Array) -> ArrayMesh:
+func bake(source: Array, rest: Array[Transform3D]) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	var bones := PackedInt32Array()
 	var weights := PackedFloat32Array()
@@ -46,10 +49,34 @@ func bake(source: Array) -> ArrayMesh:
 		var start := bones.size()
 		bones.resize(start + 4 * count)
 		weights.resize(bones.size())
-		for j in range(start, bones.size(), 4):
+		var peer := -1
+		var pivot := Vector3.ZERO
+		var label := String(get_bone_name(i)).left(-1)
+		# Only blend the elbow and knee rings. Sword grip, wrist guards,
+		# boots, armour and carried items must retain a rigid transform.
+		if label in ["Shin", "Hand"]:
+			peer = get_bone_parent(i)
+			pivot = rest[i].origin
+		elif label in ["Thigh", "Arm"]:
+			peer = get_bone_children(i)[0]
+			pivot = rest[peer].origin
+		var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var knee := label in ["Thigh", "Shin"]
+		for n in range(count):
+			var j := start + n * 4
 			bones[j] = i
 			weights[j] = 1.
-		surface.append_from(mesh, 0, Transform3D.IDENTITY)
+			if peer < 0:
+				continue
+			var radius := (rest[i] * verts[n]).distance_to(pivot)
+			var influence := (
+				.5 * (1. - smoothstep(.079 if knee else .067, .126 if knee else .096, radius))
+			)
+			if influence > 0.:
+				bones[j + 1] = peer
+				weights[j] -= influence
+				weights[j + 1] = influence
+		surface.append_from(mesh, 0, rest[i])
 	var arrays = surface.commit_to_arrays()
 	arrays[Mesh.ARRAY_BONES] = bones
 	arrays[Mesh.ARRAY_WEIGHTS] = weights

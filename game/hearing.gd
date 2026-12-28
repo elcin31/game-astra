@@ -10,6 +10,22 @@ var previous := -1
 var dais := false
 var intimate := false
 var pier := false
+var exhibition: Node3D
+var corner := Vector3.ZERO
+var extras_time := 0.
+var audience := []
+var action: Array = []
+# An object at the centre of a dispute determines blocking and the opening shot.
+const BUSINESS = {
+	"capitol": ["Tablets", "oath", "address", "point", "oath"],
+	"will": ["Crate", "point", "address", "scribe", "oath"],
+	"surety": ["Tablets", "scribe", "point", "address", "point"],
+	"brundisium": ["Planks", "point", "address", "point", "oath"],
+	"basin": ["Groma", "point", "oath", "address", "point"],
+	"harpax": ["Windlass", "work", "point", "address", "oath"],
+	"marble": ["Pail", "address", "point", "oath", "scribe"],
+	"nola": ["Tablets", "scribe", "address", "oath", "point"],
+}
 
 
 func stage(g, id: String):
@@ -17,6 +33,12 @@ func stage(g, id: String):
 	intimate = id in ["accounts", "winter"]
 	pier = id in ["harbour", "names"]
 	lines = Book.SCENES[id]
+	action = BUSINESS.get(id, [])
+	if action:
+		var w = g.mission.world
+		corner = Vector3(.14, 0, -4.96)
+		exhibition = g.mission.arc.work.item(w.zone, action[0], corner, w, .98)
+		exhibition.rotation.y = -.34
 	for index in [3, 4, 5]:
 		var u = g.mission.roster[index]
 		cast.append(u)
@@ -35,6 +57,7 @@ func stage(g, id: String):
 		u.outfit.lod(0.)
 		u.activity = "rest"
 	for u in g.mission.crowd.residents:
+		audience.append([u.rotation, u.activity])
 		u.face(Vector3(0, 0, -5) - u.position, 1.)
 
 
@@ -59,11 +82,13 @@ func play(g, caption: Label, dt: float) -> bool:
 		points = [Vector3(-.25, 0, -4), Vector3(-2.31, 0, -2.36), Vector3(1.38, 0, -1.75)]
 	elif pier:
 		points = [Vector3(1.8, 0, -5), Vector3(-.83, 0, -4.34), Vector3(2.58, 0, -2.36)]
+	if action:
+		points = [Vector3(-.72, 0, -5.7), Vector3(1.48, 0, -3.72), Vector3(-2.51, 0, -2.96)]
 	var pace = smoothstep(.04, 2.1, elapsed)
 	points[0].z -= 2.34 * (1. - pace)
 	for i in range(3):
 		var u = cast[i]
-		var step: Vector3 = points[i] - u.position
+		var step: Vector3 = points[i] - u.position if dt > 0 else Vector3.ZERO
 		u.position = points[i]
 		var focus = points[0 if i > 0 else (2 if beat == 2 else 1)]
 		var facing: Vector3 = focus - u.position
@@ -72,6 +97,11 @@ func play(g, caption: Label, dt: float) -> bool:
 		u.velocity = step / maxf(.001, dt) if walk else Vector3.ZERO
 		u.look_angle = .12 * sin(elapsed * 1.6 + i)
 		u.activity = "" if walk else (("trade" if intimate else "address") if i == k else "listen")
+		if action and not walk:
+			if i == k:
+				u.activity = action[beat + 1]
+			if u.activity in ["scribe", "point", "work"]:
+				u.face(corner - u.position, dt)
 		if intimate and not walk and i == 0:
 			u.face(Vector3.BACK, dt * 1.5)
 		if pier and i == 2 and beat == 0:
@@ -79,9 +109,13 @@ func play(g, caption: Label, dt: float) -> bool:
 		u.motion.animate(u, clampf(dt, .001, .05), minf(step.length(), .11) if walk else 0.)
 		if cut:
 			u.reset_physics_interpolation()
-	for u in g.mission.crowd.residents:
-		u.activity = "salute" if dais and beat == 3 else "listen"
-		u.motion.animate(u, clampf(dt, .001, .05), 0.)
+	extras_time += dt
+	if cut or extras_time >= .083 * g.mission.world.rate:
+		for u in g.mission.crowd.residents:
+			if u.picture.is_visible_in_tree():
+				u.activity = "salute" if dais and beat == 3 else "listen"
+				u.motion.animate(u, clampf(extras_time, .001, .18), 0.)
+		extras_time = 0.
 	var cam = g.cam
 	var gaze: Vector3 = lead.position + Vector3.UP * 1.25
 	match beat:
@@ -124,6 +158,15 @@ func play(g, caption: Label, dt: float) -> bool:
 		cam.position = Vector3(3.9 + 1.6 * t, 1.62 + t * 2.7, -6.8 - t)
 		gaze = gaze.lerp(Vector3(1., .75, -3.3), t)
 		cam.fov = 48. + 7. * t
+	if action and beat == 0:
+		# Begin at the evidence. Rack up to the arriving witness.
+		cam.position = corner + Vector3(.57 + t * 1.24, 1.43 + .74 * t, 1.45 + t * .91)
+		gaze = (corner + Vector3.UP * .68).lerp(gaze, smoothstep(.02, .87, t))
+		cam.fov = 49. + 6. * sin(PI * t)
+	elif action and beat == 3:
+		cam.position = Vector3(1.21 - t * 2.16, 1.53 + 2.1 * t, -3.23 + t * 4.12)
+		gaze = gaze.lerp(corner + Vector3.UP * .86, t)
+		cam.fov = 37. + 18. * t
 	cam.look_at(gaze)
 	if cut:
 		cam.reset_physics_interpolation()
@@ -142,6 +185,12 @@ func restore(g):
 		u.look_angle = old[5]
 		u.motion.animate(u, .016, 0.)
 		u.reset_physics_interpolation()
-	for u in g.mission.crowd.residents:
-		u.activity = ""
+	if is_instance_valid(exhibition):
+		exhibition.hide()
+		exhibition.queue_free()
+	for i in range(g.mission.crowd.residents.size()):
+		var u = g.mission.crowd.residents[i]
+		if i < audience.size():
+			u.rotation = audience[i][0]
+			u.activity = audience[i][1]
 		u.brain_at = 0.

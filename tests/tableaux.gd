@@ -15,12 +15,20 @@ func run():
 	for id in Scenes:
 		var baseline
 		for fast in [false, true]:
-			m.story.saga = m.story.Archive.begin("hist")
+			var mode := "alt" if id == "capitol" else "hist"
+			m.story.saga = m.story.Archive.begin(mode)
+			m.story.path = m.story.Archive.PATHS[mode]
+			if id == "capitol":
+				m.story.saga.flags["ford"] = 0
 			g.options.english = fast
 			var money = m.story.coins
 			m.Annals.travel(m, id)
 			var shot = g.director
 			var session = shot.session
+			if not session:
+				printerr("FAIL hearing ", id, " HUD ", g.hud.page, " ", m.story.saga)
+				quit(1)
+				return
 			expect(g.hud.page == "cinema" and session != null, id + " stage")
 			var camera = shot.saved
 			var lens = shot.original_fov
@@ -55,6 +63,7 @@ func run():
 			await physics_frame
 		print("SCENE ", id, " complete and skipped")
 	m.story.saga = m.story.Archive.begin("hist")
+	m.story.path = m.story.Archive.PATHS.hist
 	for key in Jobs.LOCAL:
 		var place = Jobs.LOCAL[key][0]
 		m.Annals.travel(m, place)
