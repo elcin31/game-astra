@@ -14,7 +14,12 @@ with zipfile.ZipFile(sys.argv[1]) as apk,zipfile.ZipFile(sys.argv[2],"w") as out
 PY
 export XDG_DATA_HOME="$work/data"
 mkdir -p "$XDG_DATA_HOME"
+args=(--script "$PWD/tests/graph94.gd")
+if [[ ${2:-graph} == wine ]]; then
+    (cd docs/results094/wine && sha256sum -c ../wine.sha256)
+    args=(--script "$PWD/tests/wine_slots.gd" -- "$PWD/docs/results094/wine")
+fi
 for pack in ROMA.exe android.zip; do
     echo "$pack"
-    godot --headless --audio-driver Dummy --main-pack "$work/$pack" --script "$PWD/tests/graph94.gd"
+    godot --headless --audio-driver Dummy --main-pack "$work/$pack" "${args[@]}"
 done

@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+{"actors":28,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":2.49323154122731,"frames":75,"low_1":1.80927688630685,"max_draws":51,"max_ms":552.707,"nodes":710,"os":"Linux","p95_ms":511.45,"p99_ms":552.707,"rendered_max":51,"renderer":"mobile","rounds":0,"scene":"res://tests/night.tscn","seconds":30.081442,"setup_ms":427,"static_peak_MB":56.475953,"version":"0.9.4"}
