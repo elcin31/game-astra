@@ -2,7 +2,7 @@
 # Verify a published revision against this checkout and the preceding APK.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-dest=$(mktemp -d "$PWD/build/downloads.XXXXXX")
+dest=$(mktemp -d "${TMPDIR:-$PWD/build}/downloads.XXXXXX")
 trap 'rm -rf "$dest"' EXIT
 ref=${1:-$(git rev-parse HEAD)}
 commit=$(git rev-parse --verify "$ref^{commit}")
@@ -18,5 +18,5 @@ while read -r hash file; do
     [[ "$hash" =~ ^[0-9a-f]{64}$ && "$file" =~ ^ROMA[-0-9.a-zA-Z]+$ ]]
     fetch "$file"
 done <dist/SHA256SUMS
-git show v0.9.3:dist/ROMA.apk > "$dest/previous.apk"
+git show v0.9.4:dist/ROMA.apk > "$dest/previous.apk"
 PREVIOUS_APK="$dest/previous.apk" bash tools/verify.sh "$dest"

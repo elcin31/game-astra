@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 dest=${1:-build}
 bt=${BUILD_TOOLS:-"${ANDROID_HOME:?Supply ANDROID_HOME or BUILD_TOOLS}/build-tools/36.0.0"}
-tmp=$(mktemp -d "$PWD/build/identity.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-$PWD/build}/identity.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 last=0
 signer=
-for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 current; do
+for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 current; do
     if [[ $tag == current ]]; then
         apk="$dest/ROMA.apk"
     else

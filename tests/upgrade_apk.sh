@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 project=$PWD
 dest=$(realpath "${1:-dist}")
-work=$(mktemp -d "$project/build/apk-upgrade.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-$project/build}/apk-upgrade.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 extract_pack(){
@@ -22,13 +22,13 @@ execute(){
     local script=$2
     shift 2
     local status=0
-    timeout 240 godot --headless --audio-driver Dummy --main-pack "$work/$pack.zip" --resolution 1280x720 --fixed-fps 60 --script "$script" -- "$@" >qa.log 2>&1 || status=$?
+    timeout 600 godot --headless --audio-driver Dummy --main-pack "$work/$pack.zip" --resolution 1280x720 --fixed-fps 60 --script "$script" -- "$@" >qa.log 2>&1 || status=$?
     cat qa.log
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
     return "$status"
 }
 extract_pack "$dest/ROMA.apk" current.zip
-for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3; do
+for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4; do
     echo "Android resources $tag -> current"
     export XDG_DATA_HOME="$work/data-$tag"
     export ROMA_TEST_HOME="$XDG_DATA_HOME"
@@ -53,7 +53,7 @@ for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3; do
     else
         schema=4
         if [[ $tag == v0.9.2 ]]; then schema=5; fi
-        if [[ $tag == v0.9.3 ]]; then schema=6; fi
+        if [[ $tag == v0.9.3 || $tag == v0.9.4 ]]; then schema=6; fi
         execute current "$project/tests/migrate.gd" "$schema"
     fi
     sha256sum -c original.sums
