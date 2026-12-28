@@ -1,6 +1,10 @@
 extends RefCounted
 # In-person civic missions use a first-person camera. One persistent record per career.
 const ROLES = {
+	"tarsus": "antony",
+	"surety": "antony",
+	"basin": "agrippa",
+	"harpax": "agrippa",
 	"harbour": "caesar",
 	"truce": "caesar",
 	"triumph": "caesar",
@@ -20,6 +24,9 @@ const ROLES = {
 const POSTS = [Vector3(5, 0, -13), Vector3(-5, 0, 3), Vector3(5, 0, 2)]
 const BADGES = [["Сенат", "Senate"], ["Народ", "People"], ["Казна", "Treasury"]]
 const SPECIAL = {
+	"antony":
+	["Грамота · доверие +1, быстрее вести людей", "Safe conduct · trust +1, faster escort"],
+	"agrippa": ["Вторая смена · ускорить работы", "Extra crew · faster field work"],
 	"caesar": ["Созыв · позвать людей к себе", "Muster · call the staff to you"],
 	"octavian": ["Поручители · казна +2", "Sureties · funds +2"],
 	"augustus": ["Отставка · нанять смену без затрат", "Relief · dispatch replacements"]
@@ -30,6 +37,47 @@ var rally := Vector3.ZERO
 var summoned := false
 var posts: Node3D
 var fixtures = []
+const MARKS = [Vector3(-4, 0, 1), Vector3(4, 0, -6), Vector3(-3, 0, -13)]
+const DEPTH = [3, 5, 7]
+var stakes = []
+
+
+func survey(m, a):
+	if a.state.place != "basin":
+		return
+	if stakes.is_empty():
+		for p in MARKS:
+			stakes.append(a.work.item(m.world.zone, "Groma", p, m.world, .84))
+	for j in range(3):
+		stakes[j].position.y = 0. if j in a.state.get("soundings", []) else -.85
+
+
+func nearest_mark(m) -> int:
+	var chosen = -1
+	var d = INF
+	for i in range(3):
+		if i in m.story.saga.get("soundings", []):
+			continue
+		var distance = m.hero.position.distance_squared_to(MARKS[i])
+		if distance < d:
+			d = distance
+			chosen = i
+	return chosen
+
+
+func sound(m, a):
+	var i = nearest_mark(m)
+	if i < 0 or m.hero.position.distance_to(MARKS[i]) > a.radius:
+		return
+	if not a.state.has("soundings"):
+		a.state.soundings = []
+	a.state.soundings.append(i)
+	survey(m, a)
+	m.cue.emit("board")
+	if a.state.soundings.size() == 3:
+		a.advance(m)
+	else:
+		m.checkpoint()
 
 
 static func valid(a, task) -> bool:
@@ -38,7 +86,7 @@ static func valid(a, task) -> bool:
 		return false
 	for id in career:
 		if (
-			id not in ["caesar", "octavian"]
+			id not in ["caesar", "octavian", "antony", "agrippa"]
 			or not career[id] is int
 			or career[id] not in range(100)
 		):
@@ -53,6 +101,21 @@ static func valid(a, task) -> bool:
 			or not a.rally.is_finite()
 			or a.rally.length() > 32.
 		):
+			return false
+	var sites = a.get("soundings", [])
+	if not sites is Array or sites.size() > 3 or (sites and a.place != "basin"):
+		return false
+	if (
+		a.place == "basin"
+		and (
+			(a.step == 0 and sites)
+			or (a.step == 1 and sites.size() == 3)
+			or (a.step > 1 and sites.size() != 3)
+		)
+	):
+		return false
+	for i in sites:
+		if not i is int or i not in range(3) or sites.count(i) != 1:
 			return false
 	var assigned = a.get("posts", [])
 	if not assigned is Array or assigned.size() > 2:
@@ -98,6 +161,10 @@ func complete(a):
 func available(a) -> bool:
 	if not role or a.state.get("invoked", false):
 		return false
+	if role == "antony":
+		return a.state.trust < 999
+	if role == "agrippa":
+		return a.task[0] in ["field", "sound"]
 	if role == "octavian":
 		return a.state.fund <= 997
 	return a.task[0] == "staff"
@@ -109,6 +176,13 @@ func power(m, a):
 	var s = a.state
 	s.invoked = true
 	match role:
+		"antony":
+			s.trust += 1
+			for member in staff:
+				member.gesture_for("salute", .7)
+		"agrippa":
+			for member in staff:
+				member.gesture_for("work", 1.3)
 		"caesar":
 			summoned = true
 			rally = m.hero.position
@@ -125,6 +199,7 @@ func power(m, a):
 
 
 func setup(m, a):
+	survey(m, a)
 	var row = a.place[8].filter(func(t): return t[0] == "staff")
 	if not row:
 		return
@@ -205,6 +280,18 @@ func labels(m, a, view, cam):
 			)
 		else:
 			view.order = ""
+	if a.task[0] == "sound":
+		for i in range(3):
+			var measured = i in a.state.get("soundings", [])
+			var caption = str(DEPTH[i]) + (" cubits" if en else " локт.") if measured else "?"
+			m.pin(
+				view,
+				cam,
+				MARKS[i] + Vector3.UP * 2.,
+				Color("81c7bb") if measured else view.GOLD,
+				caption,
+				true
+			)
 	if a.task[0] != "staff":
 		return
 	for i in range(3):

@@ -3,6 +3,14 @@ extends RefCounted
 const EAST = ["breakout", "pharos", "treaty"]
 const REPUBLIC = ["urns", "consuls"]
 const ENDINGS = {
+	"capitol":
+	[
+		["Орёл Помпея", "Pompey’s eagle"],
+		[
+			"Помпей вернулся в Рим победителем. Цезарь лишился командования и уехал в изгнание. Судьбу его ветеранов решили консулы.",
+			"Pompey returned to Rome victorious. Caesar surrendered his command and went into exile. The consuls decided the fate of his veterans."
+		]
+	],
 	"treaty":
 	[
 		["Два берега", "Two shores"],
@@ -156,7 +164,7 @@ const MAP = {
 		"brundisium",
 		15.,
 		"octavian",
-		"naulochus",
+		"basin",
 		["VI   /   Брундизий · 40 до н. э.", "VI   /   Brundisium · 40 BC"],
 		[
 			"Солдаты с двух сторон узнали друг друга у стен Брундизия. Если к вечеру не откроем гавань, переговоры сорвутся.",

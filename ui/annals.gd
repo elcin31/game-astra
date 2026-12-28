@@ -53,10 +53,28 @@ static func show(g, id: String):
 					state.fund + row[6] >= 0
 				)
 		"laurels":
-			if state.place in Book.Mandates.ENDINGS:
-				var ending = Book.Mandates.ENDINGS[state.place]
+			var last = {"wake": "treaty", "arrears": "consuls"}.get(state.place, state.place)
+			if last in Book.Mandates.ENDINGS:
+				var ending = Book.Mandates.ENDINGS[last]
 				ui.label(ending[0][lang], 29, true)
 				ui.label(ending[1][lang])
+				if last == "capitol":
+					if state.flags.get("clemency") == 0:
+						ui.label(
+							(
+								"Families kept the land. The Senate must borrow."
+								if en
+								else "Землю оставили семьям. Сенат берёт заём."
+							)
+						)
+					else:
+						ui.label(
+							(
+								"The auction funded the army. The tenants fled."
+								if en
+								else "Армии заплатили с торгов. Арендаторы бежали."
+							)
+						)
 			else:
 				ui.label("The eagle returns" if en else "Возвращение орла", 29, true)
 				(
@@ -89,6 +107,7 @@ static func show(g, id: String):
 					+ str(state.flags.size())
 				)
 			)
+			ui.button("save")
 			ui.button("leave")
 		"basin", "local_map":
 			var map = (

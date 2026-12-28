@@ -1,7 +1,9 @@
 extends RefCounted
 const VariantRoute = preload("res://game/books/alternative.gd")
 const Mandates = preload("res://game/books/mandates.gd")
+const Commanders = preload("res://game/books/commanders.gd")
 const BOOKS = [
+	Commanders,
 	Mandates,
 	preload("res://game/books/operations.gd"),
 	VariantRoute,
@@ -35,6 +37,22 @@ static func valid(a: Dictionary) -> bool:
 		a.mode != "alt"
 		and (a.place in ["strait", "ballot"] or "fleet_side" in a.flags or "restore" in a.flags)
 	):
+		return false
+	if (
+		a.mode != "alt"
+		and (
+			a.place in Commanders.POMPEY
+			or a.place in ["wake", "arrears"]
+			or "ford" in a.flags
+			or "clemency" in a.flags
+		)
+	):
+		return false
+	if a.place in ["wedge", "capitol"] and not "ford" in a.flags:
+		return false
+	if a.place == "wake" and (a.flags.get("fleet_side") != 1 or not "grainpeace" in a.flags):
+		return false
+	if a.place == "arrears" and (a.flags.get("restore") != 1 or not "audit" in a.flags):
 		return false
 	if a.place in Mandates.EAST and a.flags.get("fleet_side") != 1:
 		return false
@@ -85,6 +103,55 @@ static func valid(a: Dictionary) -> bool:
 static func route(state: Dictionary) -> Array:
 	var entry = scene(state.place).duplicate(true)
 	if state.mode == "alt":
+		# Keep saved 0.9.3 victories terminal. Fresh campaigns must deliver on the promises made.
+		if not state.get("done", false):
+			if state.place == "consuls":
+				entry[4] = "arrears"
+			if state.place == "treaty":
+				entry[4] = "wake"
+		if state.place == "arrears" and state.flags.get("audit") == 0:
+			entry[6] = [
+				"Счета опубликованы. Большинство ветеранов разошлось. Остались люди, дважды вписавшие свои имена.",
+				"After the public audit most veterans went home. Only men who entered their names twice remain."
+			]
+			entry[8][1][5] = 2
+		if state.place == "wake" and state.flags.get("grainpeace") == 0:
+			entry[6] = [
+				"Казна оплатила фрахт. В Брундизии у причала ждут семьи гребцов. Отведите их к кассе.",
+				"The treasury paid the freight. The rowers’ families are waiting in Brundisium. Escort them to the pay chest."
+			]
+			entry[8][0] = [
+				"escort",
+				3,
+				"Проводите старшего гребца к кассе",
+				"Escort the head oarsman to the pay chest",
+				-5,
+				-11
+			]
+			entry[8][1] = [
+				"take",
+				4,
+				-2,
+				"Проверьте итоговую ведомость",
+				"Read the final tally",
+				"Знак поставлен против каждого имени. Двадцать семей в списке. Двадцать выплат.",
+				"A stamp beside each name. Twenty families on the roll. Twenty payments."
+			]
+			entry[8][2] = [
+				"field",
+				1,
+				-6,
+				"Снимите печать с первого груза",
+				"Unseal the first shipment",
+				"post",
+				"Crate"
+			]
+		if state.place == "wedge" and state.flags.get("ford") == 0:
+			entry[8][1][5] = 3
+			entry[6] = [
+				"Лучники расчистили дорогу. К броду идут три противника. Продержитесь, пока пройдёт конница.",
+				"The archers cleared the road. Three enemies approach the ford. Hold out until the horsemen pass."
+			]
 		if state.place == "donations":
 			entry[4] = "strait"
 		if state.place == "strait" and state.flags.get("fleet_side") == 1:
@@ -99,6 +166,11 @@ static func route(state: Dictionary) -> Array:
 			var lines = VariantRoute.bridge()
 			entry[6] = lines[0]
 			entry[7] = lines[1]
+	if state.place == "signals" and state.flags.get("bondage") == 0:
+		entry[6] = [
+			"Гребцы свободны от долга. Двое принесли запасной светильник. Их помощь сэкономила одну долю казны.",
+			"Free of the bond, two rowers brought a spare lamp. Their help saved one unit of funds."
+		]
 	if state.place == "marble" and state.flags.get("reform") == 1:
 		entry[4] = "watchfire"
 	if state.mode == "alt" and state.place == "fall" and state.flags.get("oars") == 0:

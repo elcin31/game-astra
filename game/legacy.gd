@@ -4,6 +4,7 @@ const PATHS = {
 	"line": "user://roma_", "hist": "user://roma_history_", "alt": "user://roma_alternative_"
 }
 const ROLES = {
+	"pompey": ["Гней Помпей Магн", "Gnaeus Pompeius Magnus", 9, 6],
 	"caesar": ["Гай Юлий Цезарь", "Gaius Julius Caesar", 8, 1],
 	"antony": ["Марк Антоний", "Mark Antony", 4, 7],
 	"octavian": ["Октавиан", "Octavian", 0, 3],

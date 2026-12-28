@@ -16,6 +16,12 @@ var atlas_last := false
 var exchange := false
 
 
+static func depart(m, id: String):
+	# Lock in the result and destination before freeing the outgoing world.
+	if m.checkpoint(id):
+		travel(m, id)
+
+
 static func travel(m, id: String):
 	var s = m.story
 	if not s.saga:
@@ -30,6 +36,7 @@ static func travel(m, id: String):
 	s.saga.erase("invoked")
 	s.saga.erase("rally")
 	s.saga.erase("posts")
+	s.saga.erase("soundings")
 	s.saga.erase("field")
 	s.saga.erase("mistakes")
 	s.saga.erase("signals")
@@ -47,9 +54,12 @@ static func travel(m, id: String):
 		s.bandages = mini(5, s.bandages + 1)
 	if id == "brundisium" and s.saga.flags.get("miller") == 0:
 		s.saga.fund = mini(999, s.saga.fund + 1)
+	if id == "signals" and s.saga.flags.get("bondage") == 0:
+		s.saga.fund = mini(999, s.saga.fund + 1)
 	s.fleet = {}
 	m.prepare(m.world, {"stage": 24, "session": s, "new_map": true})
-	m.checkpoint()
+	if not m.checkpoint():
+		return
 	if not old or old[0] != next[0]:
 		var earlier = s.read_slot(100 + next[0], 11)
 		if not earlier or earlier.saga.flags.get("rescue") != s.saga.flags.get("rescue"):
@@ -139,6 +149,13 @@ func setup(m, restored := false):
 		state.battle = false
 		m.world.zone.hide()
 		m.start_fleet()
+		if state.place == "naulochus":
+			if state.flags.get("channel") == 0:
+				m.navy.relief = true
+			if state.flags.get("rigging") == 0:
+				m.navy.reserve = true
+			elif state.flags.get("rigging") == 1:
+				m.navy.relief = true
 		return
 	if is_instance_valid(prop):
 		prop.queue_free()
@@ -234,6 +251,8 @@ func goal(m, en: bool) -> String:
 		return work.goal(self, en)
 	var i = 2 if task[0] in ["talk", "escort"] else 3
 	var text: String = task[i + int(en)]
+	if task[0] == "sound":
+		return text + "  ·  %d/3" % state.get("soundings", []).size()
 	if task[0] == "staff":
 		return text + "  ·  %d/2" % state.get("posts", []).size()
 	if task[0] == "sea":
@@ -252,6 +271,8 @@ func goal(m, en: bool) -> String:
 
 func objective(m) -> Vector3:
 	match task[0]:
+		"sound":
+			return mandate.MARKS[mandate.nearest_mark(m)]
 		"staff":
 			return mandate.staff[mandate.closest(m, self)].position
 		"field":
@@ -275,6 +296,8 @@ func interact(m):
 	match task[0]:
 		"staff":
 			mandate.send(m, self, mandate.closest(m, self))
+		"sound":
+			mandate.sound(m, self)
 		"talk":
 			m.transition.emit("debate")
 		"take":
@@ -290,7 +313,8 @@ func tick(m, dt: float, cam):
 	var hero = m.hero
 	var p = objective(m)
 	var d = hero.position.distance_to(p)
-	if work.tick(m, self, dt):
+	var crew = mandate.role == "agrippa" and state.get("invoked", false)
+	if work.tick(m, self, dt * (2. if crew else 1.)):
 		return
 	var alive = 0
 	for i in range(m.roster.size()):
@@ -306,7 +330,10 @@ func tick(m, dt: float, cam):
 			elif state.place == "beach" and i == 5 and state.step <= 1:
 				u.activity = "sit"
 			elif task[0] == "escort" and task[1] == i:
-				var speed = 2.45 if u.position.distance_to(hero.position) < 6 else 0.
+				var seal = mandate.role == "antony" and state.get("invoked", false)
+				var speed = 3.45 if seal else 2.45
+				if u.position.distance_to(hero.position) > (10. if seal else 6.):
+					speed = 0.
 				u.intent = (
 					(p - u.position).normalized() * minf(speed, 3. * p.distance_to(u.position))
 				)
@@ -378,7 +405,7 @@ func advance(m):
 			state.merit[office] = mini(99, state.merit.get(office, 0) + 1)
 		place = Book.route(state)
 		active = false
-		travel(
+		depart(
 			m, "refuge" if state.place == "ides" and state.flags.get("rescue") == 0 else place[4]
 		)
 	else:
@@ -389,6 +416,8 @@ func advance(m):
 
 
 func choose(m, answer: int):
+	if not active or m.unsaved or answer not in [0, 1] or task[0] != "talk":
+		return
 	var key = task[4]
 	var entry = Book.vote(key)[2 + answer]
 	if state.fund + entry[6] < 0:
