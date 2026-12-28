@@ -100,6 +100,15 @@ func finish():
 	panel.position = Vector2(88, size.y * .49) if page == "title" else (size - panel.size) * .5
 	if page in ["cinema", "brief", "parley", "market", "council", "scribe", "petition", "decree"]:
 		panel.position = Vector2((size.x - panel.size.x) * .5, size.y - panel.size.y - 44)
+	var plate = panel.get_node_or_null("Illustration/Regalia")
+	if plate:
+		var factor = minf(1., minf((size.x - panel.size.x - 108.) / plate.size.x, (size.y - 36.) / plate.size.y))
+		plate.visible = factor >= .56
+		if plate.visible:
+			var width: float = plate.size.x * factor
+			panel.position.x += (width + 54.) * .5
+			plate.scale = Vector2.ONE * factor
+			plate.position = Vector2(-width - 54., (panel.size.y - plate.size.y * factor) * .5)
 	if focus_button and not get_viewport().gui_get_focus_owner():
 		focus_button.grab_focus()
 	queue_redraw()

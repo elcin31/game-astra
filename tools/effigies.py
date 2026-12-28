@@ -54,7 +54,7 @@ def bell(x, z, a, b, w, h):
     return exp(-((x-a)/w)**2-((z-b)/h)**2)
 
 
-def effigy(name):
+def effigy(name, painted_head=None):
     old = name == 'caesar'
     adult = name == 'augustus'
     # Distinct profile, mandible, bridge and attitude of each static portrait.
@@ -120,17 +120,21 @@ def effigy(name):
     loft([(z*length,0,y,w,d) for z,y,w,d in
           [(70,99,2,2),(75,99,8,11),(81,100,11,nose-100),(87,99,10,nose-101),
            (99,93,9,15),(111,89,8,10),(121,87,9,7),(131,85,11,4),(136,81,1,1)]])
+    eyes, irises, brows = [], [], []
     for s in (-1,1):
         oval(s*11,94,79*length,7.6,9,6.2,.92)
         oval(s*10,101,75*length,4,2,1.75,.39)
         def p(x,y,z):
             return (s*x*breadth,y,z*length)
         # Eye under the brow, with a folded upper lid.
+        eyes.append(len(verts))
         oval(*p(30,75,109),16,10,7,.98)
         sweep(p(14,86,108),p(29,88,119),p(48,69,109),2.65,.85,1.4)
         sweep(p(14,86,108),p(30,88,100),p(48,69,109),2.15,.94,1.45)
+        brows.append(len(verts))
         sweep(p(10,89,120),p(33,91,129),p(56,60,119),3.7,.90,1.22)
-        if adult or queen:
+        if adult or queen or painted_head:
+            irises.append(len(verts))
             oval(*p(29,84.6,109),4.6,1.1,4.6,.41)
             oval(*p(29,85.4,109),2.4,.85,2.4,.19)
         sweep(p(2,98,54),p(6,94,63),p(6,95,71),1.25)
@@ -146,6 +150,7 @@ def effigy(name):
           (57,0,-11,53,59)],.87)
     for s in (-1,1):
         sweep((s*14,44,-61),(s*42,38,-9),(s*57,7,67),7,.89,1.5)
+    collar = len(verts)
     loft([(-103,0,0,127,99),(-91,0,0,187,94),(-56,0,0,163,76),
           (-30,0,-8,97,62),(-12,0,-13,57,53)],.79 if adult else .88)
     for k in range(5):
@@ -157,6 +162,7 @@ def effigy(name):
         a = i*tau/13
         oval(-109+18*cos(a),82,-51+18*sin(a),2.2,2.1,2.2,1.)
     # Sweep locks in actual relief. High temples for the Tusculum portrait.
+    crown = len(verts)
     hair = .83 if old else (.75 if adult else .79)
     for s in (-1,1):
         for j in range(9):
@@ -200,6 +206,12 @@ def effigy(name):
         if not old:
             sweep((x*.74,25,206),(x-slide,107-.006*x*x,189),
                   (x+slide,y+1,z-8),6.2,hair+.09,1.3)
+    if painted_head:
+        painted_head(name, collar, crown, eyes, irises, brows)
+        verts.clear()
+        faces.clear()
+        shades.clear()
+        return
     obj=bpy.data.meshes.new(name)
     obj.from_pydata([tuple(a*.001 for a in v) for v in verts],[],faces)
     bm=bmesh.new()
@@ -228,5 +240,6 @@ def effigy(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-for key in ('caesar','octavian','augustus','pompey','agrippa','antony','cleopatra'):
-    effigy(key)
+if __name__ == '__main__':
+    for key in ('caesar','octavian','augustus','pompey','agrippa','antony','cleopatra'):
+        effigy(key)

@@ -1,0 +1,86 @@
+[
+  {
+    "animated": false,
+    "faces": 11086,
+    "name": "caesar",
+    "size": [
+      0.6515094041824341,
+      0.5898184776306152,
+      1.785949945449829
+    ],
+    "skinned": false,
+    "vertices": 6389
+  },
+  {
+    "animated": false,
+    "faces": 10411,
+    "name": "octavian",
+    "size": [
+      0.6054651141166687,
+      0.6413408517837524,
+      1.6893945932388306
+    ],
+    "skinned": false,
+    "vertices": 5851
+  },
+  {
+    "animated": false,
+    "faces": 10821,
+    "name": "augustus",
+    "size": [
+      0.6376257538795471,
+      0.6402266621589661,
+      1.6889528036117554
+    ],
+    "skinned": false,
+    "vertices": 6092
+  },
+  {
+    "animated": false,
+    "faces": 12039,
+    "name": "antony",
+    "size": [
+      0.6934804320335388,
+      0.585709273815155,
+      1.8369258642196655
+    ],
+    "skinned": false,
+    "vertices": 6911
+  },
+  {
+    "animated": false,
+    "faces": 11378,
+    "name": "agrippa",
+    "size": [
+      0.679495096206665,
+      0.5867586731910706,
+      1.7443606853485107
+    ],
+    "skinned": false,
+    "vertices": 6564
+  },
+  {
+    "animated": false,
+    "faces": 11664,
+    "name": "pompey",
+    "size": [
+      0.6874634027481079,
+      0.5869888067245483,
+      1.7305996417999268
+    ],
+    "skinned": false,
+    "vertices": 6734
+  },
+  {
+    "animated": false,
+    "faces": 11074,
+    "name": "cleopatra",
+    "size": [
+      0.5837162733078003,
+      0.6429991126060486,
+      1.6620036363601685
+    ],
+    "skinned": false,
+    "vertices": 6283
+  }
+]

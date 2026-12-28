@@ -79,6 +79,8 @@ func run():
 	g.act("return_title")
 	g.act("chronicles")
 	g.act("new_alt")
+	if g.hud.page == "overwrite":
+		g.act("begin_chronicle")
 	g.act("scouts")
 	g.act("skip")
 	m.story.saga.flags["ford"] = 0

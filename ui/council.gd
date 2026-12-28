@@ -1,11 +1,14 @@
 extends RefCounted
 const Archive = preload("res://game/legacy.gd")
+const Regalia = preload("res://ui/regalia.gd")
 const Outfit = preload("res://characters/outfit.gd")
 
 
 # Static marble portraits. Render only once, in an isolated world.
 static func portrait(ui, key: String):
 	var data: Array = Archive.ROLES[key]
+	if key in Regalia.KEYS:
+		Regalia.attach(ui, key)
 	var frame = SubViewportContainer.new()
 	frame.custom_minimum_size = Vector2(244, 178)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
