@@ -10,7 +10,7 @@ cd "$work"
 unzip -qo "$dest/ROMA-Windows-x64.zip" ROMA.exe
 export XDG_DATA_HOME="$work/data"
 export ROMA_TEST_HOME="$XDG_DATA_HOME"
-export ROMA_FRAMES="$project/build/stills95"
+export ROMA_FRAMES="${ROMA_FRAMES:-$project/build/stills95}"
 mkdir -p "$XDG_DATA_HOME" "$ROMA_FRAMES"
 sed "s@res://tests/run.gd@$project/tests/run.gd@g" "$project/tests/film95.gd" >driver.gd
 godot --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 15 \

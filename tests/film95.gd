@@ -23,7 +23,7 @@ func run():
 	g.options.touch = true
 	g.launch()
 	var m = g.mission
-	for id in ["will", "basin", "triumph"]:
+	for id in ["triumph", "will", "basin"]:
 		m.story.saga = m.story.Archive.begin("hist")
 		m.story.path = m.story.Archive.PATHS.hist
 		m.story.saga.flags["register"] = 0
@@ -31,7 +31,7 @@ func run():
 		expect(g.hud.page == "cinema", id)
 		for j in range(1, 150 if id == "will" else 71):
 			g.director.tick(g, 1. / 15.)
-			if j in [5, 58, 117]:
+			if j in [19, 58, 117]:
 				await still(id + str(j))
 			elif not quick or j % 32 == 0:
 				await process_frame
@@ -64,7 +64,7 @@ func run():
 				for f in range(10):
 					await process_frame
 				await still("proposal")
-			for i in range(2 if quick else 17):
+			for i in range(2 if quick else 30):
 				await process_frame
 	g.music.silence()
 	print("FILM ", checks, " FAILED ", errors)

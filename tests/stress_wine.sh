@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 project=$PWD
 dest=$(realpath "${1:-build}")
-work=$(mktemp -d "${TMPDIR:-$project/build}/stress.XXXXXX")
+work=$(mktemp -d "$project/build/stress.XXXXXX")
 echo "Reports in $work"
 cd "$work"
 unzip -qo "$dest/ROMA-Windows-x64.zip" ROMA.exe

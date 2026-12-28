@@ -1,0 +1,37 @@
+v0.2.0
+4c0ab5c571a43daf56b5c39ad20abdf3bae1bb39889ba7658d3d821adc27c54a
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='2' versionName='0.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+v0.9.1
+890b92193ccf430700cee2e1a43b3c5b625c71213a6320722f9cadf1fb93e2f1
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='10' versionName='0.9.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+v0.9.2
+ad759496f8e05bc304078c68268e7a877214b8f52ad3ab662d1b0436ed67873b
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='11' versionName='0.9.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+v0.9.3
+4d0c9e88d1de501d70022a94e1f5ebf82a276f7e1abb6975c8e419d4068e62e1
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='12' versionName='0.9.3' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+v0.9.4
+4b61ea99d3b4505ccbd836686d77b8979d72cde14425942099298e933d8a115b
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='13' versionName='0.9.4' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+current
+5ffc667189ee1e0204e9e7b5581c8a7150bff63031747ac9cc9d90704be6619e
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='14' versionName='0.9.5' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+APK identity and ascending version codes OK
