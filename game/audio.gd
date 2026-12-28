@@ -12,6 +12,11 @@ const CUES = {
 }
 var pool: Array[AudioStreamPlayer] = []
 var loops: Array[AudioStreamPlayer] = []
+# Keep each continuously playing source on one bus. A fade must never
+# rewire an active playback or allocate a fresh routing map every frame.
+var channels := PackedInt32Array()
+var gains := PackedFloat32Array()
+var master := -1.
 var next := 0
 var stopped_at := -1
 
@@ -33,7 +38,16 @@ func _ready():
 		sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		sample.loop_end = sample.get_length() * sample.mix_rate
 		player.stream = sample
-		player.volume_db = -62
+		var key := StringName("RomaLayer" + str(loops.size()))
+		var index := AudioServer.get_bus_index(key)
+		if index < 0:
+			index = AudioServer.bus_count
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(index, key)
+		AudioServer.set_bus_volume_db(index, -62.)
+		player.bus = key
+		channels.append(index)
+		gains.append(-62.)
 		add_child(player)
 		loops.append(player)
 
@@ -57,7 +71,9 @@ func mix(
 	town := false,
 	camp := false
 ):
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, .00001)))
+	if not is_equal_approx(master, volume):
+		master = volume
+		AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, .00001)))
 	var levels := [
 		-58 if battle else -13,
 		-10 if battle else -58,
@@ -67,9 +83,12 @@ func mix(
 		-14 if town else (-26 if camp else -63)
 	]
 	for i in range(loops.size()):
-		loops[i].volume_db = move_toward(loops[i].volume_db, levels[i], dt * 42)
+		var level := move_toward(gains[i], levels[i], dt * 42)
+		if not is_equal_approx(level, gains[i]):
+			gains[i] = level
+			AudioServer.set_bus_volume_db(channels[i], level)
 		var player = loops[i]
-		var audible = levels[i] >= -54 or player.volume_db >= -54
+		var audible = levels[i] >= -54 or level >= -54
 		if audible and player.stream and not player.playing:
 			player.play()
 			stopped_at = -1

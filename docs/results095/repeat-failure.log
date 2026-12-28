@@ -1,0 +1,122 @@
+5ffc667189ee1e0204e9e7b5581c8a7150bff63031747ac9cc9d90704be6619e  /dev/shm/roma95-bin/ROMA.apk
+86490c4238a19ee9e8dce80c59cf9f0e1893494fcf63330d4247ca672612ce92  ROMA.exe
+RUN audit android.zip 
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLATE caesar faces 11086 min (-0.328596, 0.004, -0.34235) max (0.322914, 1.78995, 0.247469)
+PLATE octavian faces 10411 min (-0.302607, 0.004, -0.393872) max (0.302859, 1.693395, 0.247469)
+PLATE augustus faces 10821 min (-0.318729, 0.004, -0.392758) max (0.318897, 1.692953, 0.247469)
+PLATE pompey faces 11664 min (-0.346596, 0.004, -0.33952) max (0.340868, 1.7346, 0.247469)
+PLATE antony faces 12039 min (-0.349596, 0.004, -0.338241) max (0.343885, 1.840926, 0.247469)
+PLATE agrippa faces 11378 min (-0.342596, 0.004, -0.33929) max (0.336899, 1.748361, 0.247469)
+PLATE cleopatra faces 11074 min (-0.287458, 0.004, -0.39553) max (0.296258, 1.666004, 0.247469)
+RIG citizen vertices 4130 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG delegate vertices 4418 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG baker vertices 4250 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG lucius vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG tribune vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG guard vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG raider vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+TESTAMENT hist pickup, invoke, two reloads, delivery
+TESTAMENT alt pickup, invoke, two reloads, delivery
+SHORE 0 triangles 512
+SHORE 1 triangles 1352
+SHORE 2 triangles 3200
+SHORE 3 triangles 5202
+SHORE 0 triangles 512
+ROUTES ["triumph", "register"]
+ROUTES ["pact", "bequest"]
+ROUTES ["harpax", "channel"]
+ROUTES ["marble", "mandate"]
+ROUTES ["nola", "widows"]
+ROUTES ["names", "widows"]
+RELICS 198 FAILED 0
+RUN audit ROMA.exe 
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLATE caesar faces 11086 min (-0.328596, 0.004, -0.34235) max (0.322914, 1.78995, 0.247469)
+PLATE octavian faces 10411 min (-0.302607, 0.004, -0.393872) max (0.302859, 1.693395, 0.247469)
+PLATE augustus faces 10821 min (-0.318729, 0.004, -0.392758) max (0.318897, 1.692953, 0.247469)
+PLATE pompey faces 11664 min (-0.346596, 0.004, -0.33952) max (0.340868, 1.7346, 0.247469)
+PLATE antony faces 12039 min (-0.349596, 0.004, -0.338241) max (0.343885, 1.840926, 0.247469)
+PLATE agrippa faces 11378 min (-0.342596, 0.004, -0.33929) max (0.336899, 1.748361, 0.247469)
+PLATE cleopatra faces 11074 min (-0.287458, 0.004, -0.39553) max (0.296258, 1.666004, 0.247469)
+RIG citizen vertices 4130 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG delegate vertices 4418 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG baker vertices 4250 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG lucius vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG tribune vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG guard vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG raider vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+TESTAMENT hist pickup, invoke, two reloads, delivery
+TESTAMENT alt pickup, invoke, two reloads, delivery
+SHORE 0 triangles 512
+SHORE 1 triangles 1352
+SHORE 2 triangles 3200
+SHORE 3 triangles 5202
+SHORE 0 triangles 512
+ROUTES ["triumph", "register"]
+ROUTES ["pact", "bequest"]
+ROUTES ["harpax", "channel"]
+ROUTES ["marble", "mandate"]
+ROUTES ["nola", "widows"]
+ROUTES ["names", "widows"]
+RELICS 198 FAILED 0
+RUN 1 android.zip alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 1 ROMA.exe alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+tests/repeat95.sh: line 35: 28926 Aborted                 timeout 480 godot --headless --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 --main-pack "$work/$pack" --script "$script" -- "$@" > "$id-$pack.log" 2>&1
+RUN 2 android.zip alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+ERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead.
+   at: propagate_notification (scene/main/node.cpp:2578)
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.7.2.stable.official (ed1daf0bf001b61586d9930840f2f1394092c079)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 7f4bd65e3000
+
+[1] 7f4bd6622d70 (main+3fd70) - /lib/x86_64-linux-gnu/libc.so.6(+0x3fd70) [0x7f4bd6622d70]
+[2] 48f7c18 (godot+44f7c18) - godot() [0x48f7c18]
+[3] 3b19889 (godot+3719889) - godot() [0x3b19889]
+[4] 4d993d5 (godot+49993d5) - godot() [0x4d993d5]
+[5] 3b05157 (godot+3705157) - godot() [0x3b05157]
+[6] 4406195 (godot+4006195) - godot() [0x4406195]
+[7] 52e6c23 (godot+4ee6c23) - godot() [0x52e6c23]
+[8] 7f4bd66758bb (main+928bb) - /lib/x86_64-linux-gnu/libc.so.6(+0x928bb) [0x7f4bd66758bb]
+[9] 7f4bd66f3370 (main+110370) - /lib/x86_64-linux-gnu/libc.so.6(__clone+0x40) [0x7f4bd66f3370]
+-- END OF C++ BACKTRACE --
+================================================================
+RUN 2 ROMA.exe alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
