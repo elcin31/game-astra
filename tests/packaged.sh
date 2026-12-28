@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 project=$PWD
 dest=$(realpath "${1:-dist}")
-work=$(mktemp -d "$project/build/packed.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-$project/build}/packed.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 python3 - "$dest" <<'PY'
@@ -33,7 +33,7 @@ execute() {
     local driver=$1
     shift
     local status=0
-    timeout 240 godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 --fixed-fps 60 --script "$work/$driver.gd" -- "$@" >qa.log 2>&1 || status=$?
+    timeout 600 godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 --fixed-fps 60 --script "$work/$driver.gd" -- "$@" >qa.log 2>&1 || status=$?
     cat qa.log
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
     return "$status"

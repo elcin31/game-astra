@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-dest=$(mktemp -d "$PWD/build/upgrade.XXXXXX")
+dest=$(mktemp -d "${TMPDIR:-$PWD/build}/upgrade.XXXXXX")
 for tag in v0.1.0 v0.2.0; do
     mkdir -p "$dest/$tag"
     git archive "$tag" art characters game ui world tests project.godot | tar -xf - -C "$dest/$tag"

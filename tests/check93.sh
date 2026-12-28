@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 project=$PWD
 dest=$(realpath "${1:-build}")
-work=$(mktemp -d "$project/build/check93.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-$project/build}/check93.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 python3 - "$dest/ROMA.apk" <<'PY'
