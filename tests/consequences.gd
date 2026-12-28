@@ -50,15 +50,17 @@ func careers():
 		var s = m.story
 		s.saga = s.Archive.begin("alt")
 		s.path = s.Archive.PATHS.alt
+		if id == "capitol":
+			s.saga.flags["ford"] = 0
 		if id == "truce":
 			s.saga.flags["rescue"] = 0
 		if id == "consuls":
 			s.saga.flags["restore"] = 1
-		s.saga.career = {"caesar": 2, "octavian": 7}
+		s.saga.career = {"caesar": 2, "octavian": 7, "antony": 4, "agrippa": 3, "pompey": 1}
 		await visit(id)
 		var a = m.arc
 		expect(m.hero.subjective and a.mandate.role == Mandate.ROLES[id], id + " perspective")
-		expect(a.mandate.rank(a.state) == (2 if a.mandate.role == "caesar" else 7), id + " rank")
+		expect(a.mandate.rank(a.state) == s.saga.career[a.mandate.lineage()], id + " rank")
 		for left in [false, true]:
 			g.options.southpaw = left
 			for factor in [.8, 1., 1.16]:

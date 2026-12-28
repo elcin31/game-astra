@@ -38,7 +38,7 @@ execute() {
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
     return "$status"
 }
-for f in run tour service mechanics combat helm trade commissions tableaux command mandates stride lifecycle field; do
+for f in run tour service mechanics combat helm trade commissions tableaux command mandates stride lifecycle field receipts market94 reenter contacts; do
     sed "s@res://tests/run.gd@$work/run.gd@g" "$project/tests/$f.gd" >"$f.gd"
 done
 for pack in android.zip ROMA.exe; do
@@ -50,6 +50,9 @@ for pack in android.zip ROMA.exe; do
     execute helm
     execute combat
     execute trade
+    execute contacts
+    execute market94
+    execute receipts
     execute mechanics
     execute stride
     execute commissions
@@ -60,6 +63,7 @@ for pack in android.zip ROMA.exe; do
     for mode in hist alt; do
         execute run "$mode"
         execute tour "$mode"
+        execute reenter "$mode"
     done
     execute field
     execute tableaux

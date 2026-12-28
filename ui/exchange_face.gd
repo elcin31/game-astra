@@ -192,7 +192,18 @@ func offer(i: int):
 	)
 	if q.error and not pack:
 		line = M.ERRORS[q.error][lang]
-	elif q.worn and id not in Market.FOOD:
+		if not lang:
+			line = (
+				{
+					"equipped": "Сначала снимите",
+					"rank": "Мало поддержки",
+					"low": "Мало в лавке",
+					"few": "Мало в сумке",
+					"poor": "Мало средств"
+				}
+				. get(q.error, line)
+			)
+	elif q.worn and q.owned and id not in Market.FOOD:
 		line += "   ·   " + M.NOTICE.wear[lang]
 	say(line, Rect2(x, y + 56, 495 - x, 35), 18, LIGHT, false, true)
 	if sel:

@@ -288,7 +288,7 @@ func handle(e: InputEvent):
 		return
 	var key := ""
 	if e is InputEventKey and e.pressed and not e.echo:
-		match e.keycode:
+		match e.physical_keycode if e.physical_keycode else e.keycode:
 			KEY_ESCAPE, KEY_BACKSPACE:
 				key = "back"
 			KEY_UP, KEY_W:

@@ -40,6 +40,21 @@ func walk_to(goal: Vector3, tolerance := .42):
 	await process_frame
 
 
+func result_checkpoint():
+	var m = g.mission
+	var screen = g.hud.page
+	var state = m.story.read_slot(0, 11)
+	expect(
+		state and state.stage == m.story.stage and state.coins == m.story.coins, "result " + screen
+	)
+	if state:
+		expect(m.story.save(400 + state.stage, state), "archive " + screen)
+	g.act("save")
+	expect(g.hud.page == "save", "slot choice " + screen)
+	g.act("back")
+	expect(g.hud.page == screen, "return " + screen)
+
+
 func run():
 	g = preload("res://game/main.tscn").instantiate()
 	root.add_child(g)
@@ -200,6 +215,7 @@ func run():
 	await walk_to(m.SIGNAL, 1.5)
 	g.act("use")
 	expect(m.story.stage == 4 and m.story.coins == 12 + 4 * bonus, "signal reward")
+	result_checkpoint()
 	g.act("onward")
 	if strategic:
 		expect(g.hud.page == "cinema", "onward scene")
@@ -230,6 +246,7 @@ func run():
 		g.hud.page == "finale" and m.story.coins == 8 + 5 * bonus and m.story.bandages == 4,
 		"delivery"
 	)
+	result_checkpoint()
 	g.act("depart")
 	if strategic:
 		expect(g.hud.page == "cinema", "depart scene")
@@ -286,6 +303,7 @@ func run():
 		var direction: Vector3 = m.ai.route(m.hero.position, m.fort.GOAL) - m.hero.position
 		m.simulate(1. / 60, direction.normalized(), false, g.cam)
 	expect(m.story.stage == 12 and g.hud.page == "victory", "held bridge")
+	result_checkpoint()
 	g.act("harbour")
 	g.act("embark")
 	if strategic:
@@ -318,6 +336,7 @@ func run():
 	print("Harbour ", m.navy.hull, " ", m.navy.lead.position, " ", m.navy.life)
 	expect(m.navy.life[7] == 0, "ram breaks boom")
 	expect(g.hud.page == "escaped" and m.story.stage == 14, "escape")
+	result_checkpoint()
 	g.act("rome")
 	if strategic:
 		expect(g.hud.page == "cinema", "rome scene")
@@ -350,6 +369,7 @@ func run():
 	g.act("use")
 	g.act("wages")
 	expect(m.story.treasury == 4 and m.story.decree == "wages", "pay legion")
+	result_checkpoint()
 	g.act("east")
 	if strategic:
 		expect(g.hud.page == "cinema", "east scene")
@@ -369,6 +389,7 @@ func run():
 		m.simulate(1. / 60, d.normalized(), false, g.cam)
 	print("Coast ", m.hero.position, " stage ", m.story.stage, " hp ", m.hero.hp)
 	expect(m.story.stage == 21 and m.east.signum.get_parent() == m.hero, "extract standard")
+	result_checkpoint()
 	g.act("plain")
 	if strategic:
 		expect(g.hud.page == "cinema", "plain scene")
@@ -406,6 +427,7 @@ func run():
 		m.enemies.map(func(u): return u.hp)
 	)
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "chapter ending")
+	result_checkpoint()
 	g.act("continue")
 	expect(m.story.stage == 24 and g.hud.page == "chapter", "reload completed chapter")
 	expect(m.save(98 if recruit else 97), "chapter boundary for continued play")

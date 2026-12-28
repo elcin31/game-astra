@@ -121,8 +121,13 @@ func run():
 	malformed.service.face[0] = 100
 	expect(not m.story.valid(malformed, 11), "invalid appearance rejected")
 	for stage in [4, 8, 12, 14, 18, 21, 24]:
+		# Stage 14 requires a real fleet snapshot, even in this isolated rank fixture.
+		if stage == 14:
+			m.embark()
+		elif stage == 18:
+			m.to_rome()
 		m.story.stage = stage
-		m.checkpoint()
+		expect(m.checkpoint(), "valid result " + str(stage))
 		var earned = m.story.coins
 		m.checkpoint()
 		expect(m.story.coins == earned, "no duplicate reward")

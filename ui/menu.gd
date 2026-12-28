@@ -60,8 +60,16 @@ func show(id: String, view, config, story, num: int):
 					"Load previous checkpoint" if opts.english else "Вернуться к прошлой точке"
 				)
 		"title":
-			if data.read_slot(0, count):
-				ui.button("continue")
+			var current = data.read_slot(0, count)
+			if current:
+				ui.button(
+					"continue",
+					(
+						ui.word("continue")
+						+ "   ·   "
+						+ current.get("service", {}).get("name", "Lucius")
+					)
+				)
 			ui.button("chronicles", "HISTORICA   /   ALTERNATIVA")
 			ui.button("start")
 			ui.button("yard")

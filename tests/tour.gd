@@ -36,6 +36,8 @@ func run():
 	g.options.english = en
 	route = "alt" if en else "hist"
 	var args = OS.get_cmdline_user_args()
+	var relief = "relief" in args
+	var pompey = en and "pompey" in args
 	var eastern = en and "east" in args
 	var republic = en and "republic" in args
 	var rescue = en and "admit" not in args
@@ -49,7 +51,7 @@ func run():
 		return
 	g.launch(data)
 	verify(m.story.saga.mode == route, "campaign path")
-	g.act("sail_east")
+	g.act("pompeian" if pompey else "sail_east")
 	var prior = ""
 	var steps = 0
 	var turns = 0
@@ -73,6 +75,22 @@ func run():
 			verify(saved.get("saga", {}) == s.saga, "checkpoint " + key)
 			if not saved:
 				break
+			verify(s.save(499 + steps, saved), "archive " + key)
+			if s.saga.step == 0:
+				var prior_save = s.read_one(s.path + "0.bak", 11)
+				verify(prior_save.get("destination") == s.saga.place, "transaction " + key)
+				if prior_save.has("destination"):
+					g.launch(prior_save)
+					verify(
+						(
+							m.story.saga == saved.saga
+							and m.story.coins == saved.coins
+							and m.story.bandages == saved.bandages
+							and m.story.cargo == saved.cargo
+						),
+						"replay transition " + key
+					)
+					continue
 			if s.saga.step > 0 and s.saga.step % 2:
 				g.launch(saved)
 				verify(m.story.saga == s.saga, "reload " + key)
@@ -111,6 +129,8 @@ func run():
 			var vote = a.Book.vote(a.task[4])
 			var answer = 1 if en or s.saga.fund + vote[2][6] < 0 else 0
 			match a.task[4]:
+				"ford", "clemency", "audit", "grainpeace":
+					answer = int(not relief)
 				"fleet_side":
 					answer = int(eastern)
 				"restore":
@@ -195,29 +215,46 @@ func run():
 			g.cam.follow(m.hero, 1. / 60)
 			m.hud(g.hud, g.cam)
 	verify(g.hud.page == "laurels", "finish")
-	var ending = "treaty" if eastern else ("consuls" if republic else "procession")
-	verify(pages.back() == ending, "ending " + ending)
-	verify(("pharos" in pages) == eastern and ("urns" in pages) == republic, "terminal missions")
-	verify(("strait" in pages) == en and ("ballot" in pages) == (en and not eastern), "timeline")
-	verify(
-		"harbour" in pages and "winter" in pages and "brundisium" in pages and "petition" in pages,
-		"in-person episodes"
+	var ending = (
+		"capitol" if pompey else ("wake" if eastern else ("arrears" if republic else "procession"))
 	)
-	if not eastern and not republic:
-		verify("names" in pages and "accounts" in pages, "memorial")
-		verify(("watchfire" in pages) == watch and ("aqueduct" in pages) != watch, "works")
-		for late in ["beach", "witnesses", "causeway"]:
-			verify(late in pages, late)
-	verify(m.story.saga.get("career", {}).get("caesar", 0) >= 3, "career")
+	verify(not pages.is_empty() and pages.back() == ending, "ending " + ending)
+	if pompey:
+		verify(pages == ["reserve", "wedge", "capitol"], "Pompeian campaign")
+	else:
+		verify(
+			("pharos" in pages) == eastern and ("urns" in pages) == republic, "terminal missions"
+		)
+		verify(
+			("strait" in pages) == en and ("ballot" in pages) == (en and not eastern), "timeline"
+		)
+		verify(
+			(
+				"harbour" in pages
+				and "winter" in pages
+				and "brundisium" in pages
+				and "petition" in pages
+			),
+			"in-person episodes"
+		)
+		if not eastern and not republic:
+			verify("names" in pages and "accounts" in pages, "memorial")
+			verify(("watchfire" in pages) == watch and ("aqueduct" in pages) != watch, "works")
+			for late in ["beach", "witnesses", "causeway"]:
+				verify(late in pages, late)
+		verify(m.story.saga.get("career", {}).get("caesar", 0) >= 3, "career")
 
-	for extra in ["cistern", "survey", "signals"]:
-		verify(extra in pages, extra)
-	verify(("asylum" in pages) == (en and spare and not eastern), "asylum only on alternate route")
+		for extra in ["cistern", "survey", "signals", "surety", "basin", "harpax"]:
+			verify(extra in pages, extra)
+		verify(
+			("asylum" in pages) == (en and spare and not eastern), "asylum only on alternate route"
+		)
 
-	verify(("refuge" in pages) == rescue and ("will" in pages) != rescue, "different route")
-	for i in range(2, 8 if eastern else (9 if republic else 11)):
-		var start = m.story.read_slot(100 + i, 11)
-		verify(start.get("saga", {}).get("mode") == route, "unlocked " + str(i))
+		verify(("refuge" in pages) == rescue and ("will" in pages) != rescue, "different route")
+		for i in range(2, 8 if eastern else (9 if republic else 11)):
+			var start = m.story.read_slot(100 + i, 11)
+			verify(start.get("saga", {}).get("mode") == route, "unlocked " + str(i))
+	verify(m.save(500 + steps), "end marker")
 	g.act("leave")
 	g.act("resume_" + route)
 	verify(g.hud.page == "laurels", "end in persistent slot")

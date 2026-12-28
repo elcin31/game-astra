@@ -47,7 +47,7 @@ func validate_books():
 			)
 			verify(
 				(
-					(id in ["procession", "consuls", "treaty"] and not entry[4])
+					(id in ["procession", "consuls", "treaty", "wake", "capitol", "arrears"] and not entry[4])
 					or not Catalog.scene(entry[4]).is_empty()
 				),
 				"successor " + id

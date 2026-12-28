@@ -419,7 +419,15 @@ func act(id: String):
 		var ok: bool = mission.save(int(id.right(1)))
 		if ok:
 			page(menu.parent if menu.parent in menu.RESULTS else "play")
-			hud.toast("saved")
+			if hud.page in menu.RESULTS:
+				hud.label(
+					hud.word("saved") + "   ·   " + hud.word("slot") + " " + id.right(1),
+					18,
+					false,
+					hud.GOLD
+				)
+			else:
+				hud.toast("saved")
 		else:
 			page("save")
 			hud.label("failed", 20, false, Color.SALMON)

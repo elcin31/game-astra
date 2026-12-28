@@ -4,7 +4,7 @@ extends "res://tests/run.gd"
 # teleports, mission.advance(), manual physics ticks or pose edits along the route.
 const ITINERARY = {
 	"harbour": ["caesar", "cistern"],
-	"brundisium": ["octavian", "naulochus"],
+	"brundisium": ["octavian", "basin"],
 	"accounts": ["augustus", "nola"]
 }
 
@@ -108,7 +108,10 @@ func episode(id: String):
 			restored = true
 	var saved := Dictionary(m.story.read_slot(0, 11))
 	expect(used and restored and steps > 1, "interact " + id)
-	expect(saved.saga.place == ITINERARY[id][1] and not m.hero.subjective, "return to unit")
+	expect(
+		saved.saga.place == ITINERARY[id][1] and m.hero.subjective == (id == "brundisium"),
+		"role at destination"
+	)
 	expect(saved.saga.get("career", {}).get(key, -1) == before + 1, "career " + role)
 	print(
 		"INPUT ",

@@ -32,9 +32,13 @@ run_engine --headless --fixed-fps 60 -s tests/trade.gd
 run_engine --headless --fixed-fps 60 -s tests/commissions.gd
 run_engine --headless --fixed-fps 60 -s tests/helm.gd
 run_engine --headless --fixed-fps 60 -s tests/director.gd
+for test in market94 receipts contacts; do
+    run_engine --headless --resolution 1280x720 --fixed-fps 60 -s "tests/$test.gd"
+done
 for way in hist alt; do
     run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/run.gd -- "$way"
     run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/tour.gd -- "$way"
+    run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/reenter.gd -- "$way"
 done
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/field.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/tableaux.gd
