@@ -10,6 +10,10 @@ var work := 0
 var maximum := 0
 var district := ""
 var phase := 0.
+var visiting := -1
+# One work cycle per craft. The five vendors remain at their original coordinates.
+const CRAFT = ["work", "work", "carry", "kneel", "trade"]
+const DISPLAY = ["ensis", "galea", "far", "linum", "tunica"]
 
 
 func populate(w, count: int):
@@ -22,6 +26,7 @@ func populate(w, count: int):
 	zone_id = w.zone.get_instance_id()
 	maximum = count
 	district = w.zone.get_meta("district", "")
+	visiting = -1
 	phase = 0.
 	city = w.town or w.zone.get_meta("residents", false)
 	near_fire = not (w.greek or w.town or w.harbour or w.siege)
@@ -104,6 +109,64 @@ func populate(w, count: int):
 		residents.append(u)
 
 
+func attend(m, i: int, u, distance: float):
+	var stock: int = m.Market.left(m.story, DISPLAY[i])
+	var period := fmod(phase + 2.67 * i, 11. + i * .43)
+	var night: bool = m.daylight.hour < 6. or m.daylight.hour > 20.
+	var look := Vector3(-signf(u.start.x), 0, .1)
+	if distance < 2.85:
+		look = m.hero.position - u.position
+		u.activity = "listen" if not stock else ("talk" if period < 6. else "trade")
+	elif visiting == i and residents.size() > 5:
+		look = residents[5].position - u.position
+		u.activity = "trade" if stock else "talk"
+	elif night:
+		u.activity = "rest"
+	elif period < 4. or not stock:
+		u.activity = CRAFT[i] if period < 4. else "rest"
+	elif period < 7.:
+		u.activity = "trade"
+	else:
+		u.look_angle = .49 * sin(phase + i)
+		u.activity = "rest"
+	u.face(look, .22)
+
+
+# A customer visits a real stall in daylight, steps aside for the player, and
+# returns to the street. Cosmetic only: this must never debit stock or a save.
+func customer(m, u, late: bool):
+	var night: bool = m.daylight.hour < 6. or m.daylight.hour > 20.
+	var elapsed := fmod(phase, 24.)
+	var stall := 2
+	if not m.Market.left(m.story, "far"):
+		stall = 3
+	var vendor = m.trader(stall + 4)
+	var target: Vector3 = vendor.position
+	var shop := not night and elapsed > 2. and elapsed < 16.
+	var busy := target.distance_squared_to(m.hero.position) < 8.
+	visiting = -1
+	var approach := Vector3(-signf(target.x) * 1.13, 0, .26)
+	# Enter the lane on the open (east) side of the Roman bakery.
+	if not late and m.world.rome and stall == 3:
+		approach = Vector3(1.09, 0, -.55)
+	var stop: Vector3 = u.start
+	if shop:
+		stop = target + approach * (2.37 if busy else 1.)
+	var gap: Vector3 = stop - u.position
+	if gap.length_squared() > .024:
+		u.intent = (gap * 1.31).limit_length(1.29)
+		u.face(gap, .15)
+		u.activity = ""
+	elif shop:
+		if not busy:
+			visiting = stall
+		u.face(target - u.position, .17)
+		u.activity = "listen" if busy or fmod(elapsed, 4.5) < 2. else "talk"
+	else:
+		u.face(Vector3.RIGHT if late else residents[0].position - u.position, .15)
+		u.activity = "rest" if night or late else "talk"
+
+
 func tick(dt: float, m):
 	clock += dt
 	phase += dt
@@ -125,10 +188,9 @@ func tick(dt: float, m):
 			u.intent = Vector3.ZERO
 			u.look_angle = 0.
 			if m.arc and m.arc.exchange and i < 5:
-				u.activity = (
-					"talk" if distance < 2.8 else ("work" if sin(clock + i) > .2 else "trade")
-				)
-				u.face(p - u.position if distance < 3. else Vector3(-signf(u.start.x), 0, .1), .23)
+				attend(m, i, u, distance)
+			elif (m.arc and m.arc.exchange and i == 5) or (not m.arc and m.world.town and i == 1):
+				customer(m, u, m.arc != null)
 			elif district and i in [2, 6] and city and district != "curia":
 				# Porters cross the street, unload, then return to the store.
 				var leg = fmod(phase + float(i), 27.)

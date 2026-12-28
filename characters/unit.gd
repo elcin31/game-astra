@@ -181,6 +181,11 @@ func gesture_for(id: String, seconds: float):
 	gesture = seconds
 
 
+# A receipt is a visual overlay. The forum can keep its own talk/work state.
+func acknowledge():
+	motion.handover = 1.
+
+
 func draw_weapon(active: bool):
 	if outfit.civil or draw == active:
 		return

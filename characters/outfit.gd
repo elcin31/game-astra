@@ -59,8 +59,6 @@ func setup(u, kind: String):
 		spare.position = Vector3(-.216, .026, .067)
 		spare.rotation.x = 2.7
 		sheath = part(u.picture.get_node("Body"), mat)
-		sheath.position = Vector3(.22, .03, .046)
-		sheath.rotation.x = 2.83
 		spear = part(right, mat, "Pilum")
 		spear.hide()
 	var i: int = u.slot
@@ -141,6 +139,13 @@ func apply(u, f: Array, g: Array, wear := 0):
 	torso.get_node("Cloak").visible = g[5] > 0
 	blade.mesh = pieces["Hasta" if g[6] == 2 else "Blade" + str(g[6])]
 	sheath.mesh = blade.mesh
+	# Sling long shafts diagonally on the back. A blade hangs from the belt.
+	if g[6] == 2:
+		sheath.position = Vector3(-.14, -.03, .239)
+		sheath.rotation = Vector3(-.115, 0., -.315)
+	else:
+		sheath.position = Vector3(.22, .03, .046)
+		sheath.rotation = Vector3(2.83, 0, 0)
 	sheath.visible = false
 	spare.visible = g[7] > 0
 	guard.mesh = pieces["Shield" + str(g[8])]

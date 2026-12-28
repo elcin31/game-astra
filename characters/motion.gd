@@ -27,6 +27,13 @@ var effort_weight := 0.
 var ready_weight := 0.
 var flinch := 0.
 var stride := Vector3.FORWARD
+var handover := 0.
+var footprint := [Vector3.INF, Vector3.INF]
+var thigh_length := 0.
+var shin_length := 0.
+var thigh_pitch := 0.
+var shin_pitch := 0.
+var grip: Node3D
 
 
 func clip(step: float, plant: float, lift: float) -> Animation:
@@ -70,10 +77,18 @@ func setup(model: Node3D):
 	shield = body.get_node("ArmL")
 	left = shield.get_node("HandL")
 	head = body.get_node("Head")
+	grip = hand.get_node_or_null("GripR")
 	cape = body.get_node_or_null("Cloak")
 	for suffix in ["L", "R"]:
 		var upper = hips.get_node("Thigh" + suffix)
 		legs.append([upper, upper.get_child(0), upper.get_child(0).get_child(0)])
+	# Rest offsets include the sculpted forward bend at the knee.
+	var upper_offset: Vector3 = legs[0][1].position
+	var lower_offset: Vector3 = legs[0][2].position
+	thigh_length = upper_offset.length()
+	shin_length = lower_offset.length()
+	thigh_pitch = atan2(-upper_offset.z, -upper_offset.y)
+	shin_pitch = atan2(-lower_offset.z, -lower_offset.y)
 	if not library:
 		library = AnimationLibrary.new()
 		library.add_animation("idle", clip(0, .6, 0))
@@ -152,6 +167,80 @@ func gait(unit, dt: float, dist: float):
 			foot.rotation.x = .19
 
 
+# Two-link stance solve in hip space. Only the player uses this on regular
+# strides. On takeoff blend back into the authored swing over a short arc.
+func plant_feet(unit):
+	if (
+		pace < .73
+		or absf(turn) > .5
+		or absf(lean) > .44
+		or unit.horse
+		or crouch > .01
+		or guard > .02
+		or unit.evade > 0.
+		or unit.action_time > 0.
+		or unit.activity == "take"
+		or not is_zero_approx(rig.position.y)
+	):
+		footprint[0] = Vector3.INF
+		footprint[1] = Vector3.INF
+		return
+	var support := lerpf(.56, .34, maxf(0., pace - 1.))
+	# Compress the pelvis at running contact so the knee has room to flex
+	# before the centre of mass passes the planted foot.
+	var contact_time := fmod(phase / TAU, .5)
+	var transfer := minf(contact_time, .5 - contact_time)
+	var sink := 1. - smoothstep(.0, .12, minf(transfer, absf(contact_time - support)))
+	hips.position.y -= .035 * sink * smoothstep(1.48, 1.98, pace)
+	for i in range(2):
+		var t := fmod(phase / TAU + i * .5, 1.)
+		if t > support + .08:
+			footprint[i] = Vector3.INF
+			continue
+		var leg: Node3D = legs[i][0]
+		var knee: Node3D = legs[i][1]
+		var foot: Node3D = legs[i][2]
+		var offset := foot.global_position
+		var anchor: Vector3 = footprint[i]
+		if not anchor.is_finite() or offset.distance_squared_to(anchor) > .08:
+			anchor = offset
+			anchor.y = rig.global_position.y + .085 * rig.scale.y
+			footprint[i] = anchor
+		var local := hips.to_local(anchor) - leg.position
+		var distance := clampf(local.length(), .3, thigh_length + shin_length - .0003)
+		var lateral := atan2(local.x, -local.y)
+		var pitch := atan2(-local.z, Vector2(local.x, local.y).length())
+		var opening := acos(
+			clampf(
+				(
+					(thigh_length * thigh_length + distance * distance - shin_length * shin_length)
+					/ (2. * thigh_length * distance)
+				),
+				-1.,
+				1.
+			)
+		)
+		var fold := acos(
+			clampf(
+				(
+					(distance * distance - thigh_length * thigh_length - shin_length * shin_length)
+					/ (2. * thigh_length * shin_length)
+				),
+				-1.,
+				1.
+			)
+		)
+		var thigh := (
+			Basis(Vector3.BACK, lateral) * Basis(Vector3.RIGHT, pitch + opening - thigh_pitch)
+		)
+		var calf := Basis(Vector3.RIGHT, -fold + thigh_pitch - shin_pitch)
+		var sole := (hips.basis * thigh * calf).transposed()
+		var weight := (1. - smoothstep(support, support + .08, t)) * smoothstep(.73, .95, pace)
+		leg.basis = leg.basis.slerp(thigh, weight)
+		knee.basis = knee.basis.slerp(calf, weight)
+		foot.basis = foot.basis.slerp(sole, weight)
+
+
 func animate(unit, dt: float, dist: float):
 	timer += dt
 	var k := 1. - exp(-19 * dt)
@@ -166,6 +255,8 @@ func animate(unit, dt: float, dist: float):
 		body.rotation = body.rotation.lerp(Vector3.ZERO, k)
 		return
 	gait(unit, dt, dist)
+	if unit.slot == 0:
+		plant_feet(unit)
 	var wave := cos(phase) * pace * .52
 	var breathing := sin(timer * 2.85)
 	ready_weight = lerpf(
@@ -258,6 +349,22 @@ func animate(unit, dt: float, dist: float):
 		"sit", "rest":
 			a.x = .18
 			body.rotation.x -= .17
+	if handover > 0.:
+		var elapsed := 1. - handover
+		var reach := smoothstep(.03, .4, elapsed) * (1. - smoothstep(.58, .93, elapsed))
+		var nod := smoothstep(.4, .62, elapsed) * (1. - smoothstep(.62, .94, elapsed))
+		head.rotation.x -= k * nod * .24
+		body.rotation.x -= reach * .14
+		body.rotation.y += reach * .22
+		if unit.outfit.civil:
+			a = a.lerp(Vector3(1.05, .13, .12), reach)
+			e = e.lerp(Vector3(.5, .04, 0), reach)
+			b = b.lerp(Vector3(.27, -.23, -.09), reach)
+			l = l.lerp(Vector3(1.04, -.12, .09), reach)
+		else:
+			# Armed armourers dip their head rather than thrusting a blade.
+			head.rotation.x -= k * reach * .13
+		handover = maxf(0., handover - dt)
 	if unit.draw_time > 0:
 		a.y = sin(unit.draw_time * PI / .44) * .98
 		e.x = -.89
@@ -274,6 +381,8 @@ func animate(unit, dt: float, dist: float):
 		body.rotation.x += unit.basis.z.dot(unit.direction) * .21 * pressure
 		b.x += .54 * pressure
 		a.z += .48 * pressure
+	var align := 0.
+	var wind := 0.
 	if unit.action_time > 0:
 		var t: float = unit.action_duration - unit.action_time
 		var point: float = unit.contact
@@ -283,7 +392,11 @@ func animate(unit, dt: float, dist: float):
 			* (1 - smoothstep(point + .08, unit.action_duration, t))
 		)
 		var side := 1. if unit.move_id != "left" else -1.
-		var strength := 1. if unit.move_id == "heavy" else .67
+		var strength := 1. if unit.move_id in ["heavy", "vertical"] else .67
+		var blade_attack: bool = unit.move_id not in ["bow", "bash", "throw"]
+		if blade_attack:
+			align = follow
+			wind = load
 		var check_step = sin(PI * clampf(t / unit.action_duration, 0., 1.)) * (1. - minf(1., pace))
 		hips.position.x += side * .055 * check_step
 		hips.rotation.y -= side * .115 * follow * strength
@@ -291,7 +404,12 @@ func animate(unit, dt: float, dist: float):
 		head.rotation.y += side * .18 * follow
 		legs[0][1].rotation.x -= .115 * check_step
 		legs[0][2].rotation.x += .115 * check_step
-		body.rotation.y += side * (load * .57 - follow * .78) * strength
+		if blade_attack:
+			# Advance the weapon shoulder. The lead foot remains under the body.
+			body.rotation.y += (-side * load * .55 + follow * .56) * strength
+			body.rotation.z -= load * .08
+		else:
+			body.rotation.y += side * (load * .57 - follow * .78) * strength
 		body.rotation.x += strength * (load * .22 - follow * .41)
 		hips.position.z += strength * (.08 * load - .154 * follow)
 		hips.position.y -= .053 * (load + follow)
@@ -305,8 +423,8 @@ func animate(unit, dt: float, dist: float):
 				e.x = .82 * load
 			"charge":
 				body.rotation.x -= .24 * follow
-				body.rotation.y -= .44 * follow
-				a.x += .36 * load + 1.77 * follow
+				body.rotation.y += .14 * follow
+				a.x += .36 * load + 2.12 * follow
 				a.z += .42 * load
 				e.x -= 1.22 * follow
 				b.x += .36
@@ -316,35 +434,39 @@ func animate(unit, dt: float, dist: float):
 				l.y -= .72 * follow
 				body.rotation.y += follow * .98
 			"throw", "heavy", "vertical":
-				a.x += 1.67 * load + 1.29 * follow
+				a.x += 1.67 * load + 1.64 * follow
 				e.x += 1.03 * load - 1.11 * follow
 				a.z += .56 * load
 			"thrust", "riposte", "quick":
-				a.x += -.44 * load + 1.51 * follow
+				a.x += -.31 * load + 1.95 * follow
 				e.x += .35 * load - 1.08 * follow
-				body.rotation.y -= .26 * follow
+				body.rotation.y += .14 * follow
 			_:
-				a.x += .29 * load + 1.22 * follow
+				a.x += .29 * load + 1.47 * follow
 				a.z += .86 * load + .22 * follow
-				a.y += side * (-.92 * load + .57 * follow)
+				a.y += side * (-.82 * load + .31 * follow)
 				e.x -= .73 * follow
-				e.z += side * (.91 * load - .86 * follow)
-		if not unit.outfit.civil:
-			var blade = unit.outfit.blade
-			var carry = -1.22 if unit.outfit.kit[6] == 2 else 0.
-			blade.rotation.x = lerpf(
-				blade.rotation.x,
-				carry * (1. - maxf(load, follow)) - (.94 * load + 1.36 * follow),
-				1. - exp(-36. * dt)
-			)
-	elif not unit.outfit.civil:
-		unit.outfit.blade.rotation.x = lerpf(
-			unit.outfit.blade.rotation.x, -1.22 if unit.outfit.kit[6] == 2 else 0., k
-		)
+				e.z += side * (.79 * load - .47 * follow)
+	# Recover into the current gait. Preserve enough responsiveness to reach
+	# the contact pose on quick attacks even on a 30 Hz display.
+	k = lerpf(k, 1. - exp(-45. * dt), align)
 	arm.rotation = arm.rotation.lerp(a, k)
 	hand.rotation = hand.rotation.lerp(e, k)
 	shield.rotation = shield.rotation.lerp(b, k)
 	left.rotation = left.rotation.lerp(l, k)
+	if grip:
+		# The hand carries the weapon. Never rotate the steel through the fingers.
+		var pole: bool = unit.outfit.kit[6] == 2
+		var rest := Quaternion(Vector3.RIGHT, -.94 if pole else -.74 * wind)
+		if align > 0. or pole:
+			var local := rig.to_local(grip.global_position)
+			var aim := Vector3(.055, .98, -2.16 if pole else -1.6)
+			if pole and align < 1.:
+				aim = Vector3(.49, 1.64, -2.2).lerp(aim, align)
+			var direction := hand.global_basis.inverse() * rig.global_basis * (aim - local)
+			var strike := Quaternion(Vector3.UP, direction.normalized())
+			rest = rest.slerp(strike, 1. if pole else align)
+		grip.quaternion = grip.quaternion.slerp(rest, lerpf(k, 1., align))
 	if cape:
 		cape.rotation.x = -.12 - .25 * pace + .045 * sin(timer * 4.8) - brace * .04
 	unit.skeleton.sync()
