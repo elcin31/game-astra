@@ -183,46 +183,12 @@ const LABELS = {
 		"The reserve gathers and shares its javelins."
 	]
 }
-const SUPPLIES = {
-	"far": ["Полба · восстановить силы", "Spelt · restore stamina"],
-	"sal": ["Пилум · пополнить запас", "Pilum · replenish"],
-	"linum": ["Полотно · приготовить перевязку", "Linen · prepare dressing"],
-	"acetum": ["Лекарство · восстановить здоровье", "Medicine · restore health"]
-}
-const CATEGORIES = [
-	["Оружейник", "Bladesmith"],
-	["Доспехи", "Armour"],
-	["Обоз", "Provisions"],
-	["Лекарь", "Medic"],
-	["Одежда", "Clothing"]
-]
-var index := 0
 var shop := -1
-var chosen := ""
-var note := ""
 var g
 
 
 func tr2(ru, en):
 	return en if g.options.english else ru
-
-
-func goods():
-	var items := []
-	for id in Market.STOCK:
-		if (
-			shop >= 0 and Market.STOCK[id][0] == shop
-			or shop < 0 and g.mission.story.cargo.bag.get(id, 0) > 0
-		):
-			items.append(id)
-	return items
-
-
-func title(id):
-	var row = Market.STOCK[id]
-	if id in SUPPLIES:
-		return SUPPLIES[id][int(g.options.english)]
-	return g.hud.word("item" + str(row[1])).split("|")[row[2]]
 
 
 func open(game, id):
@@ -231,119 +197,18 @@ func open(game, id):
 	var s = m.story
 	var ui = g.hud
 	var lang := int(g.options.english)
-	if id == "emporium":
-		shop = m.vendor()
-		if shop < 0:
-			return
-		index = 0
-		note = ""
-	if id == "inventory":
+	if id in ["inventory", "emporium", "repair"]:
 		shop = -1
-		index = 0
-		note = ""
-	if id in ["inventory", "emporium", "showgoods"]:
+		if id == "emporium":
+			shop = m.vendor()
+			if shop < 0:
+				return
+		elif id == "repair":
+			if ui.page != "journal" or not s.service or s.stage not in [5, 6, 7, 15, 16, 17]:
+				return
+			shop = Market.JOURNAL
 		ui.start("goods")
-		var items = goods()
-		ui.label(
-			(
-				Market.VENDORS[shop] + "   ·   " + CATEGORIES[shop][lang]
-				if shop >= 0
-				else tr2("Походная сумка", "Marching pack")
-			),
-			28,
-			true,
-			ui.GOLD
-		)
-		ui.label(
-			(
-				ui.word("coins")
-				+ "  "
-				+ str(s.coins)
-				+ "    /    "
-				+ tr2("Доверие", "Trust")
-				+ "   "
-				+ str(s.cargo.experience)
-			),
-			18
-		)
-		if items:
-			index = posmod(index, items.size())
-			chosen = items[index]
-			var row = Market.STOCK[chosen]
-			var number: int = s.cargo.bag.get(chosen, 0)
-			var worn = Market.worn(s, chosen)
-			ui.label("%d / %d     %s" % [index + 1, items.size(), title(chosen)], 24, true)
-			var extra = tr2("В сумке", "Owned") + "   " + str(number)
-			if shop >= 0:
-				extra += (
-					"     •     "
-					+ tr2("На прилавке", "Stock")
-					+ "   "
-					+ str(Market.left(s, chosen))
-				)
-			ui.label(extra, 19)
-			if row[1] >= 0:
-				var current: int = Market.gear(s)[row[1]]
-				var stats = Market.Service.GEAR_STATS[row[1]]
-				var before = ui.word(Market.Service.STATS[stats[current]])
-				var after = ui.word(Market.Service.STATS[stats[row[2]]])
-				ui.label(
-					(
-						ui.word("item" + str(row[1])).split("|")[current]
-						+ "    →    "
-						+ title(chosen)
-						+ "     •    "
-						+ before
-						+ " → "
-						+ after
-					),
-					18,
-					false,
-					ui.GOLD
-				)
-				ui.label(ui.word("desc" + str(row[1])), 17)
-			if shop >= 0:
-				var cost = Market.price(s, chosen)
-				var unlocked = Market.unlocked(s, chosen)
-				var caption = (
-					(tr2("Купить", "Buy") + "    ·    " + str(cost))
-					if unlocked
-					else tr2("Нужна поддержка легиона", "Legion support required")
-				)
-				if cost > s.coins:
-					caption = ui.word("nomoney")
-				ui.button(
-					"purchase",
-					caption,
-					unlocked and cost <= s.coins and Market.left(s, chosen) > 0 and number < 30
-				)
-				ui.button(
-					"resell",
-					tr2("Продать", "Sell") + "    ·    " + str(maxi(1, row[3] / 3)),
-					number > 0 and not worn
-				)
-			ui.button(
-				"usegood",
-				(
-					tr2("Использовать", "Use")
-					if row[1] < 0
-					else (tr2("Снять", "Remove") if worn else tr2("Надеть", "Equip"))
-				),
-				number > 0
-			)
-			ui.button("nextgood", tr2("Следующий товар  ›", "Next item  ›"))
-			ui.button("prevgood", tr2("‹  Предыдущий товар", "‹  Previous item"))
-			if note:
-				ui.label(note, 16, false, ui.GOLD)
-		else:
-			ui.label(
-				tr2(
-					"В сумке нет покупок. Торговцы стоят на форуме Аримина и Рима.",
-					"Your pack is empty. Find the traders in Ariminum and Rome."
-				),
-				19
-			)
-		ui.button("play" if shop >= 0 else "pause", "back")
+		ui.panel.setup(g, shop)
 	elif id == "tasks":
 		ui.start(id)
 		ui.label(tr2("Поручения", "Commissions"), 30, true, ui.GOLD)
@@ -426,24 +291,5 @@ func open(game, id):
 		s.cargo.tracking = id.trim_prefix("track_")
 		m.checkpoint()
 		g.page("play")
-	else:
-		if ui.page != "goods" or chosen not in goods():
-			return
-		var ok = true
-		note = ""
-		if id == "nextgood":
-			index += 1
-		elif id == "prevgood":
-			index -= 1
-		else:
-			if id == "usegood":
-				ok = Market.use(m, chosen)
-			elif shop >= 0 and shop == m.vendor():
-				ok = Market.trade(m, chosen, id == "purchase")
-			else:
-				return
-			if ok:
-				m.checkpoint()
-				g.music.play("mail")
-			note = tr2("Готово", "Done") if ok else tr2("Сейчас недоступно", "Unavailable now")
-		open(g, "showgoods")
+	elif ui.page == "goods":
+		ui.panel.command(id)

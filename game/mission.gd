@@ -32,6 +32,7 @@ var forum = preload("res://game/forum.gd").new()
 var prompt := ""
 var crowd = preload("res://game/bystanders.gd").new()
 var backed := false
+var unsaved: Dictionary = {}
 
 
 func _ready():
@@ -184,23 +185,36 @@ func embark():
 	checkpoint()
 
 
-func save(slot := 0) -> bool:
-	if yard.style >= 0:
-		return false
+func snapshot() -> Dictionary:
 	if navy:
 		story.fleet = navy.snapshot()
 	var data: Dictionary = story.capture(roster, ai.order, ai.anchor)
 	data.hour = daylight.hour
-	return story.save(slot, data)
+	return data
 
 
-func checkpoint():
-	if yard.style >= 0:
-		return
+func save(slot := 0) -> bool:
+	if yard.style >= 0 or unsaved:
+		return false
+	return story.save(slot, snapshot())
+
+
+func checkpoint(destination := "") -> bool:
+	if yard.style >= 0 or unsaved:
+		return false
 	if Service.reward(story, hero):
 		message.emit("newrank")
-	if not save():
-		message.emit("failed")
+	var data := snapshot()
+	if destination:
+		data.destination = destination
+		# Posted NPCs are local to the outgoing scene and never spawn in the next.
+		if arc and arc.task[0] == "staff":
+			data.saga.erase("posts")
+	if story.save(0, data):
+		return true
+	unsaved = data
+	transition.emit("write_error")
+	return false
 
 
 func onward():

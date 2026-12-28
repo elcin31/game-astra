@@ -19,6 +19,8 @@ var session
 
 
 func begin(g, id: String, title: String, text: Array, npc, after := "play", bridge := false):
+	if g.mission.unsaved:
+		return
 	var ui = g.hud
 	key = id
 	next = after
@@ -50,6 +52,11 @@ func begin(g, id: String, title: String, text: Array, npc, after := "play", brid
 	ui.label(title, 18, true, ui.GOLD)
 	caption = ui.label(text[0], 22)
 	ui.button("skip", "Skip" if g.options.english else "Пропустить")
+	if g.mission.arc:
+		ui.button(
+			"result_save",
+			"Save checkpoint to slot" if g.options.english else "Сохранить контрольную точку в слот"
+		)
 	ui.finish()
 	tick(g, 0.)
 

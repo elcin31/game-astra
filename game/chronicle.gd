@@ -90,7 +90,7 @@ func capture(roster: Array, order: int, anchor: Vector3) -> Dictionary:
 		"saga": saga.duplicate(true),
 		"treasury": treasury,
 		"decree": decree,
-		"fleet": fleet,
+		"fleet": fleet.duplicate(true),
 		"version": VERSION,
 		"cargo": cargo.duplicate(true),
 		"service": service.duplicate(true),
@@ -120,7 +120,7 @@ func restore(data: Dictionary, roster: Array):
 		cargo.issued = service.gear.duplicate()
 	treasury = data.get("treasury", 0)
 	decree = data.get("decree", "")
-	fleet = data.get("fleet", {})
+	fleet = data.get("fleet", {}).duplicate(true)
 	pila = data.get("pila", 2)
 	grain = data.get("grain", 0)
 	levy = data.get("levy", false)
@@ -141,7 +141,7 @@ func restore(data: Dictionary, roster: Array):
 func valid(data: Variant, count: int) -> bool:
 	if not data is Dictionary or data.get("version") not in [1, 2, 3, 4, 5, VERSION]:
 		return false
-	if not Archive.valid(data):
+	if not Archive.valid(data) or not valid_transfer(data):
 		return false
 	if data.get("saga", {}).get("place", ""):
 		var book = preload("res://game/books/catalog.gd").scene(data.saga.place)
@@ -201,6 +201,25 @@ func valid(data: Variant, count: int) -> bool:
 	return count > 0 and data.army[0][2] > 0
 
 
+# An optional commit record in the existing v6 envelope. Only a legal successor
+# of the just completed mission is accepted. A resumed transfer never re-awards.
+func valid_transfer(data: Dictionary) -> bool:
+	if not data.has("destination"):
+		return true
+	var a = data.get("saga", {})
+	var dest = data.destination
+	if not a.get("place", ""):
+		return (
+			(data.stage == 24 and dest == "nile")
+			or (data.stage in [21, 24] and a.get("mode") == "alt" and dest == "reserve")
+		)
+	var entry = preload("res://game/books/catalog.gd").route(a)
+	if a.step != entry[8].size() - 1 or a.get("done", false):
+		return false
+	var next = "refuge" if a.place == "ides" and a.flags.get("rescue") == 0 else entry[4]
+	return next != "" and dest == next
+
+
 func read_one(file: String, count: int) -> Dictionary:
 	if not FileAccess.file_exists(file):
 		return {}
@@ -240,8 +259,10 @@ func save(slot: int, data: Dictionary) -> bool:
 	var payload := var_to_bytes(data)
 	f.store_buffer(payload.hex_encode().sha256_text().to_ascii_buffer())
 	f.store_buffer(payload)
+	f.flush()
+	var complete := f.get_error() == OK and f.get_position() == 64 + payload.size()
 	f.close()
-	if not read_one(tmp, count):
+	if not complete or not read_one(tmp, count):
 		return false
 	if read_one(file, count):
 		if DirAccess.rename_absolute(file, file + ".bak") != OK:
@@ -249,7 +270,12 @@ func save(slot: int, data: Dictionary) -> bool:
 	elif FileAccess.file_exists(file):
 		if DirAccess.remove_absolute(file) != OK:
 			return false
-	return DirAccess.rename_absolute(tmp, file) == OK
+	if DirAccess.rename_absolute(tmp, file) == OK:
+		return true
+	# On interruption read_slot also recovers the backup without modifying it.
+	if not FileAccess.file_exists(file) and read_one(file + ".bak", count):
+		DirAccess.copy_absolute(file + ".bak", file)
+	return false
 
 
 func city_action(id: String) -> bool:

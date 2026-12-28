@@ -85,6 +85,8 @@ static func choose(g):
 		var p = st.path
 		st.path = Archive.PATHS[mode]
 		var has_save = not st.read_slot(0, g.mission.ROSTER_SIZE).is_empty()
+		if [1, 2, 3].any(func(i): return not st.read_slot(i, g.mission.ROSTER_SIZE).is_empty()):
+			ui.button("slots_" + mode, name + "   ·   " + ui.word("slots"))
 		st.path = p
 		if has_save:
 			ui.button("resume_" + mode, name + "   ·   " + ui.word("continue"))

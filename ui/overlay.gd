@@ -13,7 +13,7 @@ const DARK = Color(.04, .047, .061, .9)
 var font := ThemeDB.fallback_font
 var options
 var page := "title"
-var panel: VBoxContainer
+var panel
 var focus_button: Button
 var subjective := false
 var region := ""
@@ -74,7 +74,10 @@ func start(id: String):
 		if page == "play" and not options.touch
 		else Input.MOUSE_MODE_VISIBLE
 	)
-	if page != "play":
+	if page == "goods":
+		panel = preload("res://ui/exchange.gd").new()
+		add_child(panel)
+	elif page != "play":
 		panel = VBoxContainer.new()
 		add_child(panel)
 		panel.add_theme_constant_override("separation", 7)
@@ -89,6 +92,9 @@ func finish():
 	if not is_inside_tree() or page == "play":
 		return
 	if not is_instance_valid(panel):
+		return
+	if page == "goods":
+		panel.reflow()
 		return
 	panel.reset_size()
 	panel.position = Vector2(88, size.y * .49) if page == "title" else (size - panel.size) * .5
@@ -204,6 +210,9 @@ func _draw():
 		draw_line(Vector2(90, y - 83), Vector2(494, y - 83), GOLD, 1.4)
 		text_at("F A L L   O F   T H E   R E P U B L I C", Vector2(90, y - 49), 19, GOLD, SERIF)
 		text_at("I    /    ALEA IACTA EST", Vector2(w - 307, h - 44), 18, GOLD, SERIF)
+		return
+	if page == "goods":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(.031, .025, .02, .72))
 		return
 	if page != "play":
 		if (

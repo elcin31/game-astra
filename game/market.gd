@@ -149,54 +149,138 @@ static func worn(s, id: String) -> bool:
 	return row[1] >= 0 and gear(s)[row[1]] == row[2]
 
 
-static func trade(m, id: String, buy: bool) -> bool:
-	if not STOCK.has(id):
-		return false
-	var s = m.story
-	var bag: Dictionary = s.cargo.bag
-	var quantity: int = bag.get(id, 0)
-	var available := left(s, id)
-	var cost := price(s, id)
-	if buy:
-		if s.coins < cost or available == 0 or not unlocked(s, id) or quantity >= 30:
-			return false
-		s.coins -= cost
-	else:
-		if quantity < 1 or worn(s, id) or s.coins >= 990:
-			return false
-		s.coins += maxi(1, STOCK[id][3] / 3)
-	bag[id] = quantity + (1 if buy else -1)
-	s.cargo.stock[town(s) + id] = available + (-1 if buy else 1)
-	return true
+const LIMIT := 30
+const REPAIR_COST := 2
+const JOURNAL := -2
 
 
-static func use(m, id: String) -> bool:
-	if not STOCK.has(id):
-		return false
+# One immutable-by-convention quote per gesture, including the values used to
+# draw the purchase and the exact balances to which the gesture refers.
+static func quote(m, id: String, action: String, count: int, shop: int) -> Dictionary:
 	var s = m.story
-	var row = STOCK[id]
-	if s.cargo.bag.get(id, 0) <= 0:
-		return false
-	if id in FOOD:
-		match id:
-			"far":
-				if m.hero.stamina >= 100:
-					return false
-				m.hero.stamina = minf(100., m.hero.stamina + 55.)
-			"sal":
-				if s.pila >= 5:
-					return false
-				s.pila += 1
-			"linum":
-				s.bandages += 1
-			"acetum":
-				if m.hero.hp >= 100:
-					return false
-				m.hero.hp = mini(100, m.hero.hp + 35)
-		s.cargo.bag[id] -= 1
+	var result := {
+		"id": id,
+		"shop": shop,
+		"action": action,
+		"count": count,
+		"site": town(s),
+		"session": s.get_instance_id(),
+		"coins": s.coins,
+		"stock": 0,
+		"owned": 0,
+		"unit": 0,
+		"total": 0,
+		"worn": false,
+		"error": ""
+	}
+	if id == "repair":
+		result.unit = REPAIR_COST
+		result.total = REPAIR_COST
+		result.wear = s.service.get("wear", 0)
+		if action != "repair" or shop not in [0, 1, JOURNAL] or count != 1 or not s.service:
+			result.error = "invalid"
+		elif result.wear <= 0:
+			result.error = "intact"
+		elif s.coins < REPAIR_COST:
+			result.error = "poor"
+		return result
+	if id not in STOCK or action not in ["buy", "sell", "use"] or count < 1 or count > LIMIT:
+		result.error = "invalid"
+		return result
+	var row: Array = STOCK[id]
+	result.stock = left(s, id)
+	result.owned = s.cargo.bag.get(id, 0)
+	result.worn = worn(s, id)
+	if action == "use":
+		if result.owned == 0 or count != 1:
+			result.error = "empty"
+		elif id == "far" and m.hero.stamina >= 100.:
+			result.error = "rested"
+		elif id == "sal" and s.pila >= 5:
+			result.error = "quiver"
+		elif id == "linum" and s.bandages >= 999:
+			result.error = "full"
+		elif id == "acetum" and m.hero.hp >= 100:
+			result.error = "healthy"
+		return result
+	result.unit = price(s, id) if action == "buy" else maxi(1, row[3] / 3)
+	result.total = result.unit * count
+	if row[0] != shop:
+		result.error = "vendor"
+	elif action == "buy":
+		if not unlocked(s, id):
+			result.error = "rank"
+		elif result.stock < count:
+			result.error = "sold" if result.stock == 0 else "low"
+		elif result.owned + count > LIMIT:
+			result.error = "full"
+		elif s.coins < result.total:
+			result.error = "poor"
 	else:
-		var kit := gear(s)
-		kit[row[1]] = 0 if worn(s, id) else row[2]
-		s.cargo.changed = true
+		if result.owned < count:
+			result.error = "empty" if result.owned == 0 else "few"
+		elif result.worn:
+			result.error = "equipped"
+		elif s.coins + result.total > 999 or result.stock + count > 999:
+			result.error = "capacity"
+	return result
+
+
+# A commit is synchronous. The UI never queues currency deltas. Re-check the
+# whole quote and merchant, persist through the existing atomic slot writer,
+# and only then change visible equipment. Restore all changed fields on failure.
+static func settle(m, offer: Dictionary) -> String:
+	var o := quote(m, offer.id, offer.action, offer.count, offer.shop)
+	if o != offer or (o.shop >= 0 and o.shop != m.vendor()):
+		return "stale"
+	if o.error:
+		return o.error
+	var s = m.story
+	var h = m.hero
+	var prior := [
+		s.coins,
+		s.cargo.duplicate(true),
+		s.service.duplicate(true),
+		s.bandages,
+		s.pila,
+		h.hp,
+		h.stamina
+	]
+	match o.action:
+		"buy", "sell":
+			var signum := 1 if o.action == "buy" else -1
+			s.coins -= o.total * signum
+			s.cargo.bag[o.id] = o.owned + signum * o.count
+			s.cargo.stock[o.site + o.id] = o.stock - signum * o.count
+		"repair":
+			s.coins -= o.total
+			s.service.wear = 0
+		"use":
+			if o.id in FOOD:
+				match o.id:
+					"far":
+						h.stamina = minf(100., h.stamina + 55.)
+					"sal":
+						s.pila += 1
+					"linum":
+						s.bandages += 1
+					"acetum":
+						h.hp = mini(100, h.hp + 35)
+				s.cargo.bag[o.id] -= 1
+			else:
+				var row: Array = STOCK[o.id]
+				var kit := gear(s)
+				kit[row[1]] = 0 if o.worn else row[2]
+				s.cargo.changed = true
+	if not m.save():
+		s.coins = prior[0]
+		s.cargo = prior[1]
+		s.service = prior[2]
+		s.bandages = prior[3]
+		s.pila = prior[4]
+		h.hp = prior[5]
+		h.stamina = prior[6]
+		return "write"
+	if o.action == "repair" or (o.action == "use" and o.id not in FOOD):
 		apply(m)
-	return true
+	return ""

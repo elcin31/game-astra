@@ -1,4 +1,5 @@
 extends RefCounted
+const RESULTS = ["end", "finale", "victory", "escaped", "settled", "withdraw", "chapter", "laurels"]
 var parent := "title"
 var ui
 var opts
@@ -32,13 +33,32 @@ func show(id: String, view, config, story, num: int):
 			"escaped",
 			"settled",
 			"withdraw",
-			"chapter"
+			"chapter",
+			"laurels"
 		]
 	):
 		parent = ui.page
 	ui.given = story.service.get("name", "")
 	ui.start(id)
 	match id:
+		"write_error":
+			heading("failed")
+			(
+				ui
+				. label(
+					(
+						"Progress paused. Free up space and retry, or discard the last changes."
+						if opts.english
+						else "Игра приостановлена. Освободите место и повторите запись или отмените последние изменения."
+					)
+				)
+			)
+			ui.button("retry_save", "Retry save" if opts.english else "Повторить запись")
+			if data.read_slot(0, count):
+				ui.button(
+					"rollback",
+					"Load previous checkpoint" if opts.english else "Вернуться к прошлой точке"
+				)
 		"title":
 			if data.read_slot(0, count):
 				ui.button("continue")
@@ -198,7 +218,7 @@ func show(id: String, view, config, story, num: int):
 				)
 				ui.label("duties", 16)
 				if svc.wear > 0 and data.stage in [5, 6, 7, 15, 16, 17]:
-					ui.button("repair", "repair" if data.coins >= 2 else "nomoney", data.coins >= 2)
+					ui.button("repair", "repair")
 			if data.stage < 5:
 				ui.label("found" if data.herbs else "optional", 18, false, ui.GOLD)
 			else:
@@ -384,6 +404,11 @@ func show(id: String, view, config, story, num: int):
 			heading("failure")
 			ui.label("escapeeast")
 			ui.button("plain")
+			if data.saga.get("mode") == "alt":
+				ui.button(
+					"pompeian",
+					"Fight for Pompey at Pharsalus" if opts.english else "Фарсал на стороне Помпея"
+				)
 			ui.button("journal")
 			ui.button("leave")
 		"chapter":
@@ -392,9 +417,16 @@ func show(id: String, view, config, story, num: int):
 			ui.button(
 				"sail_east", "II   /   Alexandria" if opts.english else "II   /   Александрия"
 			)
+			if data.saga.get("mode") == "alt":
+				ui.button(
+					"pompeian",
+					"Replay for Pompey" if opts.english else "Переиграть на стороне Помпея"
+				)
 			ui.button("journal")
 			ui.button("fresh", "new")
 			ui.button("leave")
+	if id in RESULTS:
+		ui.button("save")
 	ui.finish()
 
 

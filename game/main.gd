@@ -61,6 +61,8 @@ func resized():
 
 
 func page(id: String):
+	if mission.unsaved:
+		id = "write_error"
 	if (
 		mission.arc
 		and id in ["arrival", "debate", "evidence", "laurels", "atlas", "basin", "local_map"]
@@ -122,6 +124,9 @@ func title_camera():
 
 func launch(data: Dictionary = {}):
 	mission.prepare(world, data)
+	if data.has("destination"):
+		mission.Annals.travel(mission, data.destination)
+		return
 	cam.reset(mission.hero.rotation.y)
 	if not data:
 		mission.checkpoint()
@@ -186,8 +191,42 @@ func stop_probe():
 
 
 func act(id: String):
+	if mission.unsaved:
+		var record = mission.unsaved
+		if id == "retry_save" and mission.story.save(0, record):
+			mission.unsaved = {}
+			launch(record)
+		elif id == "rollback":
+			var previous = mission.story.read_slot(0, mission.ROSTER_SIZE)
+			if previous:
+				mission.unsaved = {}
+				launch(previous)
+		return
+	if id == "result_save" and hud.page == "cinema":
+		director.finish(self)
+		if not mission.unsaved:
+			page("save")
+			menu.parent = "play"
+		return
+	if id in ["slots_hist", "slots_alt"] and hud.page == "chronicles":
+		mission.story.path = mission.story.Archive.PATHS[id.get_slice("_", 1)]
+		page("slots")
+		menu.parent = "chronicles"
+		return
+	if id in ["back", "escape"] and hud.page == "slots" and menu.parent == "chronicles":
+		mission.story.path = mission.story.Archive.PATHS.line
+		Council.choose(self)
+		return
+	if (
+		id == "pompeian"
+		and hud.page in ["withdraw", "chapter"]
+		and mission.story.saga.get("mode") == "alt"
+		and mission.story.stage in [21, 24]
+	):
+		mission.Annals.depart(mission, "reserve")
+		return
 	if id == "sail_east" and hud.page == "chapter":
-		mission.Annals.travel(mission, "nile")
+		mission.Annals.depart(mission, "nile")
 		return
 	if mission.arc:
 		if id in ["records", "older", "newer", "vita", "vita_next", "vita_prev"]:
@@ -278,7 +317,8 @@ func act(id: String):
 			st.bandages += 2
 		options.apply(world)
 		cam.reset(0.)
-		mission.checkpoint()
+		if not mission.checkpoint():
+			return
 		page("play")
 		director.begin(
 			self,
@@ -303,7 +343,10 @@ func act(id: String):
 			stop_probe()
 		return
 	if id == "escape" and hud.page in ["goods", "tasks", "map"]:
-		page("play" if hud.page == "goods" and quarter.shop >= 0 else "pause")
+		if hud.page == "goods":
+			hud.panel.command("back")
+		else:
+			page("pause")
 		return
 	if (
 		id in ["purchase", "resell", "usegood", "nextgood", "prevgood", "inventory", "tasks", "map"]
@@ -374,8 +417,13 @@ func act(id: String):
 		return
 	if id.begins_with("write"):
 		var ok: bool = mission.save(int(id.right(1)))
-		page("play")
-		hud.toast("saved" if ok else "failed")
+		if ok:
+			page(menu.parent if menu.parent in menu.RESULTS else "play")
+			hud.toast("saved")
+		else:
+			page("save")
+			hud.label("failed", 20, false, Color.SALMON)
+			hud.toast("failed")
 		return
 	match id:
 		"harbour":
@@ -423,19 +471,10 @@ func act(id: String):
 		"armoury":
 			edit_soldier(mission.story.service)
 		"repair":
-			if (
-				mission.story.coins >= 2
-				and mission.story.service
-				and mission.story.service.wear > 0
-			):
-				mission.story.coins -= 2
-				mission.story.service.wear = 0
-				Service.fit(mission.hero, mission.story.service)
-				mission.checkpoint()
-			page("journal")
+			quarter.open(self, "repair")
 		"leave":
-			if hud.page == "pause":
-				mission.checkpoint()
+			if hud.page == "pause" and not mission.checkpoint():
+				return
 			mission.prepare(world)
 			options.apply(world)
 			page("title")
@@ -457,7 +496,8 @@ func act(id: String):
 				mission.hero.defend(true)
 			mission.act(id, controller.direction(), cam)
 			if (
-				id in ["men", "pay"]
+				not mission.unsaved
+				and id in ["men", "pay"]
 				and mission.story.saga
 				and mission.story.stage == 1
 				and not "river" in mission.story.saga.seen
@@ -485,6 +525,11 @@ func act(id: String):
 
 func _input(event):
 	if not ready_for_input:
+		return
+	if hud.page == "goods":
+		if not paused:
+			hud.panel.handle(event)
+		get_viewport().set_input_as_handled()
 		return
 	var action: String = controller.handle(event)
 	if action != "":
@@ -520,6 +565,8 @@ func _notification(what):
 		close_game()
 		return
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		if hud.page == "goods":
+			hud.panel.cancel()
 		if hud.page == "play":
 			if mission.hero.hp > 0:
 				mission.checkpoint()
