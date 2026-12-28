@@ -1,0 +1,10 @@
+v0.9.4 -> 0.9.5
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EXE 0.9.4 slot 0 hist will step 0 coins 37 treasury 6 invoked false
+EXE 0.9.4 slot 3 hist will step 0 coins 37 treasury 6 invoked false
+roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+EXE 0.9.5 slot 0 hist will step 1 coins 39 treasury 8 invoked true
+EXE 0.9.5 slot 3 hist will step 0 coins 37 treasury 6 invoked false

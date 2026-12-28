@@ -1,0 +1,144 @@
+e58a07cd6dcb154855e770fa062e72ffcf96203d7bae140e8f52761f05991a79  /dev/shm/release95/ROMA.apk
+3f2f205d8be3d99f5d741a99229a8b6dd1a163e3cf8f94f8722eff5837a08608  ROMA.exe
+RUN audit android.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLATE caesar faces 11086 min (-0.328596, 0.004, -0.34235) max (0.322914, 1.78995, 0.247469)
+PLATE octavian faces 10411 min (-0.302607, 0.004, -0.393872) max (0.302859, 1.693395, 0.247469)
+PLATE augustus faces 10821 min (-0.318729, 0.004, -0.392758) max (0.318897, 1.692953, 0.247469)
+PLATE pompey faces 11664 min (-0.346596, 0.004, -0.33952) max (0.340868, 1.7346, 0.247469)
+PLATE antony faces 12039 min (-0.349596, 0.004, -0.338241) max (0.343885, 1.840926, 0.247469)
+PLATE agrippa faces 11378 min (-0.342596, 0.004, -0.33929) max (0.336899, 1.748361, 0.247469)
+PLATE cleopatra faces 11074 min (-0.287458, 0.004, -0.39553) max (0.296258, 1.666004, 0.247469)
+RIG citizen vertices 4130 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG delegate vertices 4418 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG baker vertices 4250 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG lucius vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG tribune vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG guard vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG raider vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+TESTAMENT hist pickup, invoke, two reloads, delivery
+TESTAMENT alt pickup, invoke, two reloads, delivery
+SHORE 0 triangles 512
+SHORE 1 triangles 1352
+SHORE 2 triangles 3200
+SHORE 3 triangles 5202
+SHORE 0 triangles 512
+ROUTES ["triumph", "register"]
+ROUTES ["pact", "bequest"]
+ROUTES ["harpax", "channel"]
+ROUTES ["marble", "mandate"]
+ROUTES ["nola", "widows"]
+ROUTES ["names", "widows"]
+RELICS 198 FAILED 0
+RUN audit ROMA.exe
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLATE caesar faces 11086 min (-0.328596, 0.004, -0.34235) max (0.322914, 1.78995, 0.247469)
+PLATE octavian faces 10411 min (-0.302607, 0.004, -0.393872) max (0.302859, 1.693395, 0.247469)
+PLATE augustus faces 10821 min (-0.318729, 0.004, -0.392758) max (0.318897, 1.692953, 0.247469)
+PLATE pompey faces 11664 min (-0.346596, 0.004, -0.33952) max (0.340868, 1.7346, 0.247469)
+PLATE antony faces 12039 min (-0.349596, 0.004, -0.338241) max (0.343885, 1.840926, 0.247469)
+PLATE agrippa faces 11378 min (-0.342596, 0.004, -0.33929) max (0.336899, 1.748361, 0.247469)
+PLATE cleopatra faces 11074 min (-0.287458, 0.004, -0.39553) max (0.296258, 1.666004, 0.247469)
+RIG citizen vertices 4130 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG delegate vertices 4418 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG baker vertices 4250 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG lucius vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG tribune vertices 8438 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG guard vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+RIG raider vertices 7574 weighted rings { "ThighL": 27, "ShinL": 63, "ThighR": 27, "ShinR": 63, "ArmL": 27, "HandL": 24, "ArmR": 27, "HandR": 24 }
+TESTAMENT hist pickup, invoke, two reloads, delivery
+TESTAMENT alt pickup, invoke, two reloads, delivery
+SHORE 0 triangles 512
+SHORE 1 triangles 1352
+SHORE 2 triangles 3200
+SHORE 3 triangles 5202
+SHORE 0 triangles 512
+ROUTES ["triumph", "register"]
+ROUTES ["pact", "bequest"]
+ROUTES ["harpax", "channel"]
+ROUTES ["marble", "mandate"]
+ROUTES ["nola", "widows"]
+ROUTES ["names", "widows"]
+RELICS 198 FAILED 0
+RUN 1 android.zip alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 1 ROMA.exe alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 2 android.zip alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 2 ROMA.exe alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 3 android.zip alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 3 ROMA.exe alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 4 android.zip alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
+RUN 4 ROMA.exe alt
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Crossed at (-0.290825, 0.0, -24.89189)
+Vanguard (0.0, 0.0, -4.410669) guards [11, 65, 65, 65, 65, 65]
+Breakthrough 72 allies [72, 52, 66, 66, 80] foes [0, 0, 0, 0, 52, 65]
+Harbour 46 (-2.0, 0.086637, -123.0733) [0, 0, 0, 0, 0, 70, 70, 0, 70, 70]
+Coast (0.443715, 0.0, -35.59147) stage 21 hp 86
+Pharsalus 58 allies [58, 44, 80, 80, 80] foes [0, 40, 0, 27, 0, 0]
+COMMANDER CHECKS 146 FAILED 0
