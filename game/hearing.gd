@@ -18,7 +18,7 @@ var action: Array = []
 # An object at the centre of a dispute determines blocking and the opening shot.
 const BUSINESS = {
 	"capitol": ["Tablets", "oath", "address", "point", "oath"],
-	"will": ["Crate", "point", "address", "scribe", "oath"],
+	"will": ["Coffer", "point", "address", "scribe", "oath"],
 	"surety": ["Tablets", "scribe", "point", "address", "point"],
 	"brundisium": ["Planks", "point", "address", "point", "oath"],
 	"basin": ["Groma", "point", "oath", "address", "point"],
@@ -38,6 +38,10 @@ func stage(g, id: String):
 		var w = g.mission.world
 		corner = Vector3(.14, 0, -4.96)
 		exhibition = g.mission.arc.work.item(w.zone, action[0], corner, w, .98)
+		if id == "will":
+			g.mission.arc.work.item(exhibition, "Crate", Vector3.DOWN * .84, w)
+			exhibition.position.y = .824
+			g.mission.arc.icon.hide()
 		exhibition.rotation.y = -.34
 	for index in [3, 4, 5]:
 		var u = g.mission.roster[index]
@@ -186,6 +190,8 @@ func restore(g):
 		u.motion.animate(u, .016, 0.)
 		u.reset_physics_interpolation()
 	if is_instance_valid(exhibition):
+		if g.mission.arc.state.place == "will" and is_instance_valid(g.mission.arc.icon):
+			g.mission.arc.icon.show()
 		exhibition.hide()
 		exhibition.queue_free()
 	for i in range(g.mission.crowd.residents.size()):

@@ -57,6 +57,15 @@ func follow(hero, dt: float):
 	if hero.subjective:
 		position = hero.position + Vector3.UP * 1.61
 		fov = 67.
+		var packet = hero.get_node_or_null("Dispatch")
+		if is_instance_valid(packet):
+			packet.global_transform = (
+				global_transform
+				* Transform3D(
+					(Basis(Vector3.UP, -.13) * Basis(Vector3.RIGHT, .23)).scaled(Vector3.ONE * .34),
+					Vector3(.045, -.376, -.495)
+				)
+			)
 		if not tracking:
 			reset_physics_interpolation()
 		tracking = true

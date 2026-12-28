@@ -167,6 +167,33 @@ func customer(m, u, late: bool):
 		u.activity = "rest" if night or late else "talk"
 
 
+# Two citizens share the same hearing hours. They stay clear of all five
+# traders. The clerk calls in a petitioner, hears the oath, then writes.
+func hearing(m, u, i: int, distance: float):
+	var morning: bool = m.daylight.hour >= 6. and m.daylight.hour < 19.
+	var desk := Vector3(-5.3, 0, -8.7)
+	var beat := fmod(phase, 28.)
+	var on_duty := morning and (i == 0 or beat < 14.)
+	var stop: Vector3 = desk + Vector3(0, 0, .91 if i == 0 else -.95) if on_duty else u.start
+	var approach: Vector3 = stop - u.position
+	if distance < 1.75:
+		u.face(m.hero.position - u.position, .25)
+		u.activity = "salute" if m.story.saga.trust >= 3 else "listen"
+	elif approach.length_squared() > .034:
+		u.intent = (approach * 2.).limit_length(1.42)
+		u.face(approach, .28)
+		u.activity = ""
+	elif not on_duty:
+		u.face(Vector3.LEFT if i else Vector3.RIGHT, .19)
+		u.activity = "rest"
+	else:
+		u.face(desk - u.position, .23)
+		if i == 0:
+			u.activity = "point" if beat < 4. else ("listen" if beat < 10. else "scribe")
+		else:
+			u.activity = "oath" if beat < 10. else "listen"
+
+
 func tick(dt: float, m):
 	clock += dt
 	phase += dt
@@ -191,6 +218,21 @@ func tick(dt: float, m):
 				attend(m, i, u, distance)
 			elif (m.arc and m.arc.exchange and i == 5) or (not m.arc and m.world.town and i == 1):
 				customer(m, u, m.arc != null)
+			elif district in ["curia", "nola", "rostra"] and i in [0, 1] and m.arc:
+				hearing(m, u, i, distance)
+			elif district in ["brundisium", "cydnus", "alexandria"] and i in [3, 7]:
+				var loading: bool = (
+					fmod(phase + 7. * i, 19.) < 11.
+					and m.daylight.hour < 20.
+					and m.daylight.hour > 5.
+				)
+				var target: Vector3 = (
+					Vector3(4.1 if i == 3 else 5.3, 0, -14.73) if loading else u.start
+				)
+				u.intent = (target - u.position).limit_length(1.53)
+				var arrived: bool = u.intent.length() < .18
+				u.face(Vector3.FORWARD if arrived else u.intent, .2)
+				u.activity = ("work" if loading else "rest") if arrived else ""
 			elif district and i in [2, 6] and city and district != "curia":
 				# Porters cross the street, unload, then return to the store.
 				var leg = fmod(phase + float(i), 27.)

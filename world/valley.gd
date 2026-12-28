@@ -7,6 +7,7 @@ var fires: Array[Node3D] = []
 var water: Array[ShaderMaterial] = []
 var horizon := 128.
 var glint := .76
+var shore_detail := 2
 var rate := 1.
 var population := 2
 var dressing

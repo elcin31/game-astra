@@ -1,5 +1,19 @@
 extends RefCounted
 
+static var bays := {}
+
+
+static func water_mesh(tier: int) -> PlaneMesh:
+	# Shoreline only. Ships and interactive waves on the high seas keep
+	# their own navigation and geometry budgets.
+	if not bays.has(tier):
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(186, 174)
+		plane.subdivide_width = [15, 25, 39, 50][tier]
+		plane.subdivide_depth = plane.subdivide_width
+		bays[tier] = plane
+	return bays[tier]
+
 
 static func build(w, zone: String):
 	w.change(false, false, true, false, 0, true)
@@ -13,10 +27,8 @@ static func build(w, zone: String):
 		w.box(Vector3(0, 1., -4 + s * 14.12), Vector3(17, 4, .32))
 	if zone in ["alexandria", "philippi", "boarding", "cydnus", "brundisium"]:
 		var water = MeshInstance3D.new()
-		water.mesh = PlaneMesh.new()
-		water.mesh.size = Vector2(186, 174)
-		water.mesh.subdivide_width = 50
-		water.mesh.subdivide_depth = 50
+		water.name = "Shore"
+		water.mesh = water_mesh(w.shore_detail)
 		water.position = Vector3(0, -1.97 if zone == "boarding" else -.32, 0)
 		var sea = ShaderMaterial.new()
 		sea.shader = preload("res://world/sea.gdshader")
@@ -82,6 +94,18 @@ static func build(w, zone: String):
 				d.item("Fruit", 7.22 * side, z - 1.6)
 			if zone != "boarding":
 				d.item("Cart", 7.43 * side, -3, PI * .5, .83)
+	# Physical destinations for the civic queue / warehouse round. Reuse
+	# the district batch; no independent collision bodies or ticking props.
+	if zone in ["curia", "nola", "rostra"]:
+		preload("res://game/fieldwork.gd").item(w.zone, "Tablets", Vector3(-5.3, 0, -8.7), w)
+		d.item("Lamp", -6.25, -8.67, .42, .78)
+		d.item("Bench", 4.82, -12.64, .02, .87)
+	elif zone in ["brundisium", "cydnus", "alexandria"]:
+		for x in [4.1, 5.3]:
+			preload("res://game/fieldwork.gd").item(w.zone, "Crate", Vector3(x, 0, -15.86), w)
+		preload("res://game/fieldwork.gd").item(
+			w.zone, "Linen" if zone == "cydnus" else "Planks", Vector3(4.75, .87, -15.86), w, .87
+		)
 	if d.batches:
 		d.commit(w)
 

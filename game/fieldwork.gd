@@ -44,6 +44,10 @@ static func item(root: Node3D, key: String, p: Vector3, w, scale := 1.0) -> Mesh
 			models[o.name] = o.mesh
 		library.free()
 	var mesh = MeshInstance3D.new()
+	if key == "Coffer" and not models.has(key):
+		var chest = preload("res://art/coffer.glb").instantiate()
+		models[key] = chest.get_child(0).mesh
+		chest.free()
 	mesh.mesh = models[key]
 	mesh.position = p
 	mesh.scale = Vector3.ONE * scale

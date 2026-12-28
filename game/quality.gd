@@ -108,6 +108,11 @@ func apply(world):
 	world.population = [2, 4, 6, 8][tier("locals")]
 	world.horizon = [79., 108., 147., 192.][tier("distance")]
 	world.glint = [.15, .42, .76, 1.][tier("reflection")]
+	world.shore_detail = tier("reflection")
+	if world.zone:
+		var coast = world.zone.get_node_or_null("Shore")
+		if coast:
+			coast.mesh = preload("res://world/theatre.gd").water_mesh(world.shore_detail)
 	for water in world.water:
 		water.set_shader_parameter("glint", world.glint)
 	for mm in world.tufts:

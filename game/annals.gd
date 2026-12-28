@@ -158,6 +158,7 @@ func setup(m, restored := false):
 				m.navy.relief = true
 		return
 	if is_instance_valid(prop):
+		prop.hide()
 		prop.queue_free()
 	if is_instance_valid(icon):
 		icon.queue_free()
@@ -215,6 +216,30 @@ func setup(m, restored := false):
 			var standard = preload("res://art/standard.glb").instantiate()
 			icon.add_child(standard)
 			standard.get_child(0).material_override = m.world.land
+		elif (
+			task[0] == "take"
+			and (
+				state.place
+				in [
+					"petition",
+					"triumph",
+					"surety",
+					"marble",
+					"accounts",
+					"pact",
+					"settlement",
+					"tarsus",
+					"reserve"
+				]
+			)
+		):
+			work.item(icon, "Tablets", Vector3.ZERO, m.world)
+		elif task[0] in ["drop", "cargo"] and state.place in ["will", "nola", "truce"]:
+			if task[0] == "cargo":
+				work.item(icon, "Crate", Vector3.ZERO, m.world)
+				work.item(icon, "Coffer", Vector3.UP * .85, m.world)
+			else:
+				work.item(icon, "Tablets", Vector3.ZERO, m.world)
 		else:
 			var mesh = Council.Outfit.part(icon, m.world.land)
 			mesh.mesh = (
@@ -230,6 +255,18 @@ func setup(m, restored := false):
 	var prev = place[8][state.step - 1][0] if state.step else ""
 	if prev in ["cargo", "banner"]:
 		if prev == "cargo":
+			if state.place in ["will", "nola", "truce"]:
+				if m.hero.subjective:
+					# Remains a mission prop. No stock, slot or inventory mutation.
+					prop = work.item(m.hero, "Coffer", Vector3.ZERO, m.world)
+					prop.name = "Dispatch"
+					prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				else:
+					prop = work.item(
+						m.hero.motion.body, "Coffer", Vector3(0, -.19, -.4), m.world, .68
+					)
+				m.hero.draw_weapon(false)
+				return
 			prop = Council.Outfit.part(m.hero.motion.body, m.world.land)
 			prop.mesh = m.world.dressing.models.Fruit
 			prop.position = Vector3(0, -.06, -.4)
@@ -375,7 +412,19 @@ func tick(m, dt: float, cam):
 				return
 		_:
 			if d <= radius:
-				m.prompt = "talk" if task[0] in ["staff", "talk"] else "take"
+				m.prompt = (
+					{
+						"staff": "talk",
+						"talk": "talk",
+						"cargo": "collect",
+						"banner": "collect",
+						"drop": "handoff",
+						"sound": "measure",
+						"take": "examine",
+						"exit": "continue_route"
+					}
+					. get(task[0], "field_action")
+				)
 			return
 	cam.locked = false
 	advance(m)

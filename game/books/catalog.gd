@@ -185,4 +185,104 @@ static func route(state: Dictionary) -> Array:
 			"Семьи получили деньги от Августа. Теперь они просят вернуть имена. Проводник узнал на обломке знак своей центурии.",
 			"The families have received Augustus’ money. Now they ask for names. A guide recognised his century’s mark on a fragment."
 		]
+	# A consequence may change the next witness or work site, never the number
+	# of saved steps. A missing decision preserves the original 0.9.4 route.
+	var steps = entry[8]
+	match state.place:
+		"triumph":
+			if state.flags.get("register") == 0:
+				steps[1] = [
+					"escort",
+					5,
+					"Проводите соседа-поручителя к ветеранам",
+					"Escort the neighbour who stood surety to the veterans",
+					4,
+					-5
+				]
+			elif state.flags.get("register") == 1:
+				steps[1] = [
+					"escort",
+					3,
+					"Отведите писца на проверку наделов",
+					"Take the clerk to the allotment audit",
+					-5,
+					-12
+				]
+		"pact":
+			if state.flags.get("bequest") == 0:
+				steps[2] = [
+					"escort",
+					3,
+					"Выведите вольноотпущенника через проданный сад",
+					"Lead the freedman out through the garden you sold",
+					-5,
+					6
+				]
+			elif state.flags.get("bequest") == 1:
+				steps[1] = [
+					"take",
+					5,
+					1,
+					"Получите копию списка у всадников-заимодавцев",
+					"Get a copy of the list from your equestrian creditors",
+					"Вместе с распиской вернули список. Имя Цицерона уже на других досках. Его вольноотпущенник ждёт у двери.",
+					"They returned the list with your bond. Cicero’s name is already on other tablets. His freedman waits by the door."
+				]
+		"harpax":
+			if state.flags.get("channel") == 1:
+				steps[0] = [
+					"field",
+					5,
+					1,
+					"Снимите груз с галеры на отмели",
+					"Unload the galley on the shoal",
+					"post",
+					"Crate"
+				]
+				steps[2] = [
+					"escort",
+					5,
+					"Проведите плотника к облегчённой галере",
+					"Take the shipwright to the lightened galley",
+					4,
+					-2
+				]
+		"marble":
+			if state.flags.get("mandate") == 0:
+				steps[0][1] = -4
+				steps[0][2] = -11
+				steps[0][3] = "Запросите у комиссии Сената счета артели"
+				steps[0][4] = "Collect the builders’ accounts from the Senate commission"
+			elif state.flags.get("mandate") == 1:
+				steps[0][1] = 4
+				steps[0][2] = -5
+				steps[0][3] = "Сверьте счета артели у своего доверенного"
+				steps[0][4] = "Check the builders’ accounts with your own agent"
+		"nola":
+			if state.flags.get("widows") == 1:
+				steps[2] = [
+					"cargo",
+					-5,
+					-10,
+					"Заберите у писца показания и письмо Ливии",
+					"Collect the depositions and Livia’s letter from the clerk"
+				]
+				steps[3] = [
+					"drop",
+					4,
+					4,
+					"Передайте пакет гонцам у конюшен",
+					"Hand the packet to the couriers at the stables"
+				]
+		"names":
+			if state.flags.get("widows") == 0:
+				steps[1] = [
+					"field",
+					5,
+					-12,
+					"Сделайте для семей оттиск у обозной повозки",
+					"Make the families’ impression at the baggage cart",
+					"writ",
+					"Tablets"
+				]
 	return entry

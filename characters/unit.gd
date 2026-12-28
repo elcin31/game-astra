@@ -498,8 +498,9 @@ func tick(dt: float, opponents: Array, dist: float):
 		else 0. if in_city else clampf(minf(-position.z - 11., position.z + 21.) * .18, 0, .088)
 	)
 	elapsed += dt
-	travel += position.distance_to(old)
-	pace += position.distance_to(old)
+	var moved := position.distance_to(old)
+	travel += moved
+	pace += moved
 	if pace > 1000:
 		pace = fmod(pace, TAU)
 	if slot == 0 and pace > .94:
@@ -515,7 +516,7 @@ func tick(dt: float, opponents: Array, dist: float):
 		travel = 0.
 		return
 	if horse:
-		horse.ride(dt, position.distance_to(old), hp)
+		horse.ride(dt, moved, hp)
 	if (
 		elapsed
 		>= (
