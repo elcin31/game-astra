@@ -25,7 +25,9 @@ def digest(stream):
     return h.hexdigest()
 
 
-def verify(dist, folder):
+def verify(dist, folder, version="0.9.5"):
+    newer = version == "0.9.6"
+    require(newer or version == "0.9.5", "Unknown release")
     def log(name):
         text = (folder / name).read_text()
         require(not re.search(r"ERROR:|^FAIL[: ]|FAILED [1-9]|signal 11|leaked at exit",
@@ -35,7 +37,7 @@ def verify(dist, folder):
     sums = {}
     for line in (dist / "SHA256SUMS").read_text().splitlines():
         expected, asset = line.split()
-        require(asset in {"ROMA.apk", "ROMA-Windows-x64.zip", "ROMA-0.9.5.mp4"}, asset)
+        require(asset in {"ROMA.apk", "ROMA-Windows-x64.zip", f"ROMA-{version}.mp4"}, asset)
         with (dist / asset).open("rb") as stream:
             sums[asset] = digest(stream)
         require(sums[asset] == expected, asset)
@@ -53,27 +55,34 @@ def verify(dist, folder):
     require(repeats.count("COMMANDER CHECKS 146 FAILED 0") == 8, "eight restarts")
     require(log("mixer.log").count("MIXER 20655 FAILED 0") == 2, "mixer")
     require(log("interruptions.log").count("harbour 42 OK true") == 40, "interruptions")
-    require("slot 0 hist will step 1 coins 39 treasury 8 invoked true" in log("native-upgrade.log")
-            and "roma_history_3: OK" in log("native-upgrade.log"), "native menu")
+    if newer:
+        from evidence96 import receipts
+        receipts(log, exe_hash)
+    else:
+        require("slot 0 hist will step 1 coins 39 treasury 8 invoked true" in log("native-upgrade.log")
+                and "roma_history_3: OK" in log("native-upgrade.log"), "native menu")
     identity = log("identity.log")
     require("APK identity and ascending version codes OK" in identity and
             sums["ROMA.apk"] in identity, "APK identity")
     upgrades = log("apk-upgrade.log").split("Android resources ")[1:]
-    require(len(upgrades) == 5, "old builds")
-    for block, version in zip(upgrades, ["0.2.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4"]):
-        require(block.startswith("v" + version + " -> current") and
+    predecessors = ["0.2.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4"] + (["0.9.5"] if newer else [])
+    require(len(upgrades) == len(predecessors), "old builds")
+    for block, previous in zip(upgrades, predecessors):
+        require(block.startswith("v" + previous + " -> current") and
                 sums["ROMA.apk"] in block and "roma_" in block and
-                block.rstrip().endswith(": OK"), "upgrade " + version)
-        if version != "0.2.0":
-            require(re.search(r"^UPGRADE .* 614 FAILED 0$", block, re.M), "slots " + version)
-    for result in ("FILM 21 FAILED 0", "nb_frames=578", "width=1280", "height=720"):
+                block.rstrip().endswith(": OK"), "upgrade " + previous)
+        if previous != "0.2.0":
+            require(re.search(r"^UPGRADE .* 614 FAILED 0$", block, re.M), "slots " + previous)
+    film = (("REGISTRY 28 FAILED 0", "COURIER 62 FAILED 0", "nb_frames=384", "duration=25.600000")
+            if newer else ("FILM 21 FAILED 0", "nb_frames=578"))
+    for result in (*film, "width=1280", "height=720"):
         require(result in log("film.log"), result)
     require("GALLERY FAILED 0" in log("gallery.log") and
             "COMPARISON FAILED 0" in log("layouts.log"), "captures")
     for test in ("EXCHANGE 5985", "CONTACTS 193", "RECEIPTS 40", "HELM 10", "COMBAT 47",
                  "FIELD 931", "TABLEAUX 677", "MANDATES 42"):
         require(log("packed.log").count(test + " FAILED 0") == 2, test)
-    for test in ("CIVIC_INPUT 156", "NAVAL_BUDGET 23", "CONSEQUENCES 1482", "SCREEN 7812"):
+    for test in ("CIVIC_INPUT 162" if newer else "CIVIC_INPUT 156", "NAVAL_BUDGET 23", "CONSEQUENCES 1482", "SCREEN 7812"):
         require(log("extra.log").count(test + " FAILED 0") == 2, test)
     require(log("packed.log").count("LIFECYCLE pause, resume, close checkpoint OK") == 2,
             "lifecycle")
@@ -90,9 +99,13 @@ def verify(dist, folder):
     print("Routes", len(routes), "distinct", len(paths), "episodes", len(episodes),
           "steps", sum(row["steps"] for row in routes.values()))
     actual = check_soak.check(folder / "soak.log", folder / "process.csv")
-    require(actual == json.loads(log("soak.json")) and actual[-1]["version"] == "0.9.5",
+    require(actual == json.loads(log("soak.json")) and actual[-1]["version"] == version,
             "soak summary")
     require(exe_hash in log("soak-check.log"), "soak executable")
+    if newer:
+        from evidence96 import rendering
+        rendering(folder, log, sums["ROMA.apk"])
+        return
     mobile = measurements.collect(folder / "mobile")
     require(mobile == json.loads(log("measurements.json")), "benchmark summary")
     for name, result in mobile["scenes"].items():
