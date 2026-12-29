@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+FIRE_PATH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","approach_ms":593.968,"draws":67,"fire":false,"fps":2.91016026070671,"frames":96,"lap":1,"low_1":1.59942676544726,"max_ms":625.224,"objects":67,"p95_ms":530.564,"p99_ms":625.224,"peak_frame":83,"preset":"Low","renderer":"mobile","return_ms":625.224,"scale":0.699999988079071,"setup_ms":479,"static_MB":62.398362,"tier":0,"turn_ms":452.025}
+FIRE_PATH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","approach_ms":746.596,"draws":65,"fire":false,"fps":2.32216306780576,"frames":96,"lap":2,"low_1":1.30764764649577,"max_ms":764.732,"objects":65,"p95_ms":685.646,"p99_ms":764.732,"peak_frame":37,"preset":"Low","renderer":"mobile","return_ms":694.823,"scale":0.699999988079071,"setup_ms":479,"static_MB":62.396998,"tier":0,"turn_ms":764.732}

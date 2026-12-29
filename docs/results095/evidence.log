@@ -1,0 +1,8 @@
+Release hashes, old APKs, gameplay, interruption, mixer and UI logs OK
+ROMA.exe 3f2f205d8be3d99f5d741a99229a8b6dd1a163e3cf8f94f8722eff5837a08608
+Routes 20 distinct 17 episodes 57 steps 2237
+0.9.5 30 samples, 1800.901s, 2557 frames, 24 rounds
+RSS 447 samples, peak 500.91 MiB, first and last two minute medians 452.70 / 464.23 MiB
+Six software-rendered Vulkan scenes and four camp approaches, concurrent and alone OK
+Paired reference checks OK
+This check cannot certify hardware performance, touch latency or installation.
