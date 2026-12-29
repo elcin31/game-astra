@@ -1,0 +1,20 @@
+Verifying elcin31/game-astra f4ad9d69b48d4e59adeca81335525f5c6188ddda
+Identical SHA256SUMS
+Identical ROMA.apk
+Identical ROMA-Windows-x64.zip
+Identical ROMA-0.9.6.mp4
+ROMA.apk: OK
+ROMA-Windows-x64.zip: OK
+ROMA-0.9.6.mp4: OK
+No errors detected in compressed data of /dev/shm/downloads.g9jWDL/ROMA.apk.
+No errors detected in compressed data of /dev/shm/downloads.g9jWDL/ROMA-Windows-x64.zip.
+ROMA.exe
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='15' versionName='0.9.6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a'
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: af6f1ea434e69e7f120e399b2a78bf75ceb4e99d6db9838949d420198ededc39
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: name='org.gameastra.roma' versionCode='14' versionName='0.9.5' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+ROMA 0.9.6 verified
