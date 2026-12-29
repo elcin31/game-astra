@@ -11,6 +11,10 @@ static func show(g, id: String):
 	var lang := int(en)
 	var st = m.story
 	var state = st.saga
+	if id == "reading":
+		var title = "The public bequest" if en else "Воля Цезаря"
+		g.director.begin(g, "recital", title, ["", ""], m.roster[4])
+		return
 	if id == "arrival":
 		g.options.apply(g.world)
 		g.cam.reset(0.)

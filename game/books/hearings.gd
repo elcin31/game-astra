@@ -259,12 +259,12 @@ const SCENES = {
 			"Veteran. What about the three hundred sesterces each? The baker will wait until the Nones. Then he takes my millstone."
 		],
 		[
-			"Писец. В сундуке завещание. Чтобы исполнить его, наследнику придётся продать собственную землю.",
-			"Scribe. The will is in the chest. To honour it, the heir may have to sell his own land."
+			"Писец. В сундуке копия завещания. Чтобы исполнить его, наследнику придётся продать собственную землю.",
+			"Scribe. A copy of the will is in the chest. To honour it, the heir may have to sell his own land."
 		],
 		[
-			"Хранитель. Гай, отнеси ларец к свидетелям. За дверью уже спорят, кто первым назовёт тебя Цезарем.",
-			"Keeper. Gaius, take the chest to the witnesses. Outside they already argue over who gets to call you Caesar first."
+			"Хранитель. Гай, отнеси ларец к трибунам или всадникам. Первые запишут имена, вторые откроют кредит.",
+			"Keeper. Gaius, take the chest to the tribunes or the equites. One will list the names, the other can extend credit."
 		]
 	],
 	"capitol":

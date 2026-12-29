@@ -27,5 +27,8 @@ func _draw():
 	for key in m.Jobs.available(m.story):
 		if m.story.cargo.jobs.get(key, 0) < 2:
 			dot(m.Jobs.location(m.story, key), Color("94cb70"), 8)
+	if m.arc and m.arc.registry.offering:
+		for pos in m.arc.registry.points:
+			dot(pos, Color("8ed9ce"), 8)
 	dot(m.objective(), Color("fcd373"), 9)
 	dot(m.hero.position, Color.WHITE, 6)

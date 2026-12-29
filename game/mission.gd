@@ -727,6 +727,9 @@ func hud(view, cam):
 					true
 				)
 	else:
+		if arc and arc.registry.offering:
+			arc.registry.mark(self, view, cam)
+			return
 		if arc and arc.task[0] == "staff":
 			return
 		pin(

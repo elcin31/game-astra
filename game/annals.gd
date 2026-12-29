@@ -1,5 +1,6 @@
 extends RefCounted
 const Relief = preload("res://game/relief.gd")
+var registry = preload("res://game/registry.gd").new()
 var mandate = preload("res://game/mandate.gd").new()
 var work = preload("res://game/fieldwork.gd").new()
 const Company = preload("res://game/detachment.gd")
@@ -208,7 +209,11 @@ func setup(m, restored := false):
 		u.intent = Vector3.ZERO
 	work.setup(m, self)
 	mandate.setup(m, self)
-	if task[0] in ["banner", "cargo", "take", "drop", "guard", "exit", "order"]:
+	registry.setup(m, self)
+	if (
+		not registry.offering
+		and task[0] in ["banner", "cargo", "take", "drop", "guard", "exit", "order"]
+	):
 		icon = Node3D.new()
 		m.world.zone.add_child(icon)
 		icon.position = objective(m)
@@ -284,6 +289,8 @@ func title(en: bool) -> String:
 
 
 func goal(m, en: bool) -> String:
+	if registry.offering:
+		return registry.goal(m, en)
 	if task[0] == "field":
 		return work.goal(self, en)
 	var i = 2 if task[0] in ["talk", "escort"] else 3
@@ -307,6 +314,8 @@ func goal(m, en: bool) -> String:
 
 
 func objective(m) -> Vector3:
+	if registry.offering:
+		return registry.points[registry.nearest(m)]
 	match task[0]:
 		"sound":
 			return mandate.MARKS[mandate.nearest_mark(m)]
@@ -325,6 +334,9 @@ func objective(m) -> Vector3:
 
 
 func interact(m):
+	if registry.offering:
+		registry.deliver(m, self)
+		return
 	if task[0] == "field":
 		work.interact(m, self)
 		return
@@ -360,7 +372,7 @@ func tick(m, dt: float, cam):
 			continue
 		var opposing = m.friends if u.side < 0 else m.enemies
 		if i in [3, 4, 5]:
-			if mandate.guide(self, i - 3, dt):
+			if registry.serve(m, i, dt) or mandate.guide(self, i - 3, dt):
 				pass
 			elif work.patrol == u:
 				u.activity = "work"

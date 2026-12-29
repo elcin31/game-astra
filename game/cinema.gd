@@ -29,7 +29,10 @@ func begin(g, id: String, title: String, text: Array, npc, after := "play", brid
 	saved = g.cam.transform
 	original_fov = g.cam.fov
 	session = null
-	if g.mission.arc and id in Hearing.Book.SCENES:
+	if g.mission.arc and id == "recital":
+		session = preload("res://game/recital.gd").new()
+		session.stage(g)
+	elif g.mission.arc and id in Hearing.Book.SCENES:
 		session = Hearing.new()
 		session.stage(g, id)
 	start = actor.position

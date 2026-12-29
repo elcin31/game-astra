@@ -31,6 +31,8 @@ static func valid(a: Dictionary) -> bool:
 	var place = scene(a.place)
 	if not place or a.step >= place[8].size():
 		return false
+	if not preload("res://game/registry.gd").valid(a):
+		return false
 	if not preload("res://game/mandate.gd").valid(a, place[8]):
 		return false
 	if (
@@ -188,7 +190,28 @@ static func route(state: Dictionary) -> Array:
 	# A consequence may change the next witness or work site, never the number
 	# of saved steps. A missing decision preserves the original 0.9.4 route.
 	var steps = entry[8]
+	var receipts = state.get("receipts", {})
 	match state.place:
+		"mutiny":
+			if receipts.get("truce") == 0:
+				steps[1][6] = 10
+				steps[1][3] = "Удержите дорогу до подхода охраны легатов"
+				steps[1][4] = "Hold the road until the legates’ guard arrives"
+			elif receipts.get("truce") == 1:
+				steps[1][5] -= 1
+				steps[1][3] = "Один ветеран сложил меч. Защитите остальных"
+				steps[1][4] = "One veteran stood down. Defend the caravan"
+		"witnesses":
+			if receipts.get("nola") == 0:
+				steps[0][1] = 4
+				steps[0][2] = 1
+				steps[0][3] = "Заберите образец у прибывшего гонца"
+				steps[0][4] = "Collect the sample from the returning rider"
+			elif receipts.get("nola") == 1:
+				steps[0][1] = -4
+				steps[0][2] = -8
+				steps[0][3] = "Найдите заверенную копию в архиве"
+				steps[0][4] = "Recover the certified copy in the archive"
 		"triumph":
 			if state.flags.get("register") == 0:
 				steps[1] = [

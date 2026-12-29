@@ -65,7 +65,12 @@ func page(id: String):
 		id = "write_error"
 	if (
 		mission.arc
-		and id in ["arrival", "debate", "evidence", "laurels", "atlas", "basin", "local_map"]
+		and (
+			id
+			in [
+				"arrival", "reading", "debate", "evidence", "laurels", "atlas", "basin", "local_map"
+			]
+		)
 	):
 		preload("res://ui/annals.gd").show(self, id)
 		return
