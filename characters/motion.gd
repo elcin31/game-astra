@@ -34,6 +34,35 @@ var shin_length := 0.
 var thigh_pitch := 0.
 var shin_pitch := 0.
 var grip: Node3D
+var carried: MeshInstance3D
+var offhand: Node3D
+
+
+func carry_case(unit, box: MeshInstance3D):
+	carried = box
+	if carried:
+		offhand = left.get_node("GripL")
+		unit.draw_weapon(false)
+		unit.outfit.blade.hide()
+		unit.outfit.sheath.show()
+		unit.outfit.guard.hide()
+		align_case()
+	else:
+		unit.outfit.guard.show()
+
+
+func align_case():
+	# Both pulls are 0.434 m from centre before scaling. The elbows share a
+	# small compensating rotation under load while the torso follows the gait.
+	var lift := .025 * pace * cos(phase * TAU * 2.)
+	arm.rotation = Vector3(.34 + lift, 0, 0)
+	shield.rotation = arm.rotation
+	hand.rotation = Vector3(-.2 - lift, 0, 0)
+	left.rotation = hand.rotation
+	grip.quaternion = Quaternion.IDENTITY
+	offhand.quaternion = Quaternion.IDENTITY
+	carried.position = body.to_local((grip.global_position + offhand.global_position) * .5)
+	carried.position.y -= .19 * carried.scale.y
 
 
 func clip(step: float, plant: float, lift: float) -> Animation:
@@ -479,7 +508,9 @@ func animate(unit, dt: float, dist: float):
 	hand.rotation = hand.rotation.lerp(e, k)
 	shield.rotation = shield.rotation.lerp(b, k)
 	left.rotation = left.rotation.lerp(l, k)
-	if grip:
+	if carried:
+		align_case()
+	elif grip:
 		# The hand carries the weapon. Never rotate the steel through the fingers.
 		var pole: bool = unit.outfit.kit[6] == 2
 		var rest := Quaternion(Vector3.RIGHT, -.94 if pole else -.74 * wind)

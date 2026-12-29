@@ -50,6 +50,13 @@ static func valid(a: Dictionary) -> bool:
 
 func setup(m, a):
 	site = a.state.place
+	if site == "witnesses" and a.state.step == 0 and a.state.get("receipts", {}).has("nola"):
+		# The original sample stays in its old place in pre-receipt slots.
+		var messenger = m.roster[5]
+		var side: int = a.state.receipts.nola
+		messenger.outfit.apply(messenger, TRAITS.nola[side], messenger.outfit.kit)
+		messenger.position = a.objective(m) + Vector3(.74, 0, -.62)
+		messenger.reset_physics_interpolation()
 	offering = site in LABELS and a.task[0] == "drop"
 	if not offering and not (site == "will" and a.state.step == 2):
 		return

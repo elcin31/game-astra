@@ -505,7 +505,12 @@ func act(id: String):
 					b.grab_focus()
 		_:
 			# Input events can land together before the first physics tick.
-			if id == "hit" and not mission.hero.subjective and controller.guarding():
+			if (
+				id == "hit"
+				and not mission.hero.motion.carried
+				and not mission.hero.subjective
+				and controller.guarding()
+			):
 				mission.hero.defend(true)
 			mission.act(id, controller.direction(), cam)
 			if (

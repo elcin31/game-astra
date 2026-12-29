@@ -100,19 +100,19 @@ func play(g, caption: Label, dt: float) -> bool:
 	match beat:
 		0:
 			camera.position = origin + Vector3(.44 - t * .86, 1.71 + t * .29, .97 + t * .16)
-			gaze = origin + Vector3(0, 1.06 + .13 * t, -.04)
+			gaze = origin + Vector3(0, .79 + .10 * t, -.04)
 			camera.fov = 43. + t * 7.
 		1:
-			camera.position = origin + Vector3(-.86 + .92 * t, 1.32 + .54 * t, 1.89 + .31 * t)
-			gaze = origin + Vector3(.06, 1.61, -.58)
-			camera.fov = 34. + 8. * t
+			camera.position = origin + Vector3(-1.61 + .64 * t, 1.51 + .49 * t, .68 + .48 * t)
+			gaze = origin + Vector3(-.02, 1.43, -.75)
+			camera.fov = 34. + 4. * t
 		2:
-			camera.position = origin + Vector3(-1.12 + .6 * t, 1.53 + .25 * t, -1.23)
-			gaze = visitor.position + Vector3(-.09, 1.53, 0.)
-			camera.fov = 36. - t * 5.
+			camera.position = origin + Vector3(-.6 + .8 * t, 1.56 + .16 * t, -.25)
+			gaze = visitor.position + Vector3(-.09, 1.39, 0.)
+			camera.fov = 40. + t * 5.
 		_:
 			camera.position = origin + Vector3(-1.81 - t * .64, 2.22 + .92 * t, 2.26 + .73 * t)
-			gaze = origin + Vector3(.41, 1.48 - .12 * t, 0)
+			gaze = origin + Vector3(.41, .96 - .12 * t, 0)
 			camera.fov = 42. + 4. * t
 	camera.look_at(gaze)
 	if cut:

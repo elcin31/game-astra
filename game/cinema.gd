@@ -48,7 +48,8 @@ func begin(g, id: String, title: String, text: Array, npc, after := "play", brid
 	if actor.distant:
 		actor.distant.hide()
 	actor.activity = "talk"
-	actor.rotation.y = PI
+	if id != "recital":
+		actor.rotation.y = PI
 	close = not bridge
 	lines = text
 	ui.start("cinema")

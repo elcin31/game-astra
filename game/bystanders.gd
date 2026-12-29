@@ -194,6 +194,37 @@ func hearing(m, u, i: int, distance: float):
 			u.activity = "oath" if beat < 10. else "listen"
 
 
+# Only on scheduled decisions. Each walking civilian checks the player, one
+# partner on the same lane and at most two temporary counters, never the crowd.
+static func steer(v: Vector3, offset: Vector3, radius: float) -> Vector3:
+	var d2 := offset.length_squared()
+	if d2 > 4.0 or v.dot(offset) <= 0. or v.length_squared() < .01:
+		return v
+	var forward := v.normalized()
+	var right := forward.cross(Vector3.UP)
+	var cross_track := right.dot(offset)
+	if absf(cross_track) >= radius:
+		return v
+	var turn_side := -1. if cross_track > .001 else 1.
+	var weight := (1. - smoothstep(.34, 2., sqrt(d2))) * (1. - absf(cross_track) / radius)
+	return (forward + right * turn_side * 2.8 * weight).normalized() * v.length()
+
+
+func yield_lane(m, u, i: int, p: Vector3):
+	if u.intent.length_squared() < .01:
+		return
+	var v: Vector3 = steer(u.intent, p - u.position, .82)
+	var pair: int = [1, 0, 6, 7, -1, -1, 2, 3][i]
+	if pair >= 0 and pair < residents.size():
+		v = steer(v, residents[pair].position - u.position, .72)
+	if m.arc:
+		for point in m.arc.registry.points:
+			v = steer(v, point - u.position, 1.16)
+	if not v.is_equal_approx(u.intent):
+		u.intent = v
+		u.face(v, .16)
+
+
 func tick(dt: float, m):
 	clock += dt
 	phase += dt
@@ -294,6 +325,8 @@ func tick(dt: float, m):
 					. limit_length(.93)
 				)
 				u.face(u.intent, .13)
+			if city:
+				yield_lane(m, u, i, p)
 		u.animation_rate = m.world.rate
 		if distance > 13. and m.world.rate >= 1.2:
 			# Ambient actors have no combat colliders. Integrate their slow lane

@@ -13,7 +13,11 @@ for z in [.023,.27,.325]:
         slab((0,s*.227,z),(.727,.014,.025),brass)
         slab((s*.36,0,z),(.012,.455,.025),brass)
 for s in [-1,1]:
+    # Cast pull at the distance of the courier's gloved hands.
+    rod((s*.434,-.086,.19),(s*.434,.086,.19),.022,brass,9)
     for u in [-1,1]:
+        rod((s*.355,u*.086,.19),(s*.434,u*.086,.19),.018,brass,9)
+        rod((s*.365,u*.086,.19),(s*.38,u*.086,.19),.04,gold,9)
         x=s*.252
         slab((x,u*.227,.18),(.059,.013,.342),leather)
         slab((x,u*.235,.18),(.043,.008,.342),brass)

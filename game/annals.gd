@@ -159,6 +159,8 @@ func setup(m, restored := false):
 				m.navy.relief = true
 		return
 	if is_instance_valid(prop):
+		if prop == m.hero.motion.carried:
+			m.hero.motion.carry_case(m.hero, null)
 		prop.hide()
 		prop.queue_free()
 	if is_instance_valid(icon):
@@ -267,9 +269,8 @@ func setup(m, restored := false):
 					prop.name = "Dispatch"
 					prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				else:
-					prop = work.item(
-						m.hero.motion.body, "Coffer", Vector3(0, -.19, -.4), m.world, .68
-					)
+					prop = work.item(m.hero.motion.body, "Coffer", Vector3.ZERO, m.world, .62)
+					m.hero.motion.carry_case(m.hero, prop)
 				m.hero.draw_weapon(false)
 				return
 			prop = Council.Outfit.part(m.hero.motion.body, m.world.land)

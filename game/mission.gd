@@ -368,6 +368,8 @@ func act(id: String, dir: Vector3, cam):
 	if navy:
 		navy.action(id)
 		return
+	if hero.motion.carried and id in ["stow", "swap", "heavy", "hit", "pilum", "roll"]:
+		return
 	if hero.subjective:
 		if id == "use":
 			interact()
@@ -506,7 +508,15 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 	hero.intent = hero.intent.move_toward(
 		dir * (6.2 if hero.horse else 4.32), dt * (33. if dir.length() > .1 else 28.)
 	)
-	hero.defend(guarding and not hero.subjective and not world.rome and not hero.outfit.bow)
+	hero.defend(
+		(
+			guarding
+			and not hero.motion.carried
+			and not hero.subjective
+			and not world.rome
+			and not hero.outfit.bow
+		)
+	)
 	if hero.cooldown <= .17 and hero.evade <= 0:
 		if hero.subjective:
 			hero.rotation.y = cam.yaw
@@ -611,7 +621,7 @@ func hud(view, cam):
 		var duty = arc.Relief.office(story.saga)
 		if duty:
 			view.region += "   ·   " + arc.Relief.OFFICES[duty][int(view.options.english)]
-	view.subjective = hero.subjective
+	view.subjective = hero.subjective or hero.motion.carried != null
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)
