@@ -18,5 +18,5 @@ while read -r hash file; do
     [[ "$hash" =~ ^[0-9a-f]{64}$ && "$file" =~ ^ROMA[-0-9.a-zA-Z]+$ ]]
     fetch "$file"
 done <dist/SHA256SUMS
-git show v0.9.5:dist/ROMA.apk > "$dest/previous.apk"
+git show v0.9.6:dist/ROMA.apk > "$dest/previous.apk"
 PREVIOUS_APK="$dest/previous.apk" bash tools/verify.sh "$dest"
