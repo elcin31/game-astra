@@ -1,0 +1,10 @@
+codec_name=h264
+width=1280
+height=720
+duration=46.866667
+nb_frames=703
+codec_name=aac
+duration=46.866000
+nb_frames=2198
+Decoded video and audio through EOF.
+ad2c68098404df3aa6efb151cffa0aba6659f9ff6053b0eaa252c275c7c7b3e6  build/ROMA-0.9.7.mp4
