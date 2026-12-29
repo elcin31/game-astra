@@ -411,6 +411,8 @@ func tick(m, dt: float, cam):
 			if u.side < 0:
 				alive += 1
 		u.tick(dt, opposing if state.battle else [], hero.position.distance_to(u.position))
+		if i == 5 and state.place == "perusia":
+			registry.bakery.contact(u)
 	if hero.hp <= 0:
 		if hero.motion.fall >= 1.:
 			m.transition.emit("lost")

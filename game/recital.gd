@@ -41,9 +41,9 @@ var reader
 var visitor
 var home: Transform3D
 var desk: Node3D
-var tablet: Node3D
+var reading_spot: Transform3D
 var cover: Node3D
-var rest: Transform3D
+var edge: Vector3
 var origin := Vector3.ZERO
 var audience := []
 
@@ -54,10 +54,10 @@ func stage(g):
 	chosen = registry.assigned
 	desk = registry.desks[chosen]
 	origin = desk.global_position
-	tablet = desk.get_node("Deed")
-	rest = tablet.transform
 	cover = desk.get_node("Cover")
 	reader = m.roster[3 + 2 * chosen]
+	reading_spot = reader.transform
+	edge = Vector3(-signf(reader.motion.arm.position.x) * .352, .042, .154)
 	visitor = m.roster[4]
 	home = visitor.transform
 	visitor.position = origin + Vector3(1.13, 0, .68)
@@ -84,17 +84,17 @@ func play(g, caption: Label, dt: float) -> bool:
 		g.music.play("board" if beat == 0 else "mail")
 	var t := smoothstep(0., 1., fmod(elapsed, BEAT) / BEAT)
 	cover.rotation.x = -1.62 * smoothstep(.72, 2.54, elapsed)
-	# Tilt the document inside the box. Never parent it to the player inventory.
-	var lift := smoothstep(2.44, 4., elapsed) * (1. - smoothstep(8.1, 9.3, elapsed))
-	tablet.transform = rest
-	tablet.position += Vector3(0, .122, .018) * lift
-	tablet.rotation.x = .33 * lift
+	# Take the side of the lid beside the hinge. The diptych remains
+	# supported by the scrolls while the clerk reads into the crowd.
+	var contact := smoothstep(.12, .72, elapsed) * (1. - smoothstep(2.54, 3.33, elapsed))
+	reader.position = reading_spot.origin + Vector3.BACK * (.218 * contact)
 	reader.activity = ["work", "address", "listen", "scribe"][beat]
 	visitor.activity = ["listen", "listen", "oath", "point"][beat]
 	reader.look_angle = -.12 if beat in [0, 3] else .15
 	visitor.look_angle = .08 * sin(elapsed * 1.7)
 	for u in [reader, visitor]:
 		u.motion.animate(u, clampf(dt, .001, .06), 0.)
+	reader.motion.reach_prop(reader, cover.to_global(edge), contact)
 	var camera = g.cam
 	var gaze: Vector3
 	match beat:
@@ -121,7 +121,7 @@ func play(g, caption: Label, dt: float) -> bool:
 
 
 func restore(_g):
-	tablet.transform = rest
+	reader.transform = reading_spot
 	cover.rotation.x = -1.62
 	visitor.transform = home
 	var cast = [reader, visitor]

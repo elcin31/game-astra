@@ -19,6 +19,7 @@ fps=60
 match=REGISTRY
 case ${2:-stations} in
     stations) driver=registry;;
+    rations) driver=rations; match=PANIS;;
     touch)
         fps=30
         match=DELIVERY_TOUCH

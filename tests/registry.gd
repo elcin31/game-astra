@@ -170,7 +170,22 @@ func play_case(site: String, mode: String, side: int, fail_write := false):
 						await process_frame
 			for i in range(0 if film else 4):
 				expect(g.director.caption.text.length() > 32, "bilingual line")
-				g.director.tick(g, 2.4)
+				if i == 0:
+					var peak = 0.
+					for j in range(72):
+						g.director.tick(g, 1. / 30.)
+						if j >= 22:
+							var mo = clerk.reader.motion
+							peak = maxf(
+								peak,
+								mo.hand.to_global(mo.PALM).distance_to(
+									clerk.cover.to_global(clerk.edge)
+								)
+							)
+					print("LID ", side, " ", peak)
+					expect(peak < .003, "reader palm")
+				else:
+					g.director.tick(g, 2.4)
 				if quick:
 					await shot("recital" + str(i))
 				if mode == "alt" and i == 1:
@@ -182,6 +197,7 @@ func play_case(site: String, mode: String, side: int, fail_write := false):
 					break
 				g.director.tick(g, 2.31)
 			expect(g.hud.page == "play", "release")
+			expect(clerk.reader.transform.is_equal_approx(clerk.reading_spot), "reader restoration")
 			expect(actor.transform.is_equal_approx(origin), "actor restoration")
 			expect(is_equal_approx(g.cam.fov, 67.), "lens restoration")
 			expect(g.cam.position.is_equal_approx(frame.origin), "camera restoration")

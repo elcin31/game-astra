@@ -3,7 +3,7 @@ extends "res://tests/run.gd"
 var output := OS.get_environment("ROMA_FRAMES")
 var film := "film" in OS.get_cmdline_user_args()
 var preview := "preview" in OS.get_cmdline_user_args()
-var sample := 0
+var peak := 0.
 
 
 func shot(label: String):
@@ -34,6 +34,18 @@ func step_to(dest: Vector3, follow := -1) -> bool:
 		m.simulate(dt, move, false, g.cam)
 		if a != m.arc or idx != m.arc.state.step:
 			return follow >= 0
+		if (
+			a.state.place == "perusia"
+			and a.registry.bakery.weight == 1.
+			and m.roster[5].elapsed == 0.
+			and m.roster[5].picture.visible
+		):
+			var miller = m.roster[5].motion
+			var mill = a.registry.bakery
+			var distance = miller.hand.to_global(miller.PALM).distance_to(
+				mill.wheel.to_global(mill.PEG)
+			)
+			peak = maxf(peak, distance)
 		g.cam.follow(m.hero, dt)
 		m.hud(g.hud, g.cam)
 		if arrived and follow < 0:
@@ -193,5 +205,7 @@ func run():
 			for side in [0, 1]:
 				await journey(side, route, route == "alt" and side == 1)
 	g.music.silence()
+	print("PEG ", peak)
+	expect(peak > 0. and peak < .003, "mill contact")
 	print("PANIS ", checks, " FAILED ", errors)
 	quit(int(errors > 0))

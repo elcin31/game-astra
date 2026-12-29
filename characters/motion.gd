@@ -369,6 +369,11 @@ func animate(unit, dt: float, dist: float):
 			b.x = .65 - .28 * cos(timer * 6.)
 			l.x = .32 - .35 * sin(timer * 6.)
 			body.rotation.y += .18 * sin(timer * 6.)
+		"mill":
+			body.rotation.x -= .37
+			head.rotation.x -= k * .19
+			b.x = .55
+			l.x = .31
 		"work":
 			var stroke = .5 - .5 * cos(timer * 4.6)
 			a = Vector3(.34 + .68 * stroke, .08, .17)
@@ -525,4 +530,29 @@ func animate(unit, dt: float, dist: float):
 		grip.quaternion = grip.quaternion.slerp(rest, lerpf(k, 1., align))
 	if cape:
 		cape.rotation.x = -.12 - .25 * pace + .045 * sin(timer * 4.8) - brace * .04
+	unit.skeleton.sync()
+
+
+# Palm centre in the unarmed baker/delegate meshes (sculpt.py). Solve in
+# torso space so body proportions, root yaw and nonuniform scale stay valid.
+const PALM = Vector3(0., -.249, -.039)
+
+
+func reach_prop(unit, point: Vector3, weight: float):
+	if grip or weight <= 0.:
+		return
+	var delta := body.to_local(point) - arm.position
+	var upper := hand.position.length()
+	var lower := PALM.length()
+	var span := clampf(delta.length(), absf(upper - lower) + .001, upper + lower - .001)
+	var axis := delta.normalized()
+	var along := (span * span + upper * upper - lower * lower) / (2. * span)
+	var outward := Vector3(signf(arm.position.x), -1., .52).slide(axis).normalized()
+	var elbow := axis * along + outward * sqrt(maxf(0., upper * upper - along * along))
+	var shoulder := Quaternion(hand.position.normalized(), elbow.normalized())
+	var wrist := Quaternion(
+		PALM.normalized(), shoulder.inverse() * (axis * span - elbow).normalized()
+	)
+	arm.quaternion = arm.quaternion.slerp(shoulder, weight)
+	hand.quaternion = hand.quaternion.slerp(wrist, weight)
 	unit.skeleton.sync()

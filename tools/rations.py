@@ -60,4 +60,37 @@ for x in [-.034,.034]:
     for y in [-.13,-.1,-.07,.028,.058,.127]:
         slab((x,y,.033),(.059,.007,.004),'54271b')
 finish('Tally')
+# Clay dome, tile voussoirs, hearth, coals, stored fuel and a projecting ledge.
+stone = ['9c6036','aa6447','894125','ab6b48','b56f52']
+for row in range(5):
+    for i in range(4):
+        slab((.407*(i-1.5),0,.085+row*.166),(.399,1.34,.16),stone[(i*3+row)%5])
+        if i in (0,3):
+            slab((.708*(1 if i==3 else -1),.681,.085+row*.166),(.182,.053,.16),stone[(i+row)%5])
+slab((0,.08,.865),(1.78,1.58,.088),'ceb184')
+lathe(0,0,[(.905,.82,.71),(1.215,.805,.701),(1.452,.71,.64),(1.698,.503,.447),
+           (1.819,.263,.236),(1.841,.134,.119)],'c18255',16)
+# Project the firebox onto a short arched throat in front of the dome.
+slab((0,.641,1.04),(.774,.235,.268),'3b211c')
+for i in range(11):
+    a=pi*i/11
+    b=pi*(i+.959)/11
+    def arc(t,r,y): return (r*cos(t),y,1.159+r*sin(t))
+    points=[arc(a,.31,.78),arc(a,.454,.78),arc(b,.454,.78),arc(b,.31,.78)]
+    face(points[::-1],stone[(i*3)%5])
+    join(points,[(x,.392,z) for x,y,z in points],stone[i%5])
+    face([(0,.766,1.14),arc(b+.018,.331,.766),arc(a,.331,.766)],'2f1914')
+for s in (-1,1):
+    for z in (.978,1.1):
+        slab((s*.378,.691,z),(.14,.196,.12),stone[int(z*10)%5])
+    for h in range(3):
+        for k in range(3-h):
+            x=s*(.888+h*.063+k*.125)
+            rod((x,-.44,.075+h*.108),(x,.45+U(0,.1),.075+h*.108),.065,'66391e',6)
+for i in range(11):
+    ell((U(-.23,.23),.799,.934+U(0,.029)),(.048,.035,.034),random.choice(['f36c30','4a2415','c6310d']),5,2)
+slab((0,.824,.89),(1.44,.59,.056),'b7926a')
+loaf(.44,.937,.922)
+loaf(-.46,.937,.922)
+finish('Oven')
 export('rations')
