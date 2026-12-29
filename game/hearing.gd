@@ -17,6 +17,7 @@ var audience := []
 var action: Array = []
 # An object at the centre of a dispute determines blocking and the opening shot.
 const BUSINESS = {
+	"perusia": ["Panis", "point", "oath", "work", "address"],
 	"capitol": ["Tablets", "oath", "address", "point", "oath"],
 	"will": ["Coffer", "point", "address", "scribe", "oath"],
 	"surety": ["Tablets", "scribe", "point", "address", "point"],
@@ -34,11 +35,25 @@ func stage(g, id: String):
 	pier = id in ["harbour", "names"]
 	lines = Book.SCENES[id]
 	action = BUSINESS.get(id, [])
+	var side = g.mission.arc.state.get("receipts", {}).get("perusia", -1)
+	if id == "winter" and side >= 0:
+		lines = lines.duplicate(true)
+		lines[1] = (
+			[
+				"Носильщик. Я стоял у ворот. У того, кто взял хлеб за двоих, шрам на плече. Велите ему снять плащ.",
+				"Porter. I was at the gate. The man who took two shares had a scar across his shoulder. Have him take off his cloak."
+			]
+			if side == 0
+			else [
+				"Носильщик. Я нёс муку к печи. У меня половина бирки, у мельника вторая. Сложите их вместе.",
+				"Porter. I brought flour to the oven. I have half the tally. The miller has the other half. Put them together."
+			]
+		)
 	if action:
 		var w = g.mission.world
 		corner = Vector3(.14, 0, -4.96)
 		exhibition = g.mission.arc.work.item(w.zone, action[0], corner, w, .98)
-		if id == "will":
+		if id in ["will", "perusia"]:
 			g.mission.arc.work.item(exhibition, "Crate", Vector3.DOWN * .84, w)
 			exhibition.position.y = .824
 			g.mission.arc.icon.hide()
@@ -190,7 +205,10 @@ func restore(g):
 		u.motion.animate(u, .016, 0.)
 		u.reset_physics_interpolation()
 	if is_instance_valid(exhibition):
-		if g.mission.arc.state.place == "will" and is_instance_valid(g.mission.arc.icon):
+		if (
+			g.mission.arc.state.place in ["will", "perusia"]
+			and is_instance_valid(g.mission.arc.icon)
+		):
 			g.mission.arc.icon.show()
 		exhibition.hide()
 		exhibition.queue_free()

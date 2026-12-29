@@ -95,6 +95,11 @@ func populate(m, data: Dictionary):
 	if zone in ["thapsus", "munda", "perusia", "philippi", "germania", "boarding"]:
 		formation[3][0] = "tribune"
 		formation[4][0] = "guard"
+	if (
+		state.place == "perusia"
+		or (state.place == "winter" and "perusia" in state.get("receipts", {}))
+	):
+		formation[4][0] = "citizen"
 	if state.place in ["passage", "beach"]:
 		formation[5][0] = "citizen"
 	for i in range(6):
@@ -214,6 +219,9 @@ func setup(m, restored := false):
 	registry.setup(m, self)
 	if (
 		not registry.offering
+		and not (
+			state.place == "winter" and task[0] == "take" and "perusia" in state.get("receipts", {})
+		)
 		and task[0] in ["banner", "cargo", "take", "drop", "guard", "exit", "order"]
 	):
 		icon = Node3D.new()
@@ -241,6 +249,9 @@ func setup(m, restored := false):
 			)
 		):
 			work.item(icon, "Tablets", Vector3.ZERO, m.world)
+		elif task[0] == "cargo" and state.place == "perusia":
+			work.item(icon, "Crate", Vector3.ZERO, m.world)
+			work.item(icon, "Panis", Vector3.UP * .85, m.world)
 		elif task[0] in ["drop", "cargo"] and state.place in ["will", "nola", "truce"]:
 			if task[0] == "cargo":
 				work.item(icon, "Crate", Vector3.ZERO, m.world)
@@ -262,6 +273,10 @@ func setup(m, restored := false):
 	var prev = place[8][state.step - 1][0] if state.step else ""
 	if prev in ["cargo", "banner"]:
 		if prev == "cargo":
+			if state.place == "perusia":
+				prop = work.item(m.hero.motion.body, "Panis", Vector3.ZERO, m.world, .62)
+				m.hero.motion.carry_case(m.hero, prop)
+				return
 			if state.place in ["will", "nola", "truce"]:
 				if m.hero.subjective:
 					# Remains a mission prop. No stock, slot or inventory mutation.

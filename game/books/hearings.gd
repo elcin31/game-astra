@@ -1,6 +1,25 @@
 extends RefCounted
 # Fictional witnesses react to reconstructed proclamations. No verbatim quotations.
 const SCENES = {
+	"perusia":
+	[
+		[
+			"Трибун. За рвом требуют хлеба. Шесть корзин прошли заставу. Обратно принесли шесть пустых бирок.",
+			"Tribune. They want bread across the ditch. Six baskets passed the watch. All I got back was six blank tallies."
+		],
+		[
+			"Носильщик. Раздай у ворот, я назову каждого, кто взял каравай. Больше никто не встанет в очередь дважды.",
+			"Porter. Hand it out at the gate. I can name every man who took a loaf. No one will stand in line twice."
+		],
+		[
+			"Мельник. А кто не может дойти до ворот? Дай хлеб моим работникам. До темноты печь накормит и лежачих.",
+			"Miller. And those who cannot reach the gate? Feed my hands. By dusk the oven will feed the bedridden too."
+		],
+		[
+			"Трибун. Осталась одна корзина. Сам отнеси и приведи носильщика. Завтра он назовёт имена.",
+			"Tribune. We have one basket left. Take it yourself and bring the porter out. Tomorrow he will give us the names."
+		]
+	],
 	"harbour":
 	[
 		[

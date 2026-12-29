@@ -112,13 +112,7 @@ const MAP = {
 			"Before the surrender, lead the townspeople through the siege lines."
 		],
 		[
-			[
-				"cargo",
-				-5,
-				3,
-				"Возьмите припасы в осадном лагере",
-				"Collect provisions from the siege camp"
-			],
+			["cargo", -5, 3, "Возьмите корзину хлеба в лагере", "Pick up the bread basket at camp"],
 			["drop", 4, -11, "Оставьте хлеб у ворот", "Leave bread by the gates"],
 			["escort", 4, "Выведите горожанина за вал", "Lead the townsman outside", -4, 7]
 		]

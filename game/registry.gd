@@ -1,12 +1,16 @@
 extends RefCounted
 # Optional receipts in the existing saga. A recipient is chosen by walking to a
 # real counter. No stock, gear, money or task indices belong to this component.
+const Baker = preload("res://game/rations.gd")
+var bakery
 const LABELS = {
+	"perusia": [["Ворота", "Gate"], ["Мельница", "Mill"]],
 	"will": [["Трибуны", "Tribunes"], ["Всадники", "Equites"]],
 	"truce": [["Легаты", "Legates"], ["Ветераны", "Veterans"]],
 	"nola": [["Гонцы", "Riders"], ["Архив", "Archive"]],
 }
 const BENEFIT = {
+	"perusia": [["Народ +1", "People +1"], ["Доверие +1", "Trust +1"]],
 	"will": [["Народ +1", "People +1"], ["Сенат +1", "Senate +1"]],
 	"truce":
 	[["Караван под охраной", "Caravan escort"], ["Один мятежник уйдёт", "One fewer rebel"]],
@@ -34,7 +38,7 @@ var inlaid: Mesh
 
 static func valid(a: Dictionary) -> bool:
 	var ledger = a.get("receipts", {})
-	if not ledger is Dictionary or ledger.size() > 3:
+	if not ledger is Dictionary or ledger.size() > LABELS.size():
 		return false
 	for key in ledger:
 		if (
@@ -61,6 +65,11 @@ func setup(m, a):
 		messenger.position = a.objective(m) + Vector3(.74, 0, -.62)
 		messenger.reset_physics_interpolation()
 	offering = site in LABELS and a.task[0] == "drop"
+	if site in ["perusia", "winter"]:
+		if not bakery:
+			bakery = Baker.new()
+		bakery.setup(m, a, self)
+		return
 	if not offering and not (site == "will" and a.state.step == 2):
 		return
 	assigned = a.state.get("receipts", {}).get(site, -1)
@@ -105,6 +114,8 @@ func setup(m, a):
 
 
 func serve(m, index: int, dt: float) -> bool:
+	if site == "perusia":
+		return bakery.serve(m, index, dt)
 	if desks.is_empty() or index not in [3, 5]:
 		return false
 	if index == 3:
@@ -182,6 +193,8 @@ func deliver(m, a):
 		return
 	a.state.receipts[site] = i
 	offering = false
+	if site == "perusia":
+		Baker.handover(m, a, i)
 	if site == "will":
 		if i == 0:
 			m.story.people = mini(999, m.story.people + 1)

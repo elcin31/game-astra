@@ -48,6 +48,11 @@ static func item(root: Node3D, key: String, p: Vector3, w, scale := 1.0) -> Mesh
 		var chest = preload("res://art/coffer.glb").instantiate()
 		models[key] = chest.get_child(0).mesh
 		chest.free()
+	if key in ["Panis", "Runner", "Mill", "Tally"] and not models.has(key):
+		var props = preload("res://art/rations.glb").instantiate()
+		for o in props.get_children():
+			models[o.name] = o.mesh
+		props.free()
 	mesh.mesh = models[key]
 	mesh.position = p
 	mesh.scale = Vector3.ONE * scale

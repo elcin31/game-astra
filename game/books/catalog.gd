@@ -191,6 +191,7 @@ static func route(state: Dictionary) -> Array:
 	# of saved steps. A missing decision preserves the original 0.9.4 route.
 	var steps = entry[8]
 	var receipts = state.get("receipts", {})
+	preload("res://game/rations.gd").route(steps, state)
 	match state.place:
 		"mutiny":
 			if receipts.get("truce") == 0:
