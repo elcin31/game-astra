@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 15 FPS...
+WARNING: Current available space on disk is low (1.40 GiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+DELIVERY hist will 0 retry=false coins=8 errors=0
+REGISTRY 28 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /dev/shm/record.ubjzxy/take.avi
+384 frames at 15 FPS (movie length: 00:00:25:09), recorded in 00:03:54 (10% of real-time speed).
+CPU render time: 140.05 seconds (average: 364.70 ms/frame)
+GPU render time: 152.17 seconds (average: 396.26 ms/frame)
+Encoding time: 35.72 seconds (average: 93.01 ms/frame)
+--------------------------------------------------------------------------------
+codec_name=h264
+width=1280
+height=720
+duration=25.600000
+nb_frames=384
+codec_name=aac
+duration=25.600000
+nb_frames=1201
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+DELIVERY hist nola 0 retry=false coins=12 errors=0
+COURIER 62 FAILED 0

@@ -1,0 +1,21 @@
+3f2f205d8be3d99f5d741a99229a8b6dd1a163e3cf8f94f8722eff5837a08608  previous.exe
+3c73c23d3535d25158c2843fa23dee6558ec9e1d7512b9e45ee1e47ae4032ce8  ROMA.exe
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LETTER seed 0.9.5 hist step=1 coins=39 people=0 senate=2 manual=1
+LETTER seed 0.9.5 alt step=1 coins=39 people=0 senate=2 manual=1
+LETTER 14 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LETTER accept 0.9.6 hist step=2 coins=41 people=1 senate=2 manual=1
+LETTER accept 0.9.6 alt step=2 coins=41 people=0 senate=3 manual=1
+LETTER 16 FAILED 0
+data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LETTER resume 0.9.6 hist step=2 coins=41 people=1 senate=2 manual=1
+LETTER resume 0.9.6 alt step=2 coins=41 people=0 senate=3 manual=1
+LETTER 14 FAILED 0
+data/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+data/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK

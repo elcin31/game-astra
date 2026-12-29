@@ -1,0 +1,30 @@
+android.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DELIVERY hist will 0 retry=false coins=8 errors=0
+DELIVERY hist nola 0 retry=false coins=16 errors=0
+DELIVERY hist will 1 retry=false coins=20 errors=0
+DELIVERY hist nola 1 retry=false coins=28 errors=0
+DELIVERY alt will 0 retry=false coins=32 errors=0
+DELIVERY alt truce 0 retry=false coins=38 errors=0
+DELIVERY alt nola 0 retry=false coins=46 errors=0
+DELIVERY alt will 1 retry=false coins=50 errors=0
+DELIVERY alt truce 1 retry=false coins=56 errors=0
+DELIVERY alt nola 1 retry=false coins=64 errors=0
+DELIVERY hist will 0 retry=true coins=68 errors=0
+REGISTRY 383 FAILED 0
+ROMA.exe
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DELIVERY hist will 0 retry=false coins=8 errors=0
+DELIVERY hist nola 0 retry=false coins=16 errors=0
+DELIVERY hist will 1 retry=false coins=20 errors=0
+DELIVERY hist nola 1 retry=false coins=28 errors=0
+DELIVERY alt will 0 retry=false coins=32 errors=0
+DELIVERY alt truce 0 retry=false coins=38 errors=0
+DELIVERY alt nola 0 retry=false coins=46 errors=0
+DELIVERY alt will 1 retry=false coins=50 errors=0
+DELIVERY alt truce 1 retry=false coins=56 errors=0
+DELIVERY alt nola 1 retry=false coins=64 errors=0
+DELIVERY hist will 0 retry=true coins=68 errors=0
+REGISTRY 383 FAILED 0
