@@ -8,7 +8,7 @@ tmp=$(mktemp -d "${TMPDIR:-$PWD/build}/identity.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 last=0
 signer=
-for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 current; do
+for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 v0.9.5 current; do
     if [[ $tag == current ]]; then
         apk="$dest/ROMA.apk"
     else
