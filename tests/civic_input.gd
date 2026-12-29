@@ -32,8 +32,10 @@ func tap(id: String):
 	contact(2, point, false)
 
 
-func approach() -> bool:
+func approach(destination := Vector3.INF) -> bool:
 	var m = g.mission
+	if not destination.is_finite():
+		destination = m.objective()
 	var area: Vector3 = g.hud.controls().move
 	var base := Vector2(area.x, area.y)
 	var origin: Vector3 = m.hero.position
@@ -42,9 +44,9 @@ func approach() -> bool:
 	contact(0, base, true)
 	contact(1, center, true)
 	drag(1, center + Vector2(40, 0), Vector2(40, 0))
-	var initial: float = origin.distance_to(m.objective())
+	var initial: float = origin.distance_to(destination)
 	for tick in range(610):
-		var offset: Vector3 = m.objective() - m.hero.position
+		var offset: Vector3 = destination - m.hero.position
 		if offset.length() <= 1.65:
 			break
 		var steer := offset.normalized().rotated(Vector3.UP, -g.cam.yaw)
@@ -56,7 +58,7 @@ func approach() -> bool:
 	expect(g.cam.yaw != yaw, "pan while walking")
 	if initial > 3.:
 		expect(m.hero.position.distance_to(origin) > 1., "walk from stick")
-	return m.hero.position.distance_to(m.objective()) <= m.arc.radius
+	return m.hero.position.distance_to(destination) <= m.arc.radius
 
 
 func episode(id: String):
