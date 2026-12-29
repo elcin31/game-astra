@@ -88,4 +88,22 @@ for y in (-.095,.095):
     rod((0,y,1.0),(0,y,1.03),.008,brass,7)
 rod((-.18,-.087,1.028),(.075,-.04,1.028),.005,trim,6,.002)
 finish('Deed',(0,0,1.01))
+# Medium distance model keeps the ink pot, reed tips and three scrolls in profile.
+# Its top plane and feet share the coordinates of the detailed writing desk.
+for x in (-.68, .68):
+    for y in (-.28, .28):
+        lathe(x,y,[(0,.066,.066),(.11,.043,.043),(.56,.048,.048),(.71,.072,.072)],woods[1],5)
+    slab((x,0,.24),(.06,.61,.09),woods[0])
+slab((0,0,.24),(1.54,.07,.07),woods[2])
+for y in (-.29,.29):
+    slab((0,y,.699),(1.53,.067,.135),woods[0])
+    slab((0,y,.645),(1.54,.077,.009),brass)
+slab((0,0,.785),(1.68,.81,.068),woods[3])
+slab((0,-.02,.824),(1.24,.634,.012),'552e24')
+lathe(.626,.11,[(.819,.065,.065),(.87,.082,.082),(.95,.051,.051)],'3d3730',6)
+rod((.626,.11,.94),(.7,.06,1.18),.011,'ddb270',4)
+for x,z in [(-.56,.875),(-.676,.875),(-.614,.945)]:
+    rod((x,-.227,z),(x,.181,z),.045,'d5ac71',6)
+    rod((x,-.14,z),(x,-.11,z),.048,'8c1f23',6)
+finish('Outlying')
 export('registry')

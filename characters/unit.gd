@@ -403,7 +403,9 @@ func tick(dt: float, opponents: Array, dist: float):
 	if hp <= 0 and motion.fall >= 1:
 		return
 	if slot > 0:
-		outfit.lod(dist)
+		# On Low the head is already below ~24 px at six metres at 720p.
+		# Use the existing two-threshold switch. Keep the hero and shots full size.
+		outfit.lod(dist * maxf(1., animation_rate))
 	if distant and not horse:
 		var far: bool = hp > 0 and dist > (13. if distant.visible else 15.)
 		if far != distant.visible:

@@ -7,7 +7,7 @@ dest=$(realpath "${1:-dist}")
 work=$(mktemp -d "${TMPDIR:-$project/build}/desk.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 (cd docs/results096/wine; sha256sum -c ../wine.sha256)
-git show v0.9.5:dist/ROMA.apk > "$work/previous.apk"
+git show v0.9.6:dist/ROMA.apk > "$work/previous.apk"
 cd "$work"
 python3 - "$dest/ROMA.apk" <<'PY'
 import sys,zipfile

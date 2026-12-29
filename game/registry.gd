@@ -27,6 +27,9 @@ var offering := false
 var site := ""
 var elapsed := 0.
 var assigned := -1
+var tops: Array[MeshInstance3D] = []
+var plain: Mesh
+var inlaid: Mesh
 
 
 static func valid(a: Dictionary) -> bool:
@@ -73,6 +76,12 @@ func setup(m, a):
 				desk.rotation.y = PI
 			for piece in desk.get_children():
 				piece.material_override = m.world.land
+			var proxy = desk.get_node("Outlying")
+			plain = proxy.mesh
+			proxy.free()
+			var top = desk.get_node("Mensa")
+			tops.append(top)
+			inlaid = top.mesh
 			var block := StaticBody3D.new()
 			var shape := CollisionShape3D.new()
 			var bounds := BoxShape3D.new()
@@ -101,7 +110,14 @@ func serve(m, index: int, dt: float) -> bool:
 	if index == 3:
 		elapsed += dt
 	var clerk = m.roster[index]
-	var near: bool = clerk.position.distance_squared_to(m.hero.position) < 8.
+	var range_sq: float = clerk.position.distance_squared_to(m.hero.position)
+	var near := range_sq < 8.
+	var top := tops[0 if index == 3 else 1]
+	var threshold := 5. if top.mesh == plain else 6.
+	var detail: bool = m.world.rate < 1.2 or range_sq < threshold * threshold
+	var model := inlaid if detail else plain
+	if top.mesh != model:
+		top.mesh = model
 	clerk.intent = Vector3.ZERO
 	clerk.activity = (
 		("address" if near else "scribe") if fmod(elapsed + index, 5.) < 3. else "listen"
@@ -146,6 +162,12 @@ func mark(m, view, cam):
 			var hint = view.hints[-1]
 			if hint[2] == text:
 				hint[0].x = clampf(hint[0].x, 92., view.size.x - 92.)
+				# Keep the entire label below the career and treasury line.
+				hint[0].y = maxf(hint[0].y, 159.)
+				if i == 1 and view.hints.size() > 1:
+					var other: Vector2 = view.hints[-2][0]
+					if absf(other.x - hint[0].x) < 182. and absf(other.y - hint[0].y) < 58.:
+						hint[0].y = other.y + (58. if other.y < view.size.y * .6 else -58.)
 
 
 func deliver(m, a):
