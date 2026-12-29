@@ -132,6 +132,13 @@ func journey(side: int, route: String, fail: bool):
 		g.cam.look_at(m.hero.position + Vector3.UP * .99)
 		g.cam.fov = 39.
 		await shot("porter")
+		if film:
+			for i in range(32):
+				await process_frame
+				m.simulate(1. / 15., Vector3.ZERO, false, g.cam)
+				g.cam.position += m.hero.basis.x * .022
+				g.cam.look_at(m.hero.position + Vector3.UP * .994)
+				m.hud(g.hud, g.cam)
 		g.cam.transform = own
 		g.cam.fov = fov
 		g.cam.reset_physics_interpolation()
@@ -160,14 +167,25 @@ func journey(side: int, route: String, fail: bool):
 	expect(m.arc.registry.bakery.basket.visible and not m.hero.motion.carried, "basket stays")
 	expect(m.objective().x == (-4 if side == 0 else 4), "different exit")
 	if film or preview:
-		for i in range(12):
+		m.hud(g.hud, g.cam)
+		await shot("shared")
+		for i in range(18):
 			await process_frame
-		return
+		if preview:
+			return
 	expect(await step_to(m.objective(), 4), "porter exits")
 	if m.arc.state.place != "winter":
 		quit(1)
 		return
-	g.director.tick(g, 5.)
+	if film:
+		for i in range(104):
+			g.director.tick(g, 1. / 15.)
+			if i == 91:
+				await shot("memory")
+			else:
+				await process_frame
+	else:
+		g.director.tick(g, 5.)
 	expect(g.director.caption.text.contains(["gate", "бирки"][side]), "witness response")
 	g.act("skip")
 	expect(m.hero.subjective and m.objective().x == (4 if side == 0 else -4), "Octavian roll")
@@ -180,6 +198,11 @@ func journey(side: int, route: String, fail: bool):
 		),
 		"evidence"
 	)
+	if film:
+		await shot("proof")
+		for i in range(46):
+			await process_frame
+		return
 	g.act("record")
 	var evidence = m.story.read_slot(0, 11)
 	g.launch(evidence)

@@ -20,10 +20,11 @@ match=REGISTRY
 case ${2:-stations} in
     stations) driver=registry;;
     rations) driver=rations; match=PANIS;;
-    touch)
+    touch|bread)
         fps=30
         match=DELIVERY_TOUCH
         driver=dispatch_input96
+        if [[ $2 == bread ]]; then driver=bread_input97; match=RATIONS_TOUCH; fi
         sed "s@res://tests/run.gd@$project/tests/run.gd@g" "$project/tests/civic_input.gd" >civic.gd;;
     wine)
         match=LETTER

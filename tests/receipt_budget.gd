@@ -68,6 +68,19 @@ func run():
 		}
 	)
 	print("DESK ", JSON.stringify(out))
+	# Optional evidence after the sample window. Never time the readback or JPEG.
+	var output := OS.get_environment("ROMA_DESK")
+	if not output.is_empty():
+		var version = ProjectSettings.get_setting("application/config/version")
+		g.cam.yaw = .0
+		g.cam.follow(m.hero, .6)
+		g.cam.reset_physics_interpolation()
+		m.hud(g.hud, g.cam)
+		await RenderingServer.frame_post_draw
+		var frame = root.get_texture().get_image()
+		if frame.save_jpg(output + "/desk-" + version + ".jpg", .96) != OK:
+			quit(4)
+			return
 	g.music.silence()
 	OS.delay_msec(160)
 	quit(int(not m.hero.subjective or peak == 0 or data.profile != "Low"))
