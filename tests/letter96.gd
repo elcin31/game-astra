@@ -6,7 +6,10 @@ extends "res://tests/run.gd"
 func run():
 	var phase = OS.get_cmdline_user_args()[0]
 	var version = ProjectSettings.get_setting("application/config/version")
-	if (phase == "seed" and version != "0.9.5") or phase not in ["seed", "accept", "resume"]:
+	if (
+		(phase == "seed" and version != "0.9.5")
+		or phase not in ["seed", "accept", "resume", "wine"]
+	):
 		quit(2)
 		return
 	g = preload("res://game/main.tscn").instantiate()
@@ -54,6 +57,17 @@ func run():
 		var slot = source.read_slot(0, 11)
 		var prev = source.read_slot(3, 11)
 		var settled := int(phase != "seed")
+		if other and phase == "wine":
+			var manual = source.read_slot(2, 11)
+			expect(
+				(
+					manual.saga == slot.saga
+					and manual.coins == slot.coins
+					and manual.cargo == slot.cargo
+				),
+				"manual 2"
+			)
+			print("Manual 2 step=", manual.saga.step, " coins=", manual.coins)
 		expect(prev.saga.step == 1 and prev.coins == 39 and not prev.saga.has("receipts"), "legacy")
 		expect(
 			slot.saga.place == "will" and slot.saga.mode == mode and slot.saga.step == 1 + settled,

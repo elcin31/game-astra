@@ -1,0 +1,41 @@
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK
+android.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LETTER wine 0.9.6 hist step=2 coins=41 people=1 senate=2 manual=1
+Manual 2 step=2 coins=41
+LETTER wine 0.9.6 alt step=2 coins=41 people=0 senate=3 manual=1
+LETTER 15 FAILED 0
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK
+ROMA.exe
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LETTER wine 0.9.6 hist step=2 coins=41 people=1 senate=2 manual=1
+Manual 2 step=2 coins=41
+LETTER wine 0.9.6 alt step=2 coins=41 people=0 senate=3 manual=1
+LETTER 15 FAILED 0
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK

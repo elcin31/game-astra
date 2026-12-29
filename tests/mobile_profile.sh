@@ -22,6 +22,7 @@ measure() {
 for test in forum battle forest night sailing travel; do
     measure "$test" "tests/$test.tscn" -- "${1:-30}"
 done
+if [[ ${2:-full} == scenes ]]; then exit 0; fi
 for tier in low auto; do
     for fires in on off; do
         measure "$tier-$fires" --fixed-fps 30 -s tests/approach.gd -- "$tier" "$fires"
