@@ -1,0 +1,43 @@
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK
+2052c9c42941715dde9a9f077860517c435c44ac19f0dfd19dc6411874ef78c0  previous.apk
+5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d  /dev/shm/release97/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.740529123115892,"frames":60,"last":{"actors":7,"draws":62,"level":"Low","lights":1,"memory_mb":64.769595,"objects":247,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.497904320714114,"max_draws":70,"max_ms":2008.418,"max_objects":273,"max_primitives":64852,"p95_ms":1869.65,"p99_ms":2008.418,"renderer":"mobile","version":"0.9.6"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.971310577544669,"frames":60,"last":{"actors":7,"draws":62,"level":"Low","lights":1,"memory_mb":64.972295,"objects":247,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.590376276319712,"max_draws":70,"max_ms":1693.835,"max_objects":273,"max_primitives":57022,"p95_ms":1360.1,"p99_ms":1693.835,"renderer":"mobile","version":"0.9.7"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.791484721917647,"frames":60,"last":{"actors":7,"draws":62,"level":"Low","lights":1,"memory_mb":64.972239,"objects":247,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.354750571325795,"max_draws":70,"max_ms":2818.882,"max_objects":273,"max_primitives":57022,"p95_ms":1699.784,"p99_ms":2818.882,"renderer":"mobile","version":"0.9.7"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.958796962933916,"frames":60,"last":{"actors":7,"draws":62,"level":"Low","lights":1,"memory_mb":64.769491,"objects":247,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.705939492514218,"max_draws":70,"max_ms":1416.552,"max_objects":273,"max_primitives":64852,"p95_ms":1384.529,"p99_ms":1416.552,"renderer":"mobile","version":"0.9.6"}
