@@ -7,7 +7,7 @@ var peak := 0.
 
 
 func shot(label: String):
-	if output.is_empty():
+	if output.is_empty() or DisplayServer.get_name() == "headless":
 		return
 	g.cam.reset_physics_interpolation()
 	await process_frame

@@ -8,7 +8,7 @@ var quick := film or "preview" in OS.get_cmdline_user_args()
 
 
 func shot(label: String):
-	if captures.is_empty():
+	if captures.is_empty() or DisplayServer.get_name() == "headless":
 		return
 	g.cam.reset_physics_interpolation()
 	for j in range(1 if film else 5):

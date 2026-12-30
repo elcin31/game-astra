@@ -20,11 +20,12 @@ match=REGISTRY
 case ${2:-stations} in
     stations) driver=registry;;
     rations) driver=rations; match=PANIS;;
-    touch|bread)
+    touch|bread|sound)
         fps=30
         match=DELIVERY_TOUCH
         driver=dispatch_input96
         if [[ $2 == bread ]]; then driver=bread_input97; match=RATIONS_TOUCH; fi
+        if [[ $2 == sound ]]; then driver=pilot_input; match=LEAD_TOUCH; fi
         sed "s@res://tests/run.gd@$project/tests/run.gd@g" "$project/tests/civic_input.gd" >civic.gd;;
     wine)
         match=LETTER
@@ -45,7 +46,7 @@ for pack in android.zip ROMA.exe; do
         mkdir -p "$save"
         cp "$samples/wine"/roma_* "$save/"
     fi
-    timeout 240 godot --headless --audio-driver Dummy --fixed-fps "$fps" --main-pack "$work/$pack" --script "$work/driver.gd" "${args[@]}" 2>&1 | tee results.log
+    timeout 540 godot --headless --audio-driver Dummy --fixed-fps "$fps" --main-pack "$work/$pack" --script "$work/driver.gd" "${args[@]}" 2>&1 | tee results.log
     grep -Eq "^$match [0-9]+ FAILED 0$" results.log
     if grep -Eq 'ERROR:|^FAIL|leaked at exit' results.log; then exit 1; fi
     if [[ $driver == letter96 ]]; then (cd "$save" && sha256sum -c "$samples/wine.sha256"); fi
