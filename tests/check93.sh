@@ -43,6 +43,9 @@ for pack in android.zip ROMA.exe; do
             read -ra choices <<< "$line"
             test_driver "$project/tests/tour" "${choices[@]}"
             test_driver "$work/reenter" alt
+            if [[ ${ROMA_AUDIT_OFFICES:-0} == 1 ]]; then
+                bash "$project/tests/offices.sh" "$dest" "$ROMA_TEST_HOME" "$pack" alt
+            fi
         done
     fi
 done

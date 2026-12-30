@@ -64,6 +64,9 @@ for pack in android.zip ROMA.exe; do
         execute run "$mode"
         execute tour "$mode"
         execute reenter "$mode"
+        if [[ ${ROMA_AUDIT_OFFICES:-0} == 1 ]]; then
+            bash "$project/tests/offices.sh" "$dest" "$ROMA_TEST_HOME" "$pack" "$mode"
+        fi
     done
     execute field
     execute tableaux

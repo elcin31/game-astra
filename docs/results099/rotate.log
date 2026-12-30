@@ -1,0 +1,96 @@
+android.zip hist rename 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/android.zip-hist-1/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/android.zip-hist-1/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = ?
+AFTER STOP hist before-commit harbour 42 OK true
+AFTER STOP hist second-launch harbour 42 OK true
+ROTATE OK android.zip hist 1
+android.zip hist rename 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary False backup True new True
+rename("/dev/shm/tmplt42g9y9/android.zip-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/android.zip-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/android.zip-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.new", "/dev/shm/tmplt42g9y9/android.zip-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0") = ?
+AFTER STOP hist before-commit harbour 42 OK true
+AFTER STOP hist second-launch harbour 42 OK true
+ROTATE OK android.zip hist 2
+android.zip hist rename 3
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/android.zip-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/android.zip-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/android.zip-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.new", "/dev/shm/tmplt42g9y9/android.zip-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0") = 0 | rename("/dev/shm/tmplt42g9y9/android.zip-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/android.zip-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = ?
+AFTER STOP hist replay harbour 42 OK true
+AFTER STOP hist second-launch harbour 42 OK true
+ROTATE OK android.zip hist 3
+android.zip alt rename 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/android.zip-alt-1/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/android.zip-alt-1/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = ?
+AFTER STOP alt before-commit harbour 42 OK true
+AFTER STOP alt second-launch harbour 42 OK true
+ROTATE OK android.zip alt 1
+android.zip alt rename 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary False backup True new True
+rename("/dev/shm/tmplt42g9y9/android.zip-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/android.zip-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/android.zip-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.new", "/dev/shm/tmplt42g9y9/android.zip-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0") = ?
+AFTER STOP alt before-commit harbour 42 OK true
+AFTER STOP alt second-launch harbour 42 OK true
+ROTATE OK android.zip alt 2
+android.zip alt rename 3
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/android.zip-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/android.zip-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/android.zip-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.new", "/dev/shm/tmplt42g9y9/android.zip-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0") = 0 | rename("/dev/shm/tmplt42g9y9/android.zip-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/android.zip-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = ?
+AFTER STOP alt replay harbour 42 OK true
+AFTER STOP alt second-launch harbour 42 OK true
+ROTATE OK android.zip alt 3
+ROMA.exe hist rename 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/ROMA.exe-hist-1/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/ROMA.exe-hist-1/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = ?
+AFTER STOP hist before-commit harbour 42 OK true
+AFTER STOP hist second-launch harbour 42 OK true
+ROTATE OK ROMA.exe hist 1
+ROMA.exe hist rename 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary False backup True new True
+rename("/dev/shm/tmplt42g9y9/ROMA.exe-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/ROMA.exe-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/ROMA.exe-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.new", "/dev/shm/tmplt42g9y9/ROMA.exe-hist-2/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0") = ?
+AFTER STOP hist before-commit harbour 42 OK true
+AFTER STOP hist second-launch harbour 42 OK true
+ROTATE OK ROMA.exe hist 2
+ROMA.exe hist rename 3
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/ROMA.exe-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/ROMA.exe-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/ROMA.exe-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.new", "/dev/shm/tmplt42g9y9/ROMA.exe-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0") = 0 | rename("/dev/shm/tmplt42g9y9/ROMA.exe-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0", "/dev/shm/tmplt42g9y9/ROMA.exe-hist-3/godot/app_userdata/ROMA - Fall of the Republic/roma_history_0.bak") = ?
+AFTER STOP hist replay harbour 42 OK true
+AFTER STOP hist second-launch harbour 42 OK true
+ROTATE OK ROMA.exe hist 3
+ROMA.exe alt rename 1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/ROMA.exe-alt-1/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/ROMA.exe-alt-1/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = ?
+AFTER STOP alt before-commit harbour 42 OK true
+AFTER STOP alt second-launch harbour 42 OK true
+ROTATE OK ROMA.exe alt 1
+ROMA.exe alt rename 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary False backup True new True
+rename("/dev/shm/tmplt42g9y9/ROMA.exe-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/ROMA.exe-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/ROMA.exe-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.new", "/dev/shm/tmplt42g9y9/ROMA.exe-alt-2/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0") = ?
+AFTER STOP alt before-commit harbour 42 OK true
+AFTER STOP alt second-launch harbour 42 OK true
+ROTATE OK ROMA.exe alt 2
+ROMA.exe alt rename 3
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+primary True backup True new True
+rename("/dev/shm/tmplt42g9y9/ROMA.exe-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/ROMA.exe-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = 0 | rename("/dev/shm/tmplt42g9y9/ROMA.exe-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.new", "/dev/shm/tmplt42g9y9/ROMA.exe-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0") = 0 | rename("/dev/shm/tmplt42g9y9/ROMA.exe-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0", "/dev/shm/tmplt42g9y9/ROMA.exe-alt-3/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_0.bak") = ?
+AFTER STOP alt replay harbour 42 OK true
+AFTER STOP alt second-launch harbour 42 OK true
+ROTATE OK ROMA.exe alt 3

@@ -38,7 +38,7 @@ func run():
 	var m = g.mission
 	var args = OS.get_cmdline_user_args()
 	var mode = args[0]
-	if "write" in args:
+	if "write" in args or "prepare" in args:
 		g.act("chronicles")
 		g.act("new_" + mode)
 		g.act("scouts")
@@ -63,6 +63,11 @@ func run():
 		if m.story.read_slot(1, 11).coins != 40:
 			quit(3)
 			return
+		if "prepare" in args:
+			var checkpoint = m.checkpoint()
+			g.music.silence()
+			quit(int(not checkpoint))
+			return
 		g.act("use")
 		quit(4)
 		return
@@ -83,6 +88,7 @@ func run():
 		and s.saga.place == "harbour"
 		and s.saga.step == 0
 		and m.hero.subjective
+		and m.hero.office == "caesar"
 		and s.saga.flags.get("court") == 0
 	)
 	ok = (

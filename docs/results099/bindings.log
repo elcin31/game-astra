@@ -1,0 +1,146 @@
+ROMA.apk
+1732b66c3a1e5d813e9d12cffd7d03286e902da67f19e15bc0e915e2f33d7f9d  last
+eb3feb43ba671425e75be920914f87c282f28b889caecdbdd9d6dff821a1c000  /dev/shm/release99/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SKIN citizen [12, 4130, 282, 2292, 0.00001528859138]
+SKIN delegate [12, 4418, 282, 2460, 0.00001528859138]
+SKIN baker [12, 4250, 282, 2352, 0.00001528859138]
+SKIN lucius [15, 8438, 282, 4620, 0.00001528859138]
+SKIN tribune [15, 8438, 282, 4620, 0.00001528859138]
+SKIN guard [15, 7574, 282, 4152, 0.00001528859138]
+SKIN raider [15, 7574, 282, 4152, 0.00001528859138]
+BINDINGS 0.9.8 skeletons=28 skins=7 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SLEEVE {"blended":0,"body":"citizen","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"delegate","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"baker","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"lucius","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"tribune","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"guard","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"raider","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVES FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STEERING {"hz":20,"lift_cm":1.38147324323654,"max_cm":29.0972709655762,"mode":"left","p95_cm":21.6554552316666,"samples":600,"version":"0.9.8"}
+STEERING {"hz":20,"lift_cm":1.41356140375137,"max_cm":15.0083139538765,"mode":"right","p95_cm":11.8073925375938,"samples":276,"version":"0.9.8"}
+STEERING {"hz":20,"lift_cm":1.38010904192924,"max_cm":9.15751457214355,"mode":"deck","p95_cm":7.18845129013062,"samples":636,"version":"0.9.8"}
+STEERING {"hz":20,"lift_cm":1.08160898089409,"max_cm":29.5317798852921,"mode":"slow","p95_cm":21.7635914683342,"samples":612,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.37086361646652,"max_cm":29.1104555130005,"mode":"left","p95_cm":21.8717634677887,"samples":996,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.21926367282867,"max_cm":13.4669438004494,"mode":"right","p95_cm":11.6035602986813,"samples":456,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.37098506093025,"max_cm":9.0597964823246,"mode":"deck","p95_cm":7.30008855462074,"samples":972,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.07337608933449,"max_cm":27.0380020141602,"mode":"slow","p95_cm":21.3264584541321,"samples":972,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.38697847723961,"max_cm":29.2691439390182,"mode":"left","p95_cm":21.8354180455208,"samples":2064,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.2533575296402,"max_cm":14.8636862635612,"mode":"right","p95_cm":11.8181131780148,"samples":1080,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.37925669550896,"max_cm":9.21027809381485,"mode":"deck","p95_cm":7.46502950787544,"samples":2088,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.07649639248848,"max_cm":28.8037419319153,"mode":"slow","p95_cm":21.9395488500595,"samples":2076,"version":"0.9.8"}
+STEERING FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SKIN citizen [12, 4130, 336, 2292, 0.00001528859138]
+SKIN delegate [12, 4418, 336, 2460, 0.00001528859138]
+SKIN baker [12, 4250, 336, 2352, 0.00001528859138]
+SKIN lucius [15, 8438, 336, 4620, 0.00001528859138]
+SKIN tribune [15, 8438, 336, 4620, 0.00001528859138]
+SKIN guard [15, 7574, 336, 4152, 0.00001528859138]
+SKIN raider [15, 7574, 336, 4152, 0.00001528859138]
+BINDINGS 0.9.9-dev skeletons=28 skins=7 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SLEEVE {"blended":54,"body":"citizen","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"delegate","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"baker","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"lucius","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"tribune","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"guard","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"raider","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVES FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STEERING {"hz":20,"lift_cm":0.000025331974029541,"max_cm":0.228000665083528,"mode":"left","p95_cm":0.160013395361602,"samples":600,"version":"0.9.9-dev"}
+STEERING {"hz":20,"lift_cm":0.000025331974029541,"max_cm":0.0825218274258077,"mode":"right","p95_cm":0.0824668328277767,"samples":276,"version":"0.9.9-dev"}
+STEERING {"hz":20,"lift_cm":0.0000335276126861572,"max_cm":0.000143051147460938,"mode":"deck","p95_cm":0.0000953790731728077,"samples":636,"version":"0.9.9-dev"}
+STEERING {"hz":20,"lift_cm":0.0000245869159698486,"max_cm":0.228006509132683,"mode":"slow","p95_cm":0.160012871492654,"samples":612,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000298023223876953,"max_cm":0.228022807277739,"mode":"left","p95_cm":0.160023185890168,"samples":996,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000283122062683105,"max_cm":0.0824958435259759,"mode":"right","p95_cm":0.0824399758130312,"samples":456,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000305473804473877,"max_cm":0.000143175270750362,"mode":"deck","p95_cm":0.0000953790731728077,"samples":972,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000260770320892334,"max_cm":0.206686113961041,"mode":"slow","p95_cm":0.160013046115637,"samples":972,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.0000342726707458496,"max_cm":0.238115899264812,"mode":"left","p95_cm":0.172102986834943,"samples":2064,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.000035017728805542,"max_cm":0.0959163182415068,"mode":"right","p95_cm":0.0689522479660809,"samples":1080,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.0000365078449249268,"max_cm":0.000143175270750362,"mode":"deck","p95_cm":0.000095413986400672,"samples":2088,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.0000312924385070801,"max_cm":0.228006765246391,"mode":"slow","p95_cm":0.160013616550714,"samples":2076,"version":"0.9.9-dev"}
+STEERING FAILED 0
+ROMA-Windows-x64.zip
+48cd390bbdfea7ff7b4beccc1575afc3a6d4dcaefd7e79c9a848c7c3753c89e9  last
+e43b114309e4a3876d9627d5f242eba4422e6cddbe16b0c0623e465adf4b5bee  /dev/shm/release99/ROMA-Windows-x64.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SKIN citizen [12, 4130, 282, 2292, 0.00001528859138]
+SKIN delegate [12, 4418, 282, 2460, 0.00001528859138]
+SKIN baker [12, 4250, 282, 2352, 0.00001528859138]
+SKIN lucius [15, 8438, 282, 4620, 0.00001528859138]
+SKIN tribune [15, 8438, 282, 4620, 0.00001528859138]
+SKIN guard [15, 7574, 282, 4152, 0.00001528859138]
+SKIN raider [15, 7574, 282, 4152, 0.00001528859138]
+BINDINGS 0.9.8 skeletons=28 skins=7 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SLEEVE {"blended":0,"body":"citizen","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"delegate","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"baker","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"lucius","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"tribune","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"guard","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVE {"blended":0,"body":"raider","cap":54,"max_cm":10.2793715894222,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.8"}
+SLEEVES FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STEERING {"hz":20,"lift_cm":1.38147324323654,"max_cm":29.0972709655762,"mode":"left","p95_cm":21.6554552316666,"samples":600,"version":"0.9.8"}
+STEERING {"hz":20,"lift_cm":1.41356140375137,"max_cm":15.0083139538765,"mode":"right","p95_cm":11.8073925375938,"samples":276,"version":"0.9.8"}
+STEERING {"hz":20,"lift_cm":1.38010904192924,"max_cm":9.15751457214355,"mode":"deck","p95_cm":7.18845129013062,"samples":636,"version":"0.9.8"}
+STEERING {"hz":20,"lift_cm":1.08160898089409,"max_cm":29.5317798852921,"mode":"slow","p95_cm":21.7635914683342,"samples":612,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.37086361646652,"max_cm":29.1104555130005,"mode":"left","p95_cm":21.8717634677887,"samples":996,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.21926367282867,"max_cm":13.4669438004494,"mode":"right","p95_cm":11.6035602986813,"samples":456,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.37098506093025,"max_cm":9.0597964823246,"mode":"deck","p95_cm":7.30008855462074,"samples":972,"version":"0.9.8"}
+STEERING {"hz":30,"lift_cm":1.07337608933449,"max_cm":27.0380020141602,"mode":"slow","p95_cm":21.3264584541321,"samples":972,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.38697847723961,"max_cm":29.2691439390182,"mode":"left","p95_cm":21.8354180455208,"samples":2064,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.2533575296402,"max_cm":14.8636862635612,"mode":"right","p95_cm":11.8181131780148,"samples":1080,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.37925669550896,"max_cm":9.21027809381485,"mode":"deck","p95_cm":7.46502950787544,"samples":2088,"version":"0.9.8"}
+STEERING {"hz":60,"lift_cm":1.07649639248848,"max_cm":28.8037419319153,"mode":"slow","p95_cm":21.9395488500595,"samples":2076,"version":"0.9.8"}
+STEERING FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SKIN citizen [12, 4130, 336, 2292, 0.00001528859138]
+SKIN delegate [12, 4418, 336, 2460, 0.00001528859138]
+SKIN baker [12, 4250, 336, 2352, 0.00001528859138]
+SKIN lucius [15, 8438, 336, 4620, 0.00001528859138]
+SKIN tribune [15, 8438, 336, 4620, 0.00001528859138]
+SKIN guard [15, 7574, 336, 4152, 0.00001528859138]
+SKIN raider [15, 7574, 336, 4152, 0.00001528859138]
+BINDINGS 0.9.9-dev skeletons=28 skins=7 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SLEEVE {"blended":54,"body":"citizen","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"delegate","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"baker","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":768,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"lucius","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"tribune","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"guard","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVE {"blended":54,"body":"raider","cap":54,"max_cm":2.87996605038643,"other_mixed":174,"poses":50,"rigid":1584,"version":"0.9.9-dev"}
+SLEEVES FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STEERING {"hz":20,"lift_cm":0.000025331974029541,"max_cm":0.228000665083528,"mode":"left","p95_cm":0.160013395361602,"samples":600,"version":"0.9.9-dev"}
+STEERING {"hz":20,"lift_cm":0.000025331974029541,"max_cm":0.0825218274258077,"mode":"right","p95_cm":0.0824668328277767,"samples":276,"version":"0.9.9-dev"}
+STEERING {"hz":20,"lift_cm":0.0000335276126861572,"max_cm":0.000143051147460938,"mode":"deck","p95_cm":0.0000953790731728077,"samples":636,"version":"0.9.9-dev"}
+STEERING {"hz":20,"lift_cm":0.0000245869159698486,"max_cm":0.228006509132683,"mode":"slow","p95_cm":0.160012871492654,"samples":612,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000298023223876953,"max_cm":0.228022807277739,"mode":"left","p95_cm":0.160023185890168,"samples":996,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000283122062683105,"max_cm":0.0824958435259759,"mode":"right","p95_cm":0.0824399758130312,"samples":456,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000305473804473877,"max_cm":0.000143175270750362,"mode":"deck","p95_cm":0.0000953790731728077,"samples":972,"version":"0.9.9-dev"}
+STEERING {"hz":30,"lift_cm":0.0000260770320892334,"max_cm":0.206686113961041,"mode":"slow","p95_cm":0.160013046115637,"samples":972,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.0000342726707458496,"max_cm":0.238115899264812,"mode":"left","p95_cm":0.172102986834943,"samples":2064,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.000035017728805542,"max_cm":0.0959163182415068,"mode":"right","p95_cm":0.0689522479660809,"samples":1080,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.0000365078449249268,"max_cm":0.000143175270750362,"mode":"deck","p95_cm":0.000095413986400672,"samples":2088,"version":"0.9.9-dev"}
+STEERING {"hz":60,"lift_cm":0.0000312924385070801,"max_cm":0.228006765246391,"mode":"slow","p95_cm":0.160013616550714,"samples":2076,"version":"0.9.9-dev"}
+STEERING FAILED 0
