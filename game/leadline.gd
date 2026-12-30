@@ -7,6 +7,8 @@ const DEPTH = [3, 5, 7]
 const CUBIT := .444
 const SHORT := .54
 const SHEAVE := Vector3(1.48, 2.03, -1.22)
+var galley = preload("res://game/galley_bread.gd").new()
+var lit := false
 var rigs: Array[Node3D] = []
 var running := -1
 var elapsed := 0.
@@ -19,6 +21,7 @@ var freight: Array[MeshInstance3D] = []
 
 func setup(m, a):
 	if rigs.is_empty():
+		galley.setup(m, a)
 		var bank = load("res://art/sounding.glb")
 		for i in range(3):
 			var rig = bank.instantiate()
@@ -42,7 +45,8 @@ func setup(m, a):
 	for i in range(3):
 		rigs[i].get_node("Gauge").visible = i in a.state.get("soundings", [])
 		freight[i].visible = a.state.flags.get("channel") == 1
-	if a.state.flags.get("channel") == 0 and departure == 0.:
+	if a.state.flags.get("channel") == 0 and not lit:
+		lit = true
 		for i in range(3):
 			m.world.fire(MARKS[i] + Vector3(.84, .56, -.97))
 			m.world.fires.back().scale = Vector3.ONE * .43

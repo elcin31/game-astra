@@ -147,6 +147,8 @@ func start_fleet():
 		navy.reserve = story.saga.get("issued", false) and arc.place[3] == "agrippa"
 	if arc and story.saga.place == "naulochus" and story.cargo.jobs.get("freight") == 2:
 		navy.reserve = true
+	if arc and story.saga.place == "naulochus" and story.cargo.jobs.get("vigilia") == 2:
+		navy.rations = 2 if arc.mandate.survey.galley.contract(story) else 1
 	navy.low_sea = world.rate >= 1.5
 	navy.setup(world.land)
 	if arc and story.saga.place == "breakout":

@@ -36,6 +36,19 @@ func stage(g, id: String):
 	lines = Book.SCENES[id]
 	action = BUSINESS.get(id, [])
 	var side = g.mission.arc.state.get("receipts", {}).get("perusia", -1)
+	if id == "basin" and g.mission.arc.mandate.survey.galley.contract(g.mission.story):
+		lines = lines.duplicate(true)
+		lines[2] = (
+			[
+				"Мельник. У меня до сих пор половина той бирки. Теперь сын носит по ней хлеб гребцам. Отнесёте корзину к стапелю?",
+				"Miller. I still have half that tally. My son uses it to issue bread to the crews. Will you take a basket to the slipway?"
+			]
+			if side == 1
+			else [
+				"Мельник. Муку я смолол в Перузии. Ночная смена ещё на воде. Отнесёте корзину к дальнему стапелю?",
+				"Miller. I ground this flour at Perusia. The night watch is still afloat. Will you take a basket to the far slipway?"
+			]
+		)
 	if id == "winter" and side >= 0:
 		lines = lines.duplicate(true)
 		lines[1] = (

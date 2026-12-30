@@ -2,6 +2,15 @@ extends RefCounted
 const Market = preload("res://game/market.gd")
 const Jobs = preload("res://game/errands.gd")
 const LABELS = {
+	"vigilia":
+	[
+		"Хлеб ночной смене",
+		"Bread for the night watch",
+		"Пекарь. Возьмите корзину у печи и отнесите к дальнему стапелю.",
+		"Baker. Take the basket from the oven to the far slipway.",
+		"Гребцы накормлены. У Навлоха они быстрее восстановят силы.",
+		"The crew has eaten. They recover faster at Naulochus."
+	],
 	"freight":
 	[
 		"Заплата для паруса",
@@ -276,6 +285,8 @@ func open(game, id):
 		if key == "":
 			return
 		var ok = Jobs.step(m, key)
+		if m.unsaved:
+			return
 		g.page("play")
 		ui.toast(
 			(
@@ -289,7 +300,7 @@ func open(game, id):
 		)
 	elif id.begins_with("track_"):
 		s.cargo.tracking = id.trim_prefix("track_")
-		m.checkpoint()
-		g.page("play")
+		if m.checkpoint():
+			g.page("play")
 	elif ui.page == "goods":
 		ui.panel.command(id)

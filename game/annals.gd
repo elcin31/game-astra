@@ -392,7 +392,11 @@ func tick(m, dt: float, cam):
 			continue
 		var opposing = m.friends if u.side < 0 else m.enemies
 		if i in [3, 4, 5]:
-			if registry.serve(m, i, dt) or mandate.guide(self, i - 3, dt):
+			if (
+				(state.place == "basin" and mandate.survey.galley.station(m, i, dt))
+				or registry.serve(m, i, dt)
+				or mandate.guide(self, i - 3, dt)
+			):
 				pass
 			elif work.patrol == u:
 				u.activity = "work"

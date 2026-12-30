@@ -33,6 +33,7 @@ static func build(w, zone: String):
 		var sea = ShaderMaterial.new()
 		sea.shader = preload("res://world/sea.gdshader")
 		sea.set_shader_parameter("flow", preload("res://art/grain.png"))
+		sea.set_shader_parameter("glint", w.glint)
 		w.water.append(sea)
 		water.material_override = sea
 		w.zone.add_child(water)

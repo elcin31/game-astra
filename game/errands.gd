@@ -1,6 +1,7 @@
 extends RefCounted
 # Optional commissions use existing inhabitants or an object in a safe area.
 const LOCAL = {
+	"vigilia": ["basin", "Crate"],
 	"freight": ["brundisium", "linum"],
 	"marks": ["petition", "Tablets"],
 	"bond": ["winter", "Planks"],
@@ -16,6 +17,7 @@ const LOCAL = {
 	"ferry": ["causeway", "Planks"]
 }
 const ROWS = {
+	"vigilia": [[24], Vector3(-4.75, 0, -10.21), Vector3(3.21, 0, -13.1), 7],
 	"freight": [[24], Vector3(-5.9, 0, -6), Vector3(6.1, 0, -9.6), 7],
 	"marks": [[24], Vector3(-1, 0, -10), Vector3(5, 0, 5), 7],
 	"bond": [[24], Vector3(4, 0, -6), Vector3(-5, 0, 4), 7],
@@ -68,7 +70,7 @@ static func nearby(m) -> String:
 
 
 static func step(m, key: String) -> bool:
-	if nearby(m) != key or key == "":
+	if m.unsaved or nearby(m) != key or key == "":
 		return false
 	var s = m.story
 	if s.cargo.jobs.get(key, 0) == 0:
@@ -96,6 +98,8 @@ static func step(m, key: String) -> bool:
 			s.service.xp += 5
 			s.service.trust += 1
 			m.hero.perks = preload("res://game/service.gd").stats(s.service)
+	if key == "vigilia":
+		m.arc.mandate.survey.galley.refresh(m)
 	m.hero.gesture_for("take", .68)
 	m.checkpoint()
 	return true

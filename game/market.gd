@@ -141,6 +141,10 @@ static func left(s, id: String) -> int:
 		supply = (
 			9 if s.cargo.jobs.get("bond") == 2 else (6 if s.saga.flags.get("miller") == 0 else 3)
 		)
+	# A baker with a naval contract keeps supplying Rome. Only initial stock
+	# changes. Explicit shop balances, including zero, always take precedence.
+	if town(s) == "marble" and id == "far" and s.cargo.jobs.get("vigilia") == 2:
+		supply += 3 if preload("res://game/galley_bread.gd").contract(s) else 1
 	return s.cargo.stock.get(town(s) + id, supply)
 
 
