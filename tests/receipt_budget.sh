@@ -18,14 +18,23 @@ for source,target in (("previous.apk","old.zip"),(sys.argv[1],"new.zip")):
                 bundle.writestr(name[7:],apk.read(name))
 PY
 sha256sum previous.apk "$dest/ROMA.apk"
-for pack in old new new old; do
+packs=(old new new old)
+label=DESK
+size=640x360
+if [[ ${2:-timing} == views ]]; then
+    test -d "${ROMA_DESK:?Set ROMA_DESK to an absolute output directory}"
+    packs=(old new)
+    label=VIEW
+    size=960x540
+fi
+for pack in "${packs[@]}"; do
     export XDG_DATA_HOME="$work/data-$pack"
     export ROMA_TEST_HOME="$XDG_DATA_HOME"
     save="$XDG_DATA_HOME/godot/app_userdata/ROMA - Fall of the Republic"
     mkdir -p "$save"
     cp "$project/docs/results096/wine/roma_history_3" "$save/"
-    timeout 360 godot --rendering-method mobile --rendering-driver vulkan --resolution 640x360 --fixed-fps 30 --audio-driver Dummy --main-pack "$work/$pack.zip" --script "$project/tests/receipt_budget.gd" >desk.log 2>&1 || { cat desk.log; exit 1; }
+    timeout 360 godot --rendering-method mobile --rendering-driver vulkan --resolution "$size" --fixed-fps 30 --audio-driver Dummy --main-pack "$work/$pack.zip" --script "$project/tests/receipt_budget.gd" -- "$label" >desk.log 2>&1 || { cat desk.log; exit 1; }
     cat desk.log
-    grep -q '^DESK {' desk.log
+    grep -q "^$label {" desk.log
     if grep -Eq 'ERROR:|^FAIL|leaked at exit' desk.log; then exit 1; fi
 done

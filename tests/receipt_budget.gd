@@ -31,13 +31,14 @@ func run():
 		quit(3)
 		return
 	g.launch(checkpoint)
+	var views := "VIEW" in OS.get_cmdline_user_args()
 	var samples = PackedFloat64Array()
 	var peak = 0
 	var peak_objects = 0
 	var peak_triangles = 0
 	var data: Dictionary
 	var mark := Time.get_ticks_usec()
-	for i in range(-6, 60):
+	for i in range(-6, 1 if views else 60):
 		g.cam.yaw = .72 * sin(maxi(i, 0) * TAU / 60.)
 		g.cam.pitch = .17
 		m.simulate(1. / 30., Vector3.ZERO, false, g.cam)
@@ -55,6 +56,21 @@ func run():
 				int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 			)
 		mark = now
+	if views:
+		var location := OS.get_environment("ROMA_DESK")
+		var version = ProjectSettings.get_setting("application/config/version")
+		var frame = root.get_texture().get_image()
+		if frame.save_jpg(location + "/desk-" + version + ".jpg", .96) != OK:
+			quit(4)
+			return
+		print(
+			"VIEW ",
+			JSON.stringify({"version": version, "size": str(frame.get_size()), "angle": g.cam.yaw})
+		)
+		g.music.silence()
+		OS.delay_msec(160)
+		quit(0)
+		return
 	var out = Stats.summary(samples)
 	out.merge(
 		{
@@ -78,7 +94,7 @@ func run():
 		m.hud(g.hud, g.cam)
 		await RenderingServer.frame_post_draw
 		var frame = root.get_texture().get_image()
-		if frame.save_jpg(output + "/desk-" + version + ".jpg", .96) != OK:
+		if frame.save_jpg(output + "/turn-" + version + ".jpg", .96) != OK:
 			quit(4)
 			return
 	g.music.silence()

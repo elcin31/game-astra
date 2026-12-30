@@ -86,10 +86,13 @@ def verify(dist, folder, version="0.9.5"):
         require(result in log("film.log"), result)
     require("GALLERY FAILED 0" in log("gallery.log") and
             "COMPARISON FAILED 0" in log("layouts.log"), "captures")
+    # Both suites enumerate the staged scenes. Chapter VI adds one four-shot hearing.
+    tableaux = "TABLEAUX 705" if version == "0.9.7" else "TABLEAUX 677"
+    screen = "SCREEN 8130" if version == "0.9.7" else "SCREEN 7812"
     for test in ("EXCHANGE 5985", "CONTACTS 193", "RECEIPTS 40", "HELM 10", "COMBAT 47",
-                 "FIELD 931", "TABLEAUX 677", "MANDATES 42"):
+                 "FIELD 931", tableaux, "MANDATES 42"):
         require(log("packed.log").count(test + " FAILED 0") == 2, test)
-    for test in ("CIVIC_INPUT 162" if newer else "CIVIC_INPUT 156", "NAVAL_BUDGET 23", "CONSEQUENCES 1482", "SCREEN 7812"):
+    for test in ("CIVIC_INPUT 162" if newer else "CIVIC_INPUT 156", "NAVAL_BUDGET 23", "CONSEQUENCES 1482", screen):
         require(log("extra.log").count(test + " FAILED 0") == 2, test)
     require(log("packed.log").count("LIFECYCLE pause, resume, close checkpoint OK") == 2,
             "lifecycle")

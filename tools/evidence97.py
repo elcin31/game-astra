@@ -38,7 +38,9 @@ def handoffs(log, sums):
     require("ROMA 0.9.7 verified" in export
             and "name='org.gameastra.roma' versionCode='16' versionName='0.9.7'" in export,
             "Android identity")
-    require(re.search(r"^PANIS \d+ FAILED 0$", log("film.log"), re.M), "movie")
+    require("PANIS 74 FAILED 0" in log("film.log"), "movie")
+    for marker in ("nb_frames=703", "duration=46.866667", sums["ROMA-0.9.7.mp4"]):
+        require(marker in log("video.log"), "video " + marker)
     require("PANIS 262 FAILED 0" in log("run.final"), "source test")
     print("Bread handoffs, clerks, controls and saved 0.9.6 baskets OK")
 

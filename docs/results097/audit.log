@@ -1,0 +1,11 @@
+rations max sampled gap in metres 1.96966062e-06
+registry max sampled gap in metres 1.98045336e-06
+Bread handoffs, clerks, controls and saved 0.9.6 baskets OK
+Release hashes, old APKs, gameplay, interruption, mixer and UI logs OK
+ROMA.exe 584ce699a2c6d1a4e10e0234a42a57d6934080deef8b341554c5168d04211a71
+Routes 20 distinct 17 episodes 57 steps 2237
+0.9.7 30 samples, 1800.307s, 2372 frames, 22 rounds
+RSS 440 samples, peak 525.87 MiB, first and last two minute medians 459.95 / 505.93 MiB
+Primitives [64852, 57022, 57022, 64852]
+Draw calls [70, 70, 70, 70]
+Software measurements only. No Android device is certified by this audit.
