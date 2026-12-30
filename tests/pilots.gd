@@ -45,7 +45,17 @@ func trip(mode: String, option: int):
 	m.story.path = m.story.Archive.PATHS[mode]
 	m.Annals.travel(m, "basin")
 	expect(g.hud.page == "cinema", "arrival")
-	g.act("skip")
+	if film:
+		for t in range(330):
+			if g.hud.page != "cinema":
+				break
+			g.director.tick(g, 1. / 15.)
+			if t == 116:
+				await photo("council")
+			else:
+				await process_frame
+	else:
+		g.act("skip")
 	for i in range(12):
 		await frame()
 	expect(m.hero.subjective and m.arc.mandate.role == "agrippa", "first-person Agrippa")

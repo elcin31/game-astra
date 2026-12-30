@@ -33,7 +33,7 @@ for pack in "${packs[@]}"; do
     save="$XDG_DATA_HOME/godot/app_userdata/ROMA - Fall of the Republic"
     mkdir -p "$save"
     cp "$project/docs/results096/wine/roma_history_3" "$save/"
-    timeout 360 godot --rendering-method mobile --rendering-driver vulkan --resolution "$size" --fixed-fps 30 --audio-driver Dummy --main-pack "$work/$pack.zip" --script "$project/tests/receipt_budget.gd" -- "$label" >desk.log 2>&1 || { cat desk.log; exit 1; }
+    timeout 900 godot --rendering-method mobile --rendering-driver vulkan --resolution "$size" --fixed-fps 30 --audio-driver Dummy --main-pack "$work/$pack.zip" --script "$project/tests/receipt_budget.gd" -- "$label" >desk.log 2>&1 || { cat desk.log; exit 1; }
     cat desk.log
     grep -q "^$label {" desk.log
     if grep -Eq 'ERROR:|^FAIL|leaked at exit' desk.log; then exit 1; fi

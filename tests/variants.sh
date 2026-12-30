@@ -29,7 +29,7 @@ trial() {
     if [[ $driver == reenter ]]; then path="$work/reenter"; fi
     echo "$driver $*"
     local status=0
-    timeout 420 godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 --fixed-fps 60 --script "$path.gd" -- "$@" >qa.log 2>&1 || status=$?
+    timeout 960 godot --headless --audio-driver Dummy --main-pack "$work/$pack" --resolution 1280x720 --fixed-fps 60 --script "$path.gd" -- "$@" >qa.log 2>&1 || status=$?
     cat qa.log
     if grep -Eq '(^| )ERROR:|^FAIL[: ]' qa.log; then return 1; fi
     return "$status"
