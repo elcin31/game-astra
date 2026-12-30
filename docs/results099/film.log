@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROLES_FILM 4 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 15 FPS...
+WARNING: Current available space on disk is low (1.01 GiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 424.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Гай Юлий Цезарь
+II   /   Печати царской гавани   ·   1/4   ·   Посты 0/2 (640.0, 296.5)
+CLICK pause Сохранить (640.0, 437.0)
+CLICK save Слот 1   ·   Пусто (640.0, 298.5)
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 424.3)
+CLICK chronicles HISTORICA   ·   Загрузить (640.0, 259.0)
+CLICK slots Слот 1   ·   Гай Юлий Цезарь
+II   /   Печати царской гавани   ·   1/4   ·   Посты 1/2 (640.0, 336.0)
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title Продолжить   ·   Lucius (291.0, 374.3)
+SERVICE travel 5.33871936798096 gap 0.98583596944809
+ROLES_FILM 30 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /dev/shm/roles.b60xTZ/roles.avi
+380 frames at 15 FPS (movie length: 00:00:25:05), recorded in 00:03:36 (11% of real-time speed).
+CPU render time: 147.36 seconds (average: 387.79 ms/frame)
+GPU render time: 153.87 seconds (average: 404.93 ms/frame)
+Encoding time: 22.44 seconds (average: 59.05 ms/frame)
+--------------------------------------------------------------------------------
+codec_name=h264
+width=1280
+height=720
+duration=25.333333
+nb_frames=380
+codec_name=aac
+duration=25.333000
+nb_frames=1189
