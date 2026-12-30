@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from android_session import select_layer, timestamps, Windows, metrics, readings
+from android_session import select_layer, timestamps, Windows, metrics, readings, presentation
 
 
 class AndroidCollection(unittest.TestCase):
@@ -24,12 +24,36 @@ class AndroidCollection(unittest.TestCase):
 
     def test_intervals(self):
         windows = Windows()
-        self.assertEqual(windows.append("a", [1,1000001,3000001]), [1.,2.])
+        self.assertEqual(windows.append("a", [1,1000001,3000001]), [])
         self.assertEqual(windows.append("a", [1000001,3000001,5000001]), [2.])
         self.assertEqual(windows.append("a", [3000001,5000001]), [])
         self.assertEqual(windows.append("a", [10000001,12000001]), [2.])
-        self.assertEqual(windows.append("b", [12000001,13000001]), [1.])
+        self.assertEqual(windows.append("b", [12000001,13000001]), [])
         self.assertEqual(windows.breaks, 2)
+
+    def test_stale_and_missing_windows(self):
+        state = Windows()
+        self.assertEqual(state.append("a", [1, 2000001]), [])
+        self.assertEqual(state.append("a", [1, 1000001]), [])
+        self.assertEqual(state.append("a", [2000001, 3000001]), [1.])
+        self.assertEqual(state.append("a", [1, 4000001, 6000001]), [2.])
+        self.assertEqual(state.append("a", []), [])
+        self.assertEqual(state.append("a", [1, 4000001, 6000001]), [])
+        self.assertEqual(state.append("a", [6000001, 7000001]), [1.])
+        self.assertEqual(state.breaks, 2)
+
+    def test_minute_buckets_and_missing_intervals(self):
+        def sample(t, breaks, frames):
+            return dict(elapsed_s=t, window_breaks=breaks, intervals_ms=frames)
+        result = presentation([sample(0, 0, []), sample(61, 0, [33.34, 41]),
+                               sample(62, 0, []), sample(63, 0, [50, 45]),
+                               sample(64, 1, [55, 60]), sample(120, 1, [16, 44])])
+        self.assertEqual(result["observed_only"]["intervals"], 8)
+        self.assertEqual(result["longest_run_over_33_34_ms"], 3)
+        self.assertEqual(result["minutes"][1]["observed_only"]["over_33_34_ms"], 5)
+        self.assertIsNone(result["minutes"][0]["observed_only"])
+        self.assertEqual(result["minutes"][2]["start_s"], 120)
+        self.assertIsNone(presentation([])["longest_run_over_33_34_ms"])
 
     def test_summary(self):
         values = [10.]*99+[50.]

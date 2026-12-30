@@ -43,15 +43,23 @@ class Windows:
                 self.breaks += 1
             self.last = None
             return []
-        start = 1
-        if self.last is not None:
-            if self.layer == layer and self.last in batch:
-                start = batch.index(self.last) + 1
-            else:
+        # SurfaceFlinger reports frames from before this invocation. Anchor at
+        # the newest one on first contact or after losing the selected surface.
+        if self.last is None or self.layer != layer:
+            if self.last is not None:
                 self.breaks += 1
-        intervals = [(batch[i] - batch[i - 1]) / 1e6 for i in range(start, len(batch))]
-        self.layer, self.last = layer, batch[-1]
-        return intervals
+            self.layer, self.last = layer, batch[-1]
+            return []
+        if batch[-1] <= self.last:
+            return []
+        if self.last in batch:
+            start = batch.index(self.last) + 1
+        else:
+            # After an overrun count only complete intervals known to be newer.
+            self.breaks += 1
+            start = next(i for i, t in enumerate(batch) if t > self.last) + 1
+        self.last = batch[-1]
+        return [(batch[i] - batch[i - 1]) / 1e6 for i in range(start, len(batch))]
 
 
 def metrics(frames):
@@ -66,6 +74,37 @@ def metrics(frames):
                 p95_ms=data[math.ceil(.95*n)-1],
                 p99_ms=data[math.ceil(.99*n)-1], max_ms=data[-1],
                 over_33_34_ms=sum(x > 33.34 for x in data))
+
+
+def presentation(rows):
+    """Report contiguous spikes without joining unobserved periods.
+
+    A batch is assigned to the minute of the poll. A repeated window without
+    new frames is distinct from a break in the timestamp sequence.
+    """
+    counts = []
+    bins = {}
+    streak = longest = 0
+    breaks = 0
+    for row in rows:
+        minute = int(row["elapsed_s"] // 60)
+        frames = row["intervals_ms"]
+        bucket = bins.setdefault(minute, [])
+        bucket.extend(frames)
+        counts.extend(frames)
+        if row["window_breaks"] != breaks:
+            streak = 0
+            breaks = row["window_breaks"]
+        for interval in frames:
+            if interval > 33.34:
+                streak += 1
+                longest = max(longest, streak)
+            else:
+                streak = 0
+    return dict(observed_only=metrics(counts),
+                longest_run_over_33_34_ms=longest if counts else None,
+                minutes=[dict(start_s=60 * key, observed_only=metrics(frames))
+                         for key, frames in bins.items()])
 
 
 def number(pattern, data):
@@ -118,7 +157,7 @@ def main():
                 model=shell("getprop", "ro.product.model"),
                 android=shell("getprop", "ro.build.version.release"),
                 requested_s=opt.seconds, profile_as_reported=opt.profile)
-    state, samples = Windows(), []
+    state, rows = Windows(), []
     opt.out.parent.mkdir(parents=True, exist_ok=True)
     with opt.out.open("x", encoding="utf-8") as out:
         def save(row):
@@ -136,7 +175,6 @@ def main():
             batch = timestamps(shell("dumpsys", "SurfaceFlinger", "--latency", layer,
                                      optional=True)) if layer else []
             delta = state.append(layer, batch)
-            samples.extend(delta)
             row = dict(elapsed_s=elapsed, intervals_ms=delta, window_breaks=state.breaks)
             if not batch:
                 layer = None
@@ -145,10 +183,11 @@ def main():
                                     shell("dumpsys", "battery", optional=True),
                                     shell("dumpsys", "thermalservice", optional=True)))
                 monitor_at = elapsed + 15
+            rows.append(row)
             save(row)
             time.sleep(max(0., .9 - (time.monotonic()-now)))
         result = dict(elapsed_s=time.monotonic()-started, window_breaks=state.breaks,
-                      observed_only=metrics(samples))
+                      **presentation(rows))
         save(result)
         print(json.dumps(result))
 

@@ -1,0 +1,7 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+
+No active ROMA process. Check adb devices and start ROMA on the selected phone.
+Collection exit status 1
+No readings file created
