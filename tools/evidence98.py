@@ -4,11 +4,11 @@ from pathlib import Path
 import re
 import sys
 
-from evidence95 import require, verify
+from evidence95 import digest, require, verify
 from mesh_report import audit
 
 
-def harbour(log, sums):
+def harbour(log, sums, folder, exe_hash):
     export = log("export.log")
     for marker in ("ROMA 0.9.8 verified", "name='org.gameastra.roma' versionCode='17' versionName='0.9.8'",
                    "native-code: 'arm64-v8a'", "v2 scheme (APK Signature Scheme v2): true",
@@ -45,6 +45,18 @@ def harbour(log, sums):
         require(tuple(row[k] for k in ("max_primitives", "max_draws", "max_objects")) == expected,
                 "port peaks")
     print("Portus Iulius and old waterfront, same start, Low, four 60-frame camera turns OK")
+    game = log("port-wine.log")
+    require(exe_hash in game and sums["ROMA-Windows-x64.zip"] in game, "Windows game")
+    entries = dict(row.split()[::-1] for row in log("wine.sha256").splitlines())
+    for name, ids in (("history", "[0]"), ("alternative", "[1, 2]")):
+        line = f"PORT EXE {name} readings={ids} tracking=vigilia denarii=39"
+        require(any(s.startswith(line) and s.endswith(" ok=true") for s in game.splitlines()),
+                "wine reload " + name)
+        for index in (0, 2, 3):
+            key = f"roma_{name}_{index}"
+            with (folder / "wine" / key).open("rb") as f:
+                require(digest(f) == entries[key] and key + ": OK" in game, key)
+    print("Both chronicles, six Windows save files, pre-upgrade and new slots OK")
     cold = log("menu.log")
     move = log("sound-upgrade.log")
     controls = log("lead.log")

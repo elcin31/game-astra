@@ -1,0 +1,17 @@
+48cd390bbdfea7ff7b4beccc1575afc3a6d4dcaefd7e79c9a848c7c3753c89e9  dist/ROMA-Windows-x64.zip
+ad3fba92bb4875f088942d1304d8102c7e3440a2ebfeae83367cc6e435e56bdd  -
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING seed 0.9.7 hist step=1 coins=39 saved=[0] old=[0]
+SOUNDING seed 0.9.7 alt step=1 coins=39 saved=[1, 2] old=[1, 2]
+SOUNDING 12 FAILED 0
+roma_alternative_3: OK
+roma_history_3: OK
+roma_alternative_2: OK
+roma_history_2: OK
+roma_alternative_0: OK
+roma_history_0: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PORT EXE history readings=[0] tracking=vigilia denarii=39 manual_move_m=0.62666666507721 ok=true
+PORT EXE alternative readings=[1, 2] tracking=vigilia denarii=39 manual_move_m=1.20266723632812 ok=true

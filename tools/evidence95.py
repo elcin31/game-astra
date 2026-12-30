@@ -60,7 +60,7 @@ def verify(dist, folder, version="0.9.5"):
         handoffs(log, sums, version)
         if version == "0.9.8":
             from evidence98 import harbour
-            harbour(log, sums)
+            harbour(log, sums, folder, exe_hash)
     elif newer:
         from evidence96 import receipts
         receipts(log, exe_hash)
