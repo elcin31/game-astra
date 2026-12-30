@@ -28,6 +28,7 @@ var ready_weight := 0.
 var flinch := 0.
 var stride := Vector3.FORWARD
 var handover := 0.
+var plant_yaw := [0., 0.]
 var footprint := [Vector3.INF, Vector3.INF]
 var thigh_length := 0.
 var shin_length := 0.
@@ -200,8 +201,8 @@ func gait(unit, dt: float, dist: float):
 # strides. On takeoff blend back into the authored swing over a short arc.
 func plant_feet(unit):
 	if (
-		pace < .73
-		or absf(turn) > .5
+		pace < .36
+		or absf(turn) > .94
 		or absf(lean) > .44
 		or unit.horse
 		or crouch > .01
@@ -209,7 +210,7 @@ func plant_feet(unit):
 		or unit.evade > 0.
 		or unit.action_time > 0.
 		or unit.activity == "take"
-		or not is_zero_approx(rig.position.y)
+		or absf(rig.position.y) > .089
 	):
 		footprint[0] = Vector3.INF
 		footprint[1] = Vector3.INF
@@ -233,8 +234,13 @@ func plant_feet(unit):
 		var anchor: Vector3 = footprint[i]
 		if not anchor.is_finite() or offset.distance_squared_to(anchor) > .08:
 			anchor = offset
-			anchor.y = rig.global_position.y + .085 * rig.scale.y
 			footprint[i] = anchor
+			# Put the foot partway into a curve at touchdown. Hold the
+			# orientation of the sole, not just its ankle, during support.
+			plant_yaw[i] = unit.rotation.y + turn * lerpf(.55, .28, maxf(0., pace - 1.))
+		# Only horizontal contact is locked. The bridge has a raised deck
+		# and the visual root already supplies its continuous elevation.
+		anchor.y = rig.global_position.y + .085 * rig.scale.y
 		var local := hips.to_local(anchor) - leg.position
 		var distance := clampf(local.length(), .3, thigh_length + shin_length - .0003)
 		var lateral := atan2(local.x, -local.y)
@@ -263,8 +269,13 @@ func plant_feet(unit):
 			Basis(Vector3.BACK, lateral) * Basis(Vector3.RIGHT, pitch + opening - thigh_pitch)
 		)
 		var calf := Basis(Vector3.RIGHT, -fold + thigh_pitch - shin_pitch)
-		var sole := (hips.basis * thigh * calf).transposed()
-		var weight := (1. - smoothstep(support, support + .08, t)) * smoothstep(.73, .95, pace)
+		var yaw_error = wrapf(plant_yaw[i] - unit.rotation.y, -PI, PI)
+		var heading := Basis(Vector3.UP, clampf(yaw_error, -.54, .54))
+		var sole := (hips.basis * thigh * calf).transposed() * heading
+		# Use the foot contact on curved walks too. A sharp combat pivot
+		# releases it progressively rather than snapping to the raw clip.
+		var weight := (1. - smoothstep(support, support + .08, t)) * smoothstep(.36, .66, pace)
+		weight *= 1. - smoothstep(.68, .94, absf(turn))
 		leg.basis = leg.basis.slerp(thigh, weight)
 		knee.basis = knee.basis.slerp(calf, weight)
 		foot.basis = foot.basis.slerp(sole, weight)
@@ -280,8 +291,8 @@ func animate(unit, dt: float, dist: float):
 		var side := 1 if unit.slot % 2 else -1
 		hips.rotation = Vector3(a * (1.55 if unit.slot % 3 else -1.5), 0, a * .17 * side)
 		hips.position = Vector3(side * .07 * a, lerpf(1, .17, a), .46 * a * signf(hips.rotation.x))
-		unit.skeleton.sync()
 		body.rotation = body.rotation.lerp(Vector3.ZERO, k)
+		unit.skeleton.sync()
 		return
 	gait(unit, dt, dist)
 	if unit.slot == 0:

@@ -57,8 +57,8 @@ func bake(source: Array, rest: Array[Transform3D]) -> ArrayMesh:
 		var peer := -1
 		var pivot := Vector3.ZERO
 		var label := String(get_bone_name(i)).left(-1)
-		# Only blend the elbow and knee rings. Sword grip, wrist guards,
-		# boots, armour and carried items must retain a rigid transform.
+		# Blend the shoulder cap, elbow and knee rings. Sword grip, wrist
+		# guards, boots, armour and carried items retain a rigid transform.
 		if label in ["Shin", "Hand"]:
 			peer = get_bone_parent(i)
 			pivot = rest[i].origin
@@ -67,10 +67,19 @@ func bake(source: Array, rest: Array[Transform3D]) -> ArrayMesh:
 			pivot = rest[peer].origin
 		var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var knee := label in ["Thigh", "Shin"]
+		var shoulder := get_bone_parent(i) if label == "Arm" else -1
 		for n in range(count):
 			var j := start + n * 4
 			bones[j] = i
 			weights[j] = 1.
+			# The sleeve's top ring rests below the fixed pauldron. It must
+			# follow the torso when the weapon arm rotates under the plate.
+			if shoulder >= 0 and verts[n].y > -.115:
+				var sleeve := .72 * smoothstep(-.115, -.012, verts[n].y)
+				bones[j + 1] = shoulder
+				weights[j + 1] = sleeve
+				weights[j] -= sleeve
+				continue
 			if peer < 0:
 				continue
 			var radius := (rest[i] * verts[n]).distance_to(pivot)
