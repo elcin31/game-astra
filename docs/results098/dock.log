@@ -1,0 +1,17 @@
+1732b66c3a1e5d813e9d12cffd7d03286e902da67f19e15bc0e915e2f33d7f9d  /dev/shm/release98/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _get_gl_image_and_format (drivers/gles3/storage/texture_storage.cpp:987)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _get_gl_image_and_format (drivers/gles3/storage/texture_storage.cpp:987)
+PICTURE oven (1280, 720) (-4.395466, 1.61, -8.925453)
+PICTURE watch (1280, 720) (-0.630134, 1.61, -11.5937)
+HULK 40 (17.0, -1.97, -9.6)
+PICTURE flight (1280, 720) (7.7, 5.6, 0.84)
+HULK 246 (13.88023, -1.97, -9.6)
+PICTURE alongside (1280, 720) (7.7, 5.6, 0.84)
+DOCK 7 FAILED 0

@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 15 FPS...
+WARNING: Current available space on disk is low (1.23 GiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+LEAD hist 0 depth=1.33199998855591 saved=[0]
+LEAD hist 1 depth=2.21999976158142 saved=[0, 1]
+LEAD hist 2 depth=3.10799977302551 saved=[0, 1, 2]
+PILOTS 24 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /dev/shm/record.kpgfLR/pilots.avi
+652 frames at 15 FPS (movie length: 00:00:43:07), recorded in 00:09:21 (7% of real-time speed).
+CPU render time: 355.04 seconds (average: 544.55 ms/frame)
+GPU render time: 377.03 seconds (average: 578.27 ms/frame)
+Encoding time: 85.92 seconds (average: 131.79 ms/frame)
+--------------------------------------------------------------------------------
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 15 FPS...
+WARNING: Current available space on disk is low (1.16 GiB). MovieWriter will fail during movie recording if the disk runs out of available space.
+     at: begin (servers/movie_writer/movie_writer.cpp:117)
+TARGET hist (13.6, -1.97, -9.6)
+TOW 286 FAILED 0
+--------------------------------------------------------------------------------
+Done recording movie at path: /dev/shm/record.kpgfLR/tow.avi
+150 frames at 15 FPS (movie length: 00:00:10:00), recorded in 00:02:30 (6% of real-time speed).
+CPU render time: 82.37 seconds (average: 549.11 ms/frame)
+GPU render time: 86.74 seconds (average: 578.27 ms/frame)
+Encoding time: 20.45 seconds (average: 136.32 ms/frame)
+--------------------------------------------------------------------------------
+codec_name=h264
+width=1280
+height=720
+duration=53.466667
+nb_frames=802
+codec_name=aac
+duration=53.466000
+nb_frames=2508

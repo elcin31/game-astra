@@ -1,0 +1,112 @@
+{
+  "portus": {
+    "bytes": 1856920,
+    "meshes": 1,
+    "vertices": 52760,
+    "triangles": 27926,
+    "degenerate": 0,
+    "local_height_m": 47.6554,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "b0e92e40fd17617ddb6fa442b80be08993e9c4a81943f5c958284f21463c62cb"
+  },
+  "sounding": {
+    "bytes": 70488,
+    "meshes": 5,
+    "vertices": 1874,
+    "triangles": 1060,
+    "degenerate": 0,
+    "local_height_m": 3.2718,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "d8f47b251dd60cd66a577e59fdee300e7bd3b427bf94db2c9eb497feaaea665f"
+  },
+  "harpax": {
+    "bytes": 109648,
+    "meshes": 3,
+    "vertices": 3036,
+    "triangles": 1652,
+    "degenerate": 0,
+    "local_height_m": 2.0268,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "b8e9f55c43550797662f739785b5070593eba908795934cf00b441f47ad7c81d"
+  },
+  "regalia/caesar": {
+    "bytes": 272008,
+    "meshes": 1,
+    "vertices": 6389,
+    "triangles": 11086,
+    "degenerate": 0,
+    "local_height_m": 1.7859,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "551c2c66f0f865f7a00897008327b6455814fa0311edbf398c954031d1c05c0c"
+  },
+  "regalia/octavian": {
+    "bytes": 250748,
+    "meshes": 1,
+    "vertices": 5851,
+    "triangles": 10411,
+    "degenerate": 0,
+    "local_height_m": 1.6894,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "06f534354ead0ec23edf966ec072b15ff3d576ba04fd3b0a7f34b8f6c98ac968"
+  },
+  "regalia/augustus": {
+    "bytes": 260920,
+    "meshes": 1,
+    "vertices": 6092,
+    "triangles": 10821,
+    "degenerate": 0,
+    "local_height_m": 1.689,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "448e67fe2a61745c88d864cac94da6044cc24f9c5e8b33f3c4d2b4cf068c6fd1"
+  },
+  "regalia/antony": {
+    "bytes": 294428,
+    "meshes": 1,
+    "vertices": 6911,
+    "triangles": 12039,
+    "degenerate": 0,
+    "local_height_m": 1.8369,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "dffe44fa4ede2d3da0a8f6979f448475b883b11b09b744b336bf3e9032cb4a15"
+  },
+  "regalia/agrippa": {
+    "bytes": 279360,
+    "meshes": 1,
+    "vertices": 6564,
+    "triangles": 11378,
+    "degenerate": 0,
+    "local_height_m": 1.7444,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "55f3caea0cf1479bb3b65644eb715b8906640659b4a12fe5389e09be18d8b516"
+  },
+  "regalia/pompey": {
+    "bytes": 286516,
+    "meshes": 1,
+    "vertices": 6734,
+    "triangles": 11664,
+    "degenerate": 0,
+    "local_height_m": 1.7306,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "e94aae660e7022a4a69c551bb250209a155e64cc5513bcc0f286595bb17f36ff"
+  },
+  "regalia/cleopatra": {
+    "bytes": 268548,
+    "meshes": 1,
+    "vertices": 6283,
+    "triangles": 11074,
+    "degenerate": 0,
+    "local_height_m": 1.662,
+    "skins": 0,
+    "animations": 0,
+    "sha256": "3dd6b0b57b877f04ecb83113af2b5ce973336ff90396b529f3b48b1d403c5705"
+  }
+}

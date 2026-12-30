@@ -1,0 +1,44 @@
+ROMA.apk
+5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d  last
+1732b66c3a1e5d813e9d12cffd7d03286e902da67f19e15bc0e915e2f33d7f9d  /dev/shm/release98/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING seed 0.9.7 hist step=1 coins=39 saved=[0] old=[0]
+SOUNDING seed 0.9.7 alt step=1 coins=39 saved=[1, 2] old=[1, 2]
+SOUNDING 12 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING accept 0.9.8 hist step=2 coins=41 saved=[0, 1, 2] old=[0]
+SOUNDING accept 0.9.8 alt step=2 coins=41 saved=[1, 2, 0] old=[1, 2]
+SOUNDING 23 FAILED 0
+/dev/shm/sounding.93Cidp/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.93Cidp/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING resume 0.9.8 hist step=2 coins=41 saved=[0, 1, 2] old=[0]
+SOUNDING resume 0.9.8 alt step=2 coins=41 saved=[1, 2, 0] old=[1, 2]
+SOUNDING 20 FAILED 0
+/dev/shm/sounding.93Cidp/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.93Cidp/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+ROMA-Windows-x64.zip
+fe422af94e054683b5163880f6e289a3a6f544f639b8e197537251ee6603687a  last
+48cd390bbdfea7ff7b4beccc1575afc3a6d4dcaefd7e79c9a848c7c3753c89e9  /dev/shm/release98/ROMA-Windows-x64.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING seed 0.9.7 hist step=1 coins=39 saved=[0] old=[0]
+SOUNDING seed 0.9.7 alt step=1 coins=39 saved=[1, 2] old=[1, 2]
+SOUNDING 12 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING accept 0.9.8 hist step=2 coins=41 saved=[0, 1, 2] old=[0]
+SOUNDING accept 0.9.8 alt step=2 coins=41 saved=[1, 2, 0] old=[1, 2]
+SOUNDING 23 FAILED 0
+/dev/shm/sounding.93Cidp/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.93Cidp/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING resume 0.9.8 hist step=2 coins=41 saved=[0, 1, 2] old=[0]
+SOUNDING resume 0.9.8 alt step=2 coins=41 saved=[1, 2, 0] old=[1, 2]
+SOUNDING 20 FAILED 0
+/dev/shm/sounding.93Cidp/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.93Cidp/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK

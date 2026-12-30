@@ -1,0 +1,10 @@
+codec_name=h264
+width=1280
+height=720
+duration=53.466667
+nb_frames=802
+codec_name=aac
+duration=53.466000
+nb_frames=2508
+Decoded all video and audio streams without ffmpeg errors
+ab74982dbaffac966b8b83e2bc93697738100d2742f2a4dafed55539d3312c3f  dist/ROMA-0.9.8.mp4

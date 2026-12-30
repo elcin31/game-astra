@@ -26,7 +26,7 @@ def digest(stream):
 
 
 def verify(dist, folder, version="0.9.5"):
-    newer = version in ("0.9.6", "0.9.7")
+    newer = version in ("0.9.6", "0.9.7", "0.9.8")
     require(newer or version == "0.9.5", "Unknown release")
     def log(name):
         text = (folder / name).read_text()
@@ -55,9 +55,12 @@ def verify(dist, folder, version="0.9.5"):
     require(repeats.count("COMMANDER CHECKS 146 FAILED 0") == 8, "eight restarts")
     require(log("mixer.log").count("MIXER 20655 FAILED 0") == 2, "mixer")
     require(log("interruptions.log").count("harbour 42 OK true") == 40, "interruptions")
-    if version == "0.9.7":
+    if version in ("0.9.7", "0.9.8"):
         from evidence97 import handoffs
-        handoffs(log, sums)
+        handoffs(log, sums, version)
+        if version == "0.9.8":
+            from evidence98 import harbour
+            harbour(log, sums)
     elif newer:
         from evidence96 import receipts
         receipts(log, exe_hash)
@@ -69,8 +72,10 @@ def verify(dist, folder, version="0.9.5"):
             sums["ROMA.apk"] in identity, "APK identity")
     upgrades = log("apk-upgrade.log").split("Android resources ")[1:]
     predecessors = ["0.2.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4"] + (["0.9.5"] if newer else [])
-    if version == "0.9.7":
+    if version in ("0.9.7", "0.9.8"):
         predecessors.append("0.9.6")
+    if version == "0.9.8":
+        predecessors.append("0.9.7")
     require(len(upgrades) == len(predecessors), "old builds")
     for block, previous in zip(upgrades, predecessors):
         require(block.startswith("v" + previous + " -> current") and
@@ -82,13 +87,15 @@ def verify(dist, folder, version="0.9.5"):
             if newer else ("FILM 21 FAILED 0", "nb_frames=578"))
     if version == "0.9.7":
         film = ("PANIS ", "codec_name=h264", "codec_name=aac")
+    if version == "0.9.8":
+        film = ("PILOTS 24 FAILED 0", "TOW ", "codec_name=h264", "codec_name=aac")
     for result in (*film, "width=1280", "height=720"):
         require(result in log("film.log"), result)
     require("GALLERY FAILED 0" in log("gallery.log") and
             "COMPARISON FAILED 0" in log("layouts.log"), "captures")
     # Both suites enumerate the staged scenes. Chapter VI adds one four-shot hearing.
-    tableaux = "TABLEAUX 705" if version == "0.9.7" else "TABLEAUX 677"
-    screen = "SCREEN 8130" if version == "0.9.7" else "SCREEN 7812"
+    tableaux = {"0.9.7": "TABLEAUX 705", "0.9.8": "TABLEAUX 711"}.get(version, "TABLEAUX 677")
+    screen = {"0.9.7": "SCREEN 8130", "0.9.8": "SCREEN 8220"}.get(version, "SCREEN 7812")
     for test in ("EXCHANGE 5985", "CONTACTS 193", "RECEIPTS 40", "HELM 10", "COMBAT 47",
                  "FIELD 931", tableaux, "MANDATES 42"):
         require(log("packed.log").count(test + " FAILED 0") == 2, test)
@@ -112,9 +119,9 @@ def verify(dist, folder, version="0.9.5"):
     require(actual == json.loads(log("soak.json")) and actual[-1]["version"] == version,
             "soak summary")
     require(exe_hash in log("soak-check.log"), "soak executable")
-    if version == "0.9.7":
+    if version in ("0.9.7", "0.9.8"):
         from evidence97 import rendering
-        rendering(folder, log, sums["ROMA.apk"])
+        rendering(folder, log, sums["ROMA.apk"], version)
         return
     if newer:
         from evidence96 import rendering
