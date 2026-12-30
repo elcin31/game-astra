@@ -20,6 +20,7 @@ var timer := 0.
 var last_warning := 0.
 var markers: Array = []
 var wheel: Node3D
+var grapnel
 
 
 static func valid(a) -> bool:
@@ -89,6 +90,10 @@ func objective(a) -> Vector3:
 
 
 func setup(m, a):
+	if a.state.place == "harpax":
+		if not grapnel:
+			grapnel = preload("res://game/grapnel.gd").new()
+		grapnel.setup(m, a)
 	if is_instance_valid(group):
 		group.queue_free()
 	if is_instance_valid(held):
@@ -235,7 +240,7 @@ func interact(m, a):
 			return
 	elif m.hero.position.distance_to(objective(a)) > 2.25:
 		return
-	total = Relief.duration(s)
+	total = 4.65 if grapnel and action == "turn" else Relief.duration(s)
 	working = total
 	m.hero.face(objective(a) - m.hero.position, .32)
 	m.hero.gesture_for("wind" if action == "turn" else "kneel", total)
@@ -262,10 +267,16 @@ func tick(m, a, dt: float):
 	if h.position.distance_to(objective(a)) > 2.5 or h.evade > 0 or h.stun > 0:
 		working = 0.
 		h.gesture_for("", 0.)
+		if wheel and grapnel:
+			grapnel.pose(m, 0.)
+			wheel.rotation.z = 0.
+			wheel.position = objective(a)
 		return false
 	working = maxf(0., working - dt)
 	if wheel:
 		var pivot = Vector3.UP * .73
+		if grapnel:
+			grapnel.pose(m, 1. - working / total)
 		wheel.rotation.z = TAU * (1 - working / total)
 		wheel.position = objective(a) + pivot - wheel.basis * pivot
 	if action in ["stake", "dig"]:
