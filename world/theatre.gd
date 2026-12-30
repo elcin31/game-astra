@@ -37,7 +37,11 @@ static func build(w, zone: String):
 		w.water.append(sea)
 		water.material_override = sea
 		w.zone.add_child(water)
-		for z in [] if zone == "philippi" else ([3] if zone == "portus" else [3, -18]):
+		for z in (
+			[]
+			if zone == "philippi"
+			else ([3] if zone == "portus" else ([] if zone == "cydnus" else [3, -18]))
+		):
 			var ship = preload("res://art/navis.glb").instantiate()
 			ship.position = Vector3(21, water.position.y, z)
 			if zone == "portus":

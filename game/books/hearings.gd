@@ -1,6 +1,25 @@
 extends RefCounted
 # Fictional witnesses react to reconstructed proclamations. No verbatim quotations.
 const SCENES = {
+	"tarsus":
+	[
+		[
+			"Глашатай. Царица Египта на Кидне! Судьи, оставьте проход к пристани.",
+			"Herald. The queen of Egypt is on the Cydnus! Magistrates, clear a path to the quay."
+		],
+		[
+			"Гребец. Господин, я нёс этот мешок от трапа. Сборщик у ворот вернул его с новой печатью.",
+			"Rower. Sir, I carried that purse from the gangway. The collector at the gate gave it back with a new seal."
+		],
+		[
+			"Счетовод. В реестре шесть фунтов. Если мы не сойдёмся в весе, недостачу запишут на капитана.",
+			"Reckoner. Six pounds in the manifest. Any shortage will be charged to our captain."
+		],
+		[
+			"Посол. Царица ждёт вашего ответа. Весы у воды. Можете проверить серебро до переговоров.",
+			"Envoy. The queen awaits your answer. The balance is by the river. Weigh the silver before the talks if you wish."
+		]
+	],
 	"perusia":
 	[
 		[

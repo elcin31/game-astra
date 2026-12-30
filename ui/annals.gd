@@ -30,8 +30,8 @@ static func show(g, id: String):
 			ui.label(a.task[5 + lang])
 			ui.button("record", "Note the evidence" if en else "Записать улику")
 		"debate":
-			var vote = Book.vote(a.task[4])
-			Council.portrait(ui, a.place[3])
+			var vote = a.proposal()
+			Council.portrait(ui, "cleopatra" if state.place == "tarsus" else a.place[3])
 			ui.label(vote[lang], 20)
 			ui.label(
 				(

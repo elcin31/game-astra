@@ -31,6 +31,8 @@ static func valid(a: Dictionary) -> bool:
 	var place = scene(a.place)
 	if not place or a.step >= place[8].size():
 		return false
+	if not preload("res://game/cydnus.gd").valid(a):
+		return false
 	if not preload("res://game/registry.gd").valid(a):
 		return false
 	if not preload("res://game/mandate.gd").valid(a, place[8]):

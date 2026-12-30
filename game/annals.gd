@@ -1,5 +1,6 @@
 extends RefCounted
 const Relief = preload("res://game/relief.gd")
+var river = preload("res://game/cydnus.gd").new()
 var registry = preload("res://game/registry.gd").new()
 var mandate = preload("res://game/mandate.gd").new()
 var work = preload("res://game/fieldwork.gd").new()
@@ -38,6 +39,7 @@ static func travel(m, id: String):
 	s.saga.erase("rally")
 	s.saga.erase("posts")
 	s.saga.erase("soundings")
+	s.saga.erase("weights")
 	s.saga.erase("field")
 	s.saga.erase("mistakes")
 	s.saga.erase("signals")
@@ -135,6 +137,8 @@ func populate(m, data: Dictionary):
 		m.ai.command(data.order, data.anchor)
 		for u in m.roster:
 			u.reset_physics_interpolation()
+	if state.place in ["tarsus", "surety", "signals"]:
+		river.setup(m.world, state)
 	mandate.begin(m)
 	m.Market.apply(m)
 	Company.formation(m)
@@ -219,6 +223,7 @@ func setup(m, restored := false):
 	registry.setup(m, self)
 	if (
 		not registry.offering
+		and state.place != "tarsus"
 		and not (
 			state.place == "winter" and task[0] == "take" and "perusia" in state.get("receipts", {})
 		)
@@ -243,7 +248,6 @@ func setup(m, restored := false):
 					"accounts",
 					"pact",
 					"settlement",
-					"tarsus",
 					"reserve"
 				]
 			)
@@ -378,6 +382,8 @@ func interact(m):
 
 func tick(m, dt: float, cam):
 	var hero = m.hero
+	if river.barge:
+		river.tick(dt, state)
 	var p = objective(m)
 	var d = hero.position.distance_to(p)
 	var crew = mandate.role == "agrippa" and state.get("invoked", false)
@@ -516,11 +522,16 @@ func advance(m):
 		m.transition.emit("laurels")
 
 
+func proposal() -> Array:
+	var key = task[4]
+	return river.vote(state, key, Book.vote(key))
+
+
 func choose(m, answer: int):
 	if not active or m.unsaved or answer not in [0, 1] or task[0] != "talk":
 		return
 	var key = task[4]
-	var entry = Book.vote(key)[2 + answer]
+	var entry = proposal()[2 + answer]
 	if state.fund + entry[6] < 0:
 		return
 	state.flags[key] = answer

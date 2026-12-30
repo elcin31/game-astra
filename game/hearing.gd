@@ -10,6 +10,7 @@ var previous := -1
 var dais := false
 var intimate := false
 var pier := false
+var cydnus := false
 var exhibition: Node3D
 var corner := Vector3.ZERO
 var extras_time := 0.
@@ -35,6 +36,20 @@ func stage(g, id: String):
 	pier = id in ["harbour", "names"]
 	lines = Book.SCENES[id]
 	action = BUSINESS.get(id, [])
+	cydnus = id == "tarsus"
+	var a = g.mission.arc.state
+	if cydnus and a.mode == "alt" and a.flags.get("rescue") == 0:
+		lines = lines.duplicate(true)
+		lines[0] = [
+			"Глашатай. Царица на Кидне! Её посол спрашивает, кто в Риме поручится за договор с Цезарем.",
+			"Herald. The queen is on the Cydnus! Her envoy asks who in Rome will guarantee the pact with Caesar."
+		]
+	if id == "surety" and a.get("short_weight", false):
+		lines = lines.duplicate(true)
+		lines[0] = [
+			"Писец. Не зря вы взвесили мешок. Сборщик взял фунт и вписал долг капитану. Здесь его печать.",
+			"Clerk. You were right to weigh it. The collector took a pound and charged it to the captain. See his seal?"
+		]
 	var side = g.mission.arc.state.get("receipts", {}).get("perusia", -1)
 	if id == "basin" and g.mission.arc.mandate.survey.galley.contract(g.mission.story):
 		lines = lines.duplicate(true)
@@ -199,6 +214,17 @@ func play(g, caption: Label, dt: float) -> bool:
 		cam.position = Vector3(1.21 - t * 2.16, 1.53 + 2.1 * t, -3.23 + t * 4.12)
 		gaze = gaze.lerp(corner + Vector3.UP * .86, t)
 		cam.fov = 37. + 18. * t
+	if cydnus:
+		var river = g.mission.arc.river
+		river.arrive(smoothstep(0., SPAN * 2., elapsed))
+		if beat == 0:
+			cam.position = Vector3(5.85 - t * 1.23, 3.74 - t * .91, 8.76 - t * 4.2)
+			gaze = river.barge.position + Vector3.UP * 1.82
+			cam.fov = 52. + 5. * t
+		elif beat == 3:
+			cam.position = Vector3(2.6 + t * 1.12, 2.1 - .39 * t, -2.36 - t * 1.09)
+			gaze = Vector3(6., .94 + t * .32, -4.)
+			cam.fov = 47. - 6. * t
 	cam.look_at(gaze)
 	if cut:
 		cam.reset_physics_interpolation()
@@ -206,6 +232,8 @@ func play(g, caption: Label, dt: float) -> bool:
 
 
 func restore(g):
+	if cydnus:
+		g.mission.arc.river.dock()
 	for i in range(cast.size()):
 		var u = cast[i]
 		var old = snapshot[i]

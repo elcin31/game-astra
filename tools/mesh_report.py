@@ -66,7 +66,7 @@ def inspect(path):
 
 
 def audit():
-    names = ["portus", "sounding", "harpax"] + ["regalia/" + name for name in PORTRAITS]
+    names = ["barge", "libra", "portus", "sounding", "harpax"] + ["regalia/" + name for name in PORTRAITS]
     rows = {name: inspect(ART / (name + ".glb")) for name in names}
     check(len({row["sha256"] for row in rows.values()}) == len(names), "Repeated file")
     return rows

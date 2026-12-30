@@ -137,6 +137,13 @@ static func unlocked(s, id: String) -> bool:
 
 static func left(s, id: String) -> int:
 	var supply = 6 if id in FOOD else 1
+	if (
+		town(s) == "brundisium"
+		and id == "linum"
+		and s.saga.get("short_weight", false)
+		and s.saga.flags.get("east") == 1
+	):
+		supply += 3
 	if town(s) == "brundisium" and id == "far":
 		supply = (
 			9 if s.cargo.jobs.get("bond") == 2 else (6 if s.saga.flags.get("miller") == 0 else 3)
