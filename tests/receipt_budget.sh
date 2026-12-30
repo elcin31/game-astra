@@ -26,6 +26,8 @@ if [[ ${2:-timing} == views ]]; then
     packs=(old new)
     label=VIEW
     size=960x540
+elif [[ ${2:-timing} == port ]]; then
+    label=PORT
 fi
 for pack in "${packs[@]}"; do
     export XDG_DATA_HOME="$work/data-$pack"

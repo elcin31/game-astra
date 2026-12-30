@@ -29,6 +29,22 @@ def harbour(log, sums):
     for label in ["oven", "watch", "flight", "alongside"]:
         require("PICTURE " + label + " (1280, 720)" in dock, label)
     print("Public downloads, APK certificate, original indexed meshes and four dock captures OK")
+    turns = log("port.log")
+    require("5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d" in turns
+            and sums["ROMA.apk"] in turns, "harbour APKs")
+    samples = [json.loads(line[5:]) for line in turns.splitlines() if line.startswith("PORT ")]
+    require([row["version"] for row in samples] == ["0.9.7", "0.9.8", "0.9.8", "0.9.7"],
+            "ABBA sequence")
+    for row in samples:
+        screen = row["last"]
+        require(row["episode"] == "basin" and row["start_point"] == "(0.0, 0.0, 7.0)"
+                and row["frames"] == 60 and row["renderer"] == "mobile"
+                and screen["window"] == "(640, 360)" and screen["profile"] == "Low"
+                and screen["pixels"] == "(448, 252)" and screen["actors"] == 7, "port setup")
+        expected = (87992, 78, 287) if row["version"] == "0.9.7" else (63141, 86, 295)
+        require(tuple(row[k] for k in ("max_primitives", "max_draws", "max_objects")) == expected,
+                "port peaks")
+    print("Portus Iulius and old waterfront, same start, Low, four 60-frame camera turns OK")
     cold = log("menu.log")
     move = log("sound-upgrade.log")
     controls = log("lead.log")

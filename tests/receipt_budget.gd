@@ -1,6 +1,6 @@
 extends SceneTree
-# Feed the same 0.9.5 manual save into each exported Android asset pack.
-# Sample the standing player at the counter. Only the camera yaws.
+# Feed the same manual save from docs/results096 into each exported Android asset pack.
+# Sample the standing player at the counter or the start of basin. Only the camera yaws.
 const Stats = preload("res://game/diagnostics.gd")
 
 
@@ -31,6 +31,13 @@ func run():
 		quit(3)
 		return
 	g.launch(checkpoint)
+	var port := "PORT" in OS.get_cmdline_user_args()
+	if port:
+		m.Annals.travel(m, "basin")
+		g.act("skip")
+		if m.story.saga.place != "basin" or m.arc.mandate.role != "agrippa" or g.hud.page != "play":
+			quit(5)
+			return
 	var views := "VIEW" in OS.get_cmdline_user_args()
 	var samples = PackedFloat64Array()
 	var peak = 0
@@ -83,7 +90,10 @@ func run():
 			"last": data
 		}
 	)
-	print("DESK ", JSON.stringify(out))
+	if port:
+		out["start_point"] = str(m.hero.position)
+		out["episode"] = m.story.saga.place
+	print("PORT " if port else "DESK ", JSON.stringify(out))
 	# Optional evidence after the sample window. Never time the readback or JPEG.
 	var output := OS.get_environment("ROMA_DESK")
 	if not output.is_empty():
@@ -94,7 +104,8 @@ func run():
 		m.hud(g.hud, g.cam)
 		await RenderingServer.frame_post_draw
 		var frame = root.get_texture().get_image()
-		if frame.save_jpg(output + "/turn-" + version + ".jpg", .96) != OK:
+		var prefix := "/port-" if port else "/turn-"
+		if frame.save_jpg(output + prefix + version + ".jpg", .96) != OK:
 			quit(4)
 			return
 	g.music.silence()

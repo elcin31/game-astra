@@ -1,0 +1,43 @@
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK
+5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d  previous.apk
+1732b66c3a1e5d813e9d12cffd7d03286e902da67f19e15bc0e915e2f33d7f9d  /dev/shm/release98/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+PORT {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","episode":"basin","fps":0.724760837982976,"frames":60,"last":{"actors":7,"draws":77,"level":"Low","lights":1,"memory_mb":65.828165,"objects":286,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.348845200291216,"max_draws":78,"max_ms":2866.601,"max_objects":287,"max_primitives":87992,"p95_ms":2118.114,"p99_ms":2866.601,"renderer":"mobile","start_point":"(0.0, 0.0, 7.0)","version":"0.9.7"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+PORT {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","episode":"basin","fps":0.711299905912805,"frames":60,"last":{"actors":7,"draws":80,"level":"Low","lights":1,"memory_mb":66.550533,"objects":289,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.389233944780937,"max_draws":86,"max_ms":2569.149,"max_objects":295,"max_primitives":63141,"p95_ms":2149.812,"p99_ms":2569.149,"renderer":"mobile","start_point":"(0.0, 0.0, 7.0)","version":"0.9.8"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+PORT {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","episode":"basin","fps":0.863806470034273,"frames":60,"last":{"actors":7,"draws":80,"level":"Low","lights":1,"memory_mb":66.550445,"objects":289,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.531320267105325,"max_draws":86,"max_ms":1882.104,"max_objects":295,"max_primitives":63141,"p95_ms":1614.729,"p99_ms":1882.104,"renderer":"mobile","start_point":"(0.0, 0.0, 7.0)","version":"0.9.8"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+PORT {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","episode":"basin","fps":0.734922234387499,"frames":60,"last":{"actors":7,"draws":77,"level":"Low","lights":1,"memory_mb":65.828061,"objects":286,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.391965030447844,"max_draws":78,"max_ms":2551.248,"max_objects":287,"max_primitives":87992,"p95_ms":1864.855,"p99_ms":2551.248,"renderer":"mobile","start_point":"(0.0, 0.0, 7.0)","version":"0.9.7"}
