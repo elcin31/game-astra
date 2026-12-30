@@ -1,0 +1,44 @@
+Godot 4.7.2 Mobile, Linux software Vulkan. After the last JSON result
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+{"actors":28,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":0.174540925367115,"frames":6,"low_1":0.0570625098682478,"max_draws":51,"max_ms":17524.641,"nodes":710,"os":"Linux","p95_ms":17524.641,"p99_ms":17524.641,"rendered_max":51,"renderer":"mobile","rounds":0,"scene":"res://tests/night.tscn","seconds":34.375892,"setup_ms":4383,"static_peak_MB":56.38803,"version":"0.9.8"}
+    PID     TID ELAPSED     TIME %CPU S WCHAN                  COMMAND
+  90339   90339     183 00:00:02  1.1 S futex_wait             godot
+  90339   90343     182 00:00:00  0.0 S futex_wait             godot
+  90339   90344     182 00:00:03  1.6 S futex_wait             WorkerThread 0
+  90339   90345     182 00:00:01  0.8 S futex_wait             WorkerThread 1
+  90339   90346     182 00:00:05  2.8 S futex_wait             WorkerThread 2
+  90339   90355     181 00:00:00  0.4 S futex_wait             godot
+  90339   90356     181 00:00:02  1.3 S futex_wait             llvmpipe-0
+  90339   90357     181 00:00:02  1.2 S futex_wait             llvmpipe-1
+  90339   90358     181 00:00:01  0.9 S futex_wait             godot
+  90339   90359     181 00:00:01  0.8 S futex_wait             godot
+  90339   90360     181 00:00:00  0.0 S futex_wait             godot:disk$0
+  90339   90361     181 00:00:03  1.7 S do_select              godot
+  90339   90363     181 00:00:00  0.1 S hrtimer_nanosleep      godot
+  90339   90364     181 00:00:00  0.5 S -                      godot
+  90339   90370     179 00:00:00  0.0 S hrtimer_nanosleep      godot
+  90339   90371     179 00:00:00  0.0 S futex_wait             WSI swapchain q
+  90339   90372     179 00:00:00  0.0 S futex_wait             WSI swapchain e
+  90339   90402     178 00:00:00  0.0 S futex_wait             godot
+    PID     TID ELAPSED     TIME %CPU S WCHAN                  COMMAND
+  90339   90339     189 00:00:02  1.1 S futex_wait             godot
+  90339   90343     188 00:00:00  0.0 S futex_wait             godot
+  90339   90344     188 00:00:03  1.6 S futex_wait             WorkerThread 0
+  90339   90345     188 00:00:01  0.8 S futex_wait             WorkerThread 1
+  90339   90346     188 00:00:05  2.7 S futex_wait             WorkerThread 2
+  90339   90355     187 00:00:00  0.4 S futex_wait             godot
+  90339   90356     187 00:00:02  1.3 S futex_wait             llvmpipe-0
+  90339   90357     187 00:00:02  1.2 S futex_wait             llvmpipe-1
+  90339   90358     187 00:00:01  0.9 S futex_wait             godot
+  90339   90359     187 00:00:01  0.8 S futex_wait             godot
+  90339   90360     187 00:00:00  0.0 S futex_wait             godot:disk$0
+  90339   90361     187 00:00:03  1.7 S do_select              godot
+  90339   90363     187 00:00:00  0.1 S hrtimer_nanosleep      godot
+  90339   90364     187 00:00:00  0.5 S hrtimer_nanosleep      godot
+  90339   90370     185 00:00:00  0.0 S hrtimer_nanosleep      godot
+  90339   90371     185 00:00:00  0.0 S futex_wait             WSI swapchain q
+  90339   90372     185 00:00:00  0.0 S futex_wait             WSI swapchain e
+  90339   90402     184 00:00:00  0.0 S futex_wait             godot
+Stopped the night test only with SIGTERM after sampling the threads.

@@ -1,0 +1,56 @@
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK
+5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d  previous.apk
+1732b66c3a1e5d813e9d12cffd7d03286e902da67f19e15bc0e915e2f33d7f9d  /dev/shm/release98/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.486649473286703,"frames":60,"last":{"actors":7,"draws":62,"level":"Low","lights":1,"memory_mb":64.975095,"objects":247,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.342113212788602,"max_draws":70,"max_ms":2923.009,"max_objects":273,"max_primitives":57022,"p95_ms":2608.066,"p99_ms":2923.009,"renderer":"mobile","version":"0.9.7"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.630575880359073,"frames":60,"last":{"actors":7,"draws":63,"level":"Low","lights":1,"memory_mb":65.114587,"objects":251,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.477576813454676,"max_draws":72,"max_ms":2093.904,"max_objects":281,"max_primitives":57030,"p95_ms":1895.08,"p99_ms":2093.904,"renderer":"mobile","version":"0.9.8"}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.69760006741607,"frames":60,"last":{"actors":7,"draws":63,"level":"Low","lights":1,"memory_mb":65.114531,"objects":251,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.500306187386681,"max_draws":72,"max_ms":1998.776,"max_objects":281,"max_primitives":57030,"p95_ms":1912.796,"p99_ms":1998.776,"renderer":"mobile","version":"0.9.8"}
+
+--- Continued in a fresh process after workspace restart ---
+roma_alternative_0: OK
+roma_alternative_0.bak: OK
+roma_alternative_104: OK
+roma_alternative_2: OK
+roma_alternative_3: OK
+roma_history_0: OK
+roma_history_0.bak: OK
+roma_history_104: OK
+roma_history_3: OK
+5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d  previous.apk
+1732b66c3a1e5d813e9d12cffd7d03286e902da67f19e15bc0e915e2f33d7f9d  /dev/shm/release98/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+DESK {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":0.659500069928991,"frames":60,"last":{"actors":7,"draws":62,"level":"Low","lights":1,"memory_mb":64.974935,"objects":247,"particles":0,"pixels":"(448, 252)","profile":"Low","scale":0.699999988079071,"window":"(640, 360)"},"low_1":0.371439566039726,"max_draws":70,"max_ms":2692.228,"max_objects":273,"max_primitives":57022,"p95_ms":1981.495,"p99_ms":2692.228,"renderer":"mobile","version":"0.9.7"}
