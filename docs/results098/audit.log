@@ -1,0 +1,21 @@
+rations max sampled gap in metres 1.96966062e-06
+registry max sampled gap in metres 1.98045336e-06
+Bread handoffs, clerks, controls and saved 0.9.6 baskets OK
+Public downloads, APK certificate, original indexed meshes and four dock captures OK
+Portus Iulius and old waterfront, same start, Low, four 60-frame camera turns OK
+Both chronicles, six Windows save files, pre-upgrade and new slots OK
+Station identity, 12 cold resumes, two stock outcomes, touch input and independent poses OK
+At round boundary nodes min 143 max 143
+At round boundary objects min 2439 max 2439
+At round boundary resources min 756 max 756
+At round boundary orphans min 0 max 0
+At round boundary buffer_bytes min 24827272 max 24827272
+Eight published Android builds, prior APK hashes and preserved save checksums OK
+Release hashes, old APKs, gameplay, interruption, mixer and UI logs OK
+ROMA.exe ad3fba92bb4875f088942d1304d8102c7e3440a2ebfeae83367cc6e435e56bdd
+Routes 20 distinct 17 episodes 57 steps 2237
+0.9.8 30 samples, 1800.067s, 2673 frames, 17 rounds
+RSS 434 samples, peak 502.28 MiB, first and last two minute medians 481.32 / 455.28 MiB
+Primitives [57022, 57030, 57030, 57022]
+Draw calls [70, 72, 72, 70]
+Software measurements only. No Android device is certified by this audit.

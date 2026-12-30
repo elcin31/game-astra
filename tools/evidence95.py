@@ -78,11 +78,21 @@ def verify(dist, folder, version="0.9.5"):
         predecessors.append("0.9.7")
     require(len(upgrades) == len(predecessors), "old builds")
     for block, previous in zip(upgrades, predecessors):
+        if version == "0.9.8":
+            # Between complete releases only. Keep the final hash and all errors mandatory.
+            marker = "\n--- Continued in a fresh process after workspace restart ---"
+            if previous != predecessors[-1]:
+                block = block.rstrip().removesuffix(marker)
+            original = re.search(r"^v" + re.escape(previous) + r"\n([a-f0-9]{64})$", identity, re.M)
+            require(original and original[1] + "  old.apk" in block, "APK source " + previous)
+            require(": FAILED" not in block and "did NOT match" not in block, "hashes " + previous)
         require(block.startswith("v" + previous + " -> current") and
                 sums["ROMA.apk"] in block and "roma_" in block and
                 block.rstrip().endswith(": OK"), "upgrade " + previous)
         if previous != "0.2.0":
             require(re.search(r"^UPGRADE .* 614 FAILED 0$", block, re.M), "slots " + previous)
+    if version == "0.9.8":
+        print("Eight published Android builds, prior APK hashes and preserved save checksums OK")
     film = (("REGISTRY 28 FAILED 0", "COURIER 62 FAILED 0", "nb_frames=384", "duration=25.600000")
             if newer else ("FILM 21 FAILED 0", "nb_frames=578"))
     if version == "0.9.7":
