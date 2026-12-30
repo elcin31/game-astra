@@ -168,17 +168,6 @@ func mark(m, view, cam):
 		if d > 2:
 			text += "  " + str(d) + " " + view.word("meter")
 		m.pin(view, cam, pos, view.GOLD if selected == i else Color("8ed9ce"), text, selected == i)
-		# A pinned off-screen diamond should not cut the caption at the edge.
-		if not view.hints.is_empty():
-			var hint = view.hints[-1]
-			if hint[2] == text:
-				hint[0].x = clampf(hint[0].x, 92., view.size.x - 92.)
-				# Keep the entire label below the career and treasury line.
-				hint[0].y = maxf(hint[0].y, 159.)
-				if i == 1 and view.hints.size() > 1:
-					var other: Vector2 = view.hints[-2][0]
-					if absf(other.x - hint[0].x) < 182. and absf(other.y - hint[0].y) < 58.:
-						hint[0].y = other.y + (58. if other.y < view.size.y * .6 else -58.)
 
 
 func deliver(m, a):

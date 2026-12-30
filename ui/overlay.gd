@@ -21,6 +21,7 @@ var quest := ""
 var prompt := ""
 var stats := Vector2(100, 100)
 var hints := []
+var markers = preload("res://ui/waypoints.gd").new()
 var order := ""
 var sailing := false
 var status := ""
@@ -280,9 +281,16 @@ func _draw():
 	text_at(word(quest), Vector2(w * .5, 71), 24, IVORY, SERIF, true)
 	if order != "":
 		text_at(order, Vector2(42, 99), 18)
+	var buttons := controls() if options.touch else {}
+	markers.begin(self, buttons)
 	for marker in hints:
-		var p: Vector2 = marker[0]
+		var projection: Vector2 = marker[0]
 		var col: Color = marker[1]
+		var p: Vector2 = markers.place(projection, markers.width(font, marker[2]))
+		if p.distance_squared_to(projection) > 24. * 24.:
+			var dir := p.direction_to(projection)
+			draw_line(p, p + dir * 16., DARK, 4.)
+			draw_line(p, p + dir * 16., col, 2.)
 		draw_colored_polygon(
 			[p + Vector2(0, -12), p + Vector2(9, 0), p + Vector2(0, 12), p + Vector2(-9, 0)], DARK
 		)
@@ -307,7 +315,6 @@ func _draw():
 	if ttl > 0:
 		text_at(notice, Vector2(w * .5, h - 161), 21, GOLD, font, true)
 	if options.touch:
-		var buttons := controls()
 		for id in buttons:
 			icon(id, buttons[id])
 	elif ammo >= 0:
