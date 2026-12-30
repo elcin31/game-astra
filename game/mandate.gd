@@ -39,47 +39,7 @@ var rally := Vector3.ZERO
 var summoned := false
 var posts: Node3D
 var fixtures = []
-const MARKS = [Vector3(-4, 0, 1), Vector3(4, 0, -6), Vector3(-3, 0, -13)]
-const DEPTH = [3, 5, 7]
-var stakes = []
-
-
-func survey(m, a):
-	if a.state.place != "basin":
-		return
-	if stakes.is_empty():
-		for p in MARKS:
-			stakes.append(a.work.item(m.world.zone, "Groma", p, m.world, .84))
-	for j in range(3):
-		stakes[j].position.y = 0. if j in a.state.get("soundings", []) else -.85
-
-
-func nearest_mark(m) -> int:
-	var chosen = -1
-	var d = INF
-	for i in range(3):
-		if i in m.story.saga.get("soundings", []):
-			continue
-		var distance = m.hero.position.distance_squared_to(MARKS[i])
-		if distance < d:
-			d = distance
-			chosen = i
-	return chosen
-
-
-func sound(m, a):
-	var i = nearest_mark(m)
-	if i < 0 or m.hero.position.distance_to(MARKS[i]) > a.radius:
-		return
-	if not a.state.has("soundings"):
-		a.state.soundings = []
-	a.state.soundings.append(i)
-	survey(m, a)
-	m.cue.emit("board")
-	if a.state.soundings.size() == 3:
-		a.advance(m)
-	else:
-		m.checkpoint()
+var survey = preload("res://game/leadline.gd").new()
 
 
 static func valid(a, task) -> bool:
@@ -207,7 +167,8 @@ func power(m, a):
 
 
 func setup(m, a):
-	survey(m, a)
+	if a.state.place == "basin":
+		survey.setup(m, a)
 	var row = a.place[8].filter(func(t): return t[0] == "staff")
 	if not row:
 		return
@@ -289,17 +250,7 @@ func labels(m, a, view, cam):
 		else:
 			view.order = ""
 	if a.task[0] == "sound":
-		for i in range(3):
-			var measured = i in a.state.get("soundings", [])
-			var caption = str(DEPTH[i]) + (" cubits" if en else " локт.") if measured else "?"
-			m.pin(
-				view,
-				cam,
-				MARKS[i] + Vector3.UP * 2.,
-				Color("81c7bb") if measured else view.GOLD,
-				caption,
-				true
-			)
+		survey.labels(m, a, view, cam)
 	if a.task[0] != "staff":
 		return
 	for i in range(3):

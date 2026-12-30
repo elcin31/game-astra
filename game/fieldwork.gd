@@ -186,7 +186,7 @@ func setup(m, a):
 		if code == "stake" and i == index:
 			v.position.y = -1.07
 		if code == "turn":
-			item(group, "Crate", point + Vector3(0, 0, -.4), m.world)
+			item(group, "Crate", point + Vector3(0, 0, -.68), m.world)
 			if i == index:
 				wheel = v
 		if code == "flow" and index > i:

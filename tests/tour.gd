@@ -202,6 +202,11 @@ func run():
 					elif h.cooldown < .1:
 						g.act("heavy" if h.stamina > 35 else "hit")
 					move = h.position.direction_to(foe.position) if dist > 1.3 else Vector3.ZERO
+		elif a.task[0] == "sound":
+			if gap < 1.42:
+				move = Vector3.ZERO
+				if a.mandate.survey.running < 0:
+					g.act("use")
 		elif a.task[0] == "field":
 			if gap < 1.6:
 				move = Vector3.ZERO

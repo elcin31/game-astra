@@ -312,6 +312,8 @@ func goal(m, en: bool) -> String:
 	var i = 2 if task[0] in ["talk", "escort"] else 3
 	var text: String = task[i + int(en)]
 	if task[0] == "sound":
+		if mandate.survey.running >= 0:
+			return mandate.survey.goal(en)
 		return text + "  ·  %d/3" % state.get("soundings", []).size()
 	if task[0] == "staff":
 		return text + "  ·  %d/2" % state.get("posts", []).size()
@@ -334,7 +336,7 @@ func objective(m) -> Vector3:
 		return registry.points[registry.nearest(m)]
 	match task[0]:
 		"sound":
-			return mandate.MARKS[mandate.nearest_mark(m)]
+			return mandate.survey.MARKS[mandate.survey.nearest(m)]
 		"staff":
 			return mandate.staff[mandate.closest(m, self)].position
 		"field":
@@ -362,7 +364,7 @@ func interact(m):
 		"staff":
 			mandate.send(m, self, mandate.closest(m, self))
 		"sound":
-			mandate.sound(m, self)
+			mandate.survey.lower(m, self)
 		"talk":
 			m.transition.emit("debate")
 		"take":
@@ -379,6 +381,8 @@ func tick(m, dt: float, cam):
 	var p = objective(m)
 	var d = hero.position.distance_to(p)
 	var crew = mandate.role == "agrippa" and state.get("invoked", false)
+	if state.place == "basin" and mandate.survey.tick(m, self, dt, crew):
+		return
 	if work.tick(m, self, dt * (2. if crew else 1.)):
 		return
 	var alive = 0
@@ -406,6 +410,17 @@ func tick(m, dt: float, cam):
 			else:
 				u.face(hero.position - u.position, dt)
 				u.activity = "talk" if u.position.distance_to(hero.position) < 3. else "rest"
+		elif state.place == "basin" and i in [1, 2]:
+			# Stay behind the surveyor on the paved side of the quay.
+			var post: Vector3 = hero.position + Vector3(-2. if i == 1 else 2., 0, 2.1)
+			post.x = clampf(post.x, -5.7, 2.7)
+			if i == 1:
+				post.x = minf(post.x, .8)
+			else:
+				post.x = maxf(post.x, -3.8)
+			post.z = minf(post.z, 8.5)
+			u.intent = ((post - u.position) * 2.1).limit_length(3.43)
+			u.face(u.intent if u.intent.length() > .23 else hero.position - u.position, dt)
 		elif u != hero and u.hp > 0:
 			m.ai.think(u, opposing, hero, state.battle, true)
 			if u.side < 0:
@@ -419,6 +434,10 @@ func tick(m, dt: float, cam):
 		return
 	m.prompt = ""
 	match task[0]:
+		"sound":
+			if mandate.survey.running < 0 and d <= radius:
+				m.prompt = "measure"
+			return
 		"field":
 			if d <= radius or work.site(m) >= 0:
 				m.prompt = "field_action" if work.working <= 0. else ""
@@ -449,7 +468,6 @@ func tick(m, dt: float, cam):
 						"cargo": "collect",
 						"banner": "collect",
 						"drop": "handoff",
-						"sound": "measure",
 						"take": "examine",
 						"exit": "continue_route"
 					}

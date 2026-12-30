@@ -168,7 +168,7 @@ const MAP = {
 	"basin":
 	[
 		6,
-		"brundisium",
+		"portus",
 		8.,
 		"agrippa",
 		"harpax",

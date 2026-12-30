@@ -25,7 +25,7 @@ static func build(w, zone: String):
 	for s in [-1, 1]:
 		w.box(Vector3(s * 7.82, 1., -4), Vector3(.32, 4, 32))
 		w.box(Vector3(0, 1., -4 + s * 14.12), Vector3(17, 4, .32))
-	if zone in ["alexandria", "philippi", "boarding", "cydnus", "brundisium"]:
+	if zone in ["alexandria", "philippi", "boarding", "cydnus", "brundisium", "portus"]:
 		var water = MeshInstance3D.new()
 		water.name = "Shore"
 		water.mesh = water_mesh(w.shore_detail)
@@ -36,13 +36,16 @@ static func build(w, zone: String):
 		w.water.append(sea)
 		water.material_override = sea
 		w.zone.add_child(water)
-		for z in [] if zone == "philippi" else [3, -18]:
+		for z in [] if zone == "philippi" else ([3] if zone == "portus" else [3, -18]):
 			var ship = preload("res://art/navis.glb").instantiate()
 			ship.position = Vector3(21, water.position.y, z)
+			if zone == "portus":
+				ship.name = "Trainer"
+				ship.position.x = 24.7
 			w.zone.add_child(ship)
 			for part in ship.get_children():
 				part.material_override = w.land
-	if zone in ["alexandria", "cydnus", "brundisium"]:
+	if zone in ["alexandria", "cydnus", "brundisium", "portus"]:
 		w.light_energy = .53
 		w.ambient_energy = .32
 	elif zone in ["rostra", "nola", "augusta"]:
@@ -68,7 +71,17 @@ static func build(w, zone: String):
 		woodland(w)
 	if (
 		zone
-		in ["curia", "augusta", "nola", "alexandria", "cydnus", "brundisium", "rostra", "sabina"]
+		in [
+			"curia",
+			"augusta",
+			"nola",
+			"alexandria",
+			"cydnus",
+			"brundisium",
+			"portus",
+			"rostra",
+			"sabina"
+		]
 	):
 		w.zone.set_meta("residents", true)
 	w.zone.set_meta("camp", zone in ["thapsus", "munda", "perusia", "philippi", "boarding"])
