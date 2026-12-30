@@ -28,7 +28,7 @@ execute(){
     return "$status"
 }
 extract_pack "$dest/ROMA.apk" current.zip
-for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 v0.9.5 v0.9.6; do
+for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 v0.9.5 v0.9.6 v0.9.7; do
     echo "Android resources $tag -> current"
     export XDG_DATA_HOME="$work/data-$tag"
     export ROMA_TEST_HOME="$XDG_DATA_HOME"
@@ -53,7 +53,7 @@ for tag in v0.2.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 v0.9.5 v0.9.6; do
     else
         schema=4
         if [[ $tag == v0.9.2 ]]; then schema=5; fi
-        if [[ $tag == v0.9.3 || $tag == v0.9.4 || $tag == v0.9.5 || $tag == v0.9.6 ]]; then schema=6; fi
+        if [[ $tag == v0.9.3 || $tag == v0.9.4 || $tag == v0.9.5 || $tag == v0.9.6 || $tag == v0.9.7 ]]; then schema=6; fi
         execute current "$project/tests/migrate.gd" "$schema"
     fi
     sha256sum -c original.sums

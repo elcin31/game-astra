@@ -31,7 +31,7 @@ files=$(unzip -Z1 "$apk")
 for book in caesar heirs principate alternative crossing catalog operations hearings mandates commanders; do
     grep -Fx "assets/game/books/$book.gdc" <<<"$files" > /dev/null
 done
-for area in coffer registry rations valley forum rome pharsalus alexandria curia thapsus munda boarding perusia philippi straits augusta nola germania sabina cydnus rostra brundisium implements caesar_bust octavian_bust augustus_bust antony_bust agrippa_bust pompey_bust cleopatra_bust; do
+for area in portus harpax sounding coffer registry rations valley forum rome pharsalus alexandria curia thapsus munda boarding perusia philippi straits augusta nola germania sabina cydnus rostra brundisium implements caesar_bust octavian_bust augustus_bust antony_bust agrippa_bust pompey_bust cleopatra_bust; do
     grep -Fx "assets/art/$area.glb.import" <<<"$files" > /dev/null
 done
 for key in caesar octavian augustus antony agrippa pompey cleopatra; do grep -Fx "assets/art/regalia/$key.glb.import" <<<"$files" > /dev/null; done

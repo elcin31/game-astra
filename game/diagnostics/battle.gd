@@ -37,6 +37,30 @@ func _ready():
 
 
 func spawn():
+	# Sample the same phase every round rather than comparing unrelated frames.
+	# Snapshot before new units are built. No stale AI references or deadlines.
+	ai.cells.clear()
+	ai.casualties.clear()
+	ai.next_attack = 0.
+	ai.refresh = 0.
+	if rounds > 0:
+		print(
+			"ROUND ",
+			JSON.stringify(
+				{
+					"finished": rounds,
+					"elapsed_ms": Time.get_ticks_msec() - started,
+					"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+					"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+					"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+					"nodes": get_tree().get_node_count(),
+					"buffer_bytes":
+					RenderingServer.get_rendering_info(
+						RenderingServer.RENDERING_INFO_BUFFER_MEM_USED
+					)
+				}
+			)
+		)
 	pending = false
 	units.clear()
 	red.clear()

@@ -2,6 +2,7 @@ extends Skeleton3D
 # Combine the fixed armour and limbs of each reusable body. Work in a common
 # rest space so the seams of adjoining limbs can share influences.
 static var skins: Dictionary = {}
+static var bindings: Dictionary = {}
 var joints: Array[Node3D] = []
 var avatar := MeshInstance3D.new()
 
@@ -30,10 +31,14 @@ func assemble(model: Node3D, parts: Array[Node], material: Material, kind: Strin
 	avatar.mesh = skins[kind]
 	avatar.material_override = material
 	avatar.custom_aabb = AABB(Vector3(-1.35, -.3, -1.45), Vector3(2.7, 2.7, 2.9))
-	var skin := Skin.new()
-	for i in range(joints.size()):
-		skin.add_bind(i, rest[i].affine_inverse())
-	avatar.skin = skin
+	# The bind poses belong to the immutable baked mesh. Poses at runtime
+	# remain local to each Skeleton3D, even when two soldiers share a skin.
+	if not bindings.has(kind):
+		var skin := Skin.new()
+		for i in range(joints.size()):
+			skin.add_bind(i, rest[i].affine_inverse())
+		bindings[kind] = skin
+	avatar.skin = bindings[kind]
 	add_child(avatar)
 	avatar.skeleton = NodePath("..")
 	sync()

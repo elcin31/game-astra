@@ -50,3 +50,6 @@ run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/rations.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/civic_input.gd
 run_engine --headless --resolution 1280x720 --fixed-fps 60 -s tests/naval_budget.gd
 run_engine --headless -s tests/lifecycle.gd
+for test in markers pilots galley tow; do
+    run_engine --headless --resolution 1280x720 --fixed-fps 60 -s "tests/$test.gd"
+done
