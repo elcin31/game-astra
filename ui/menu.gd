@@ -269,33 +269,11 @@ func show(id: String, view, config, story, num: int):
 			for i in range(0 if id == "slots" else 1, 4):
 				var s: Dictionary = data.read_slot(i, count)
 				var title := text("checkpoint") if i == 0 else text("slot") + " " + str(i)
-				ui.button(
-					("load" if id == "slots" else "write") + str(i),
-					(
-						title
-						+ "    •    "
-						+ (
-							(
-								(
-									s.get("service", {}).get("name", "")
-									+ "   "
-									+ (
-										(
-											preload("res://game/books/catalog.gd")
-											. scene(s.saga.place)[5][int(opts.english)]
-										)
-										if s.get("saga", {}).get("place", "")
-										else text("q" + str(s.stage))
-									)
-								)
-								. left(48)
-							)
-							if s
-							else text("empty")
-						)
-					),
-					id == "save" or not s.is_empty()
-				)
+				var cmd = ("load" if id == "slots" else "write") + str(i)
+				if s:
+					preload("res://ui/checkpoint.gd").button(ui, cmd, title, s)
+				else:
+					ui.button(cmd, title + "   ·   " + text("empty"), id == "save")
 			ui.button("back")
 		"brief":
 			ui.label("captain", 24, true, ui.GOLD)

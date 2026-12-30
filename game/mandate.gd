@@ -92,9 +92,13 @@ static func valid(a, task) -> bool:
 	return true
 
 
+static func identity(mode: String, episode: String) -> String:
+	return ROLES.get(episode, "") if mode in ["hist", "alt"] else ""
+
+
 func begin(m):
-	if m.story.saga.mode != "line":
-		role = ROLES.get(m.story.saga.place, "")
+	role = identity(m.story.saga.mode, m.story.saga.place)
+	m.hero.office = role
 	m.hero.subjective = role != ""
 	if role:
 		m.hero.picture.hide()

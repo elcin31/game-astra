@@ -10,7 +10,11 @@ const MODELS = {
 	"raider": preload("res://art/raider.glb")
 }
 var outfit = preload("res://characters/outfit.gd").new()
+# Camera, civic authority and appearance are independent. Changing a view
+# must never grant a special order or enable a weapon in a civic scene.
+var office := ""
 var subjective := false
+var view_angles := Vector3.INF
 var activity := ""
 var gesture := 0.
 var combat_ready := false

@@ -141,6 +141,19 @@ func restore(data: Dictionary, roster: Array):
 func valid(data: Variant, count: int) -> bool:
 	if not data is Dictionary or data.get("version") not in [1, 2, 3, 4, 5, VERSION]:
 		return false
+	# Optional for pre-0.9.9 files. Invalid view data must not poison camera transforms.
+	if "orbit" in data:
+		var v = data.orbit
+		if (
+			not v is Vector3
+			or not v.is_finite()
+			or absf(v.x) > PI + .00001
+			or v.y < -.27001
+			or v.y > .91001
+			or v.z < 1.69999
+			or v.z > 5.50001
+		):
+			return false
 	if not Archive.valid(data) or not valid_transfer(data):
 		return false
 	if data.get("saga", {}).get("place", ""):

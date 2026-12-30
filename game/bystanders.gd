@@ -276,7 +276,7 @@ func tick(dt: float, m):
 				u.face(delta, .24)
 				u.activity = "work" if delta.length() < .13 else "carry"
 			elif district and i in [0, 1] and city and district != "curia" and distance < 2.8:
-				u.activity = "salute" if m.hero.subjective and m.story.saga.trust >= 3 else "talk"
+				u.activity = "salute" if m.hero.office and m.story.saga.trust >= 3 else "talk"
 				u.face(p - u.position, .22)
 			elif camp:
 				var lane = u.start + Vector3(0, 0, 2.65 * sin(clock * .47 + i))

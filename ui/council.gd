@@ -92,14 +92,8 @@ static func choose(g):
 			ui.button("slots_" + mode, name + "   ·   " + ui.word("slots"))
 		st.path = p
 		if saved:
-			var id = saved.get("destination", saved.saga.place)
-			var loc: String = (
-				preload("res://game/books/catalog.gd").scene(id)[5][int(en)]
-				if id
-				else ui.word("q" + str(saved.stage))
-			)
-			ui.button(
-				"resume_" + mode, name + "   ·   " + ui.word("continue") + "   ·   " + loc.left(25)
+			preload("res://ui/checkpoint.gd").button(
+				ui, "resume_" + mode, name + "   ·   " + ui.word("continue"), saved
 			)
 		ui.button("new_" + mode, name + "   ·   " + ui.word("start"))
 	ui.label(

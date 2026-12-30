@@ -30,6 +30,17 @@ func reset(y: float):
 	combat = 0.
 
 
+func resume(hero, data: Dictionary):
+	reset(hero.rotation.y)
+	if data.has("orbit"):
+		var orbit: Vector3 = data.orbit
+		yaw = orbit.x
+		pitch = orbit.y
+		distance = orbit.z
+		arm = distance
+		aim = Vector2(yaw, pitch)
+
+
 func turn(v: Vector2):
 	yaw -= v.x * .0034
 	var multiplier: float = -1. if options and options.reverse else 1.
@@ -54,6 +65,9 @@ func follow(hero, dt: float):
 	aim.x = lerp_angle(aim.x, yaw, weight)
 	aim.y = lerpf(aim.y, pitch, weight)
 	rotation = Vector3(-aim.y - combat * .069, aim.x, 0)
+	# Keep player intent, not the live transform (wall compression, shake,
+	# dialogue shots and ship cameras must never become spawn positions).
+	hero.view_angles = Vector3(wrapf(yaw, -PI, PI), pitch, distance)
 	if hero.subjective:
 		position = hero.position + Vector3.UP * 1.61
 		fov = 67.

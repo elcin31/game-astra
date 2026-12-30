@@ -132,7 +132,7 @@ func launch(data: Dictionary = {}):
 	if data.has("destination"):
 		mission.Annals.travel(mission, data.destination)
 		return
-	cam.reset(mission.hero.rotation.y)
+	cam.resume(mission.hero, data)
 	if not data:
 		mission.checkpoint()
 	options.apply(world)
@@ -508,7 +508,7 @@ func act(id: String):
 			if (
 				id == "hit"
 				and not mission.hero.motion.carried
-				and not mission.hero.subjective
+				and not mission.hero.office
 				and controller.guarding()
 			):
 				mission.hero.defend(true)

@@ -192,6 +192,8 @@ func snapshot() -> Dictionary:
 		story.fleet = navy.snapshot()
 	var data: Dictionary = story.capture(roster, ai.order, ai.anchor)
 	data.hour = daylight.hour
+	if not navy and hero.view_angles.is_finite():
+		data.orbit = hero.view_angles
 	return data
 
 
@@ -372,7 +374,7 @@ func act(id: String, dir: Vector3, cam):
 		return
 	if hero.motion.carried and id in ["stow", "swap", "heavy", "hit", "pilum", "roll"]:
 		return
-	if hero.subjective:
+	if hero.office:
 		if id == "use":
 			interact()
 		elif id == "orders":
@@ -514,7 +516,7 @@ func simulate(dt: float, dir: Vector3, guarding: bool, cam):
 		(
 			guarding
 			and not hero.motion.carried
-			and not hero.subjective
+			and not hero.office
 			and not world.rome
 			and not hero.outfit.bow
 		)
@@ -623,7 +625,7 @@ func hud(view, cam):
 		var duty = arc.Relief.office(story.saga)
 		if duty:
 			view.region += "   ·   " + arc.Relief.OFFICES[duty][int(view.options.english)]
-	view.subjective = hero.subjective or hero.motion.carried != null
+	view.subjective = not hero.office.is_empty() or hero.motion.carried != null
 	view.sailing = navy != null
 	if navy:
 		view.stats = Vector2(navy.hull, navy.rowers)
