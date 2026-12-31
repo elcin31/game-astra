@@ -1,14 +1,18 @@
 # ROMA: Fall of the Republic
 
-**0.9.8 · Альфа «Гавань Юлия» · Godot 4.7.2 · RU / EN · Офлайн**
+**0.9.9-dev · проверочная сборка после v0.9.8 · Godot 4.7.2 · RU / EN · Офлайн**
 
-[APK для Android arm64](https://raw.githubusercontent.com/elcin31/game-astra/v0.9.8/dist/ROMA.apk) · [Windows x64, ZIP](https://raw.githubusercontent.com/elcin31/game-astra/v0.9.8/dist/ROMA-Windows-x64.zip) · [SHA-256](dist/SHA256SUMS) · [Выпуск](https://github.com/elcin31/game-astra/releases/tag/v0.9.8)
+[APK arm64](https://raw.githubusercontent.com/elcin31/game-astra/17eae4f8178639ad4a2d302461f44904bb9ca6d4/dist/ROMA.apk) · [Windows x64](https://raw.githubusercontent.com/elcin31/game-astra/17eae4f8178639ad4a2d302461f44904bb9ca6d4/dist/ROMA-Windows-x64.zip) · [SHA-256](dist/SHA256SUMS) · [Видео, 25 с](https://raw.githubusercontent.com/elcin31/game-astra/17eae4f8178639ad4a2d302461f44904bb9ca6d4/dist/ROMA-roles.mp4) · [22 раздела](DEVELOPMENT_REPORT.md) · [Предыдущий выпуск v0.9.8](https://github.com/elcin31/game-astra/releases/tag/v0.9.8)
 
-![Учебная гавань у Лукринского озера](docs/0.9.8/slips.jpg)
+![Луций идёт к смотрителю в Александрии](docs/0.9.9-dev/stride.jpg)
+
+В главе II в «Печатях царской гавани» сохраните игру после первого назначения. В меню хроники выберите **Загрузить**. На слоте видны имя, глава, этап и «Посты 1/2». У роли Цезаря сохранён вид от первого лица. На записи от третьего лица показана отдельная служба Луция. У Луция улучшена опора стоп при развороте, у семи полевых моделей изменены веса плеча. [Ограничения](KNOWN_ISSUES.md) · [Какие проверки пройдены](TEST_REPORT.md).
 
 [Гавань Юлия и испытание гарпага, MP4 · 53 с](https://raw.githubusercontent.com/elcin31/game-astra/v0.9.8/dist/ROMA-0.9.8.mp4) · [Новые кадры](GRAPHICS_REPORT.md) · [Проверка 22 разделов](DEVELOPMENT_REPORT.md)
 
 Поход начинается у Рубикона в 49 году до н. э. В меню **HISTORICA / ALTERNATIVA** выберите летопись. Исторический путь заканчивается в Риме в 17 году н. э. В альтернативном можно поддержать Помпея при Фарсале, спасти Цезаря, сменить сторону перед Акцием или передать власть консулам. Для своей службы или старого похода Луция используйте «Начать поход» и «Продолжить» в главном меню.
+
+**Раздел 12 открыт.** [Проверка роли в гавани](docs/results099/hero-acceptance.log) фиксирует скрытое тело Луция и камеру от первого лица. Для проверки конкретно этого условия можно запустить `bash tests/hero_acceptance.sh dist`. Код 1 означает невыполненные условия приёмки. [Диагностическое видео](https://raw.githubusercontent.com/elcin31/game-astra/17eae4f8178639ad4a2d302461f44904bb9ca6d4/dist/ROMA-roles.mp4) показывает текущую реализацию.
 
 ## Как сохранить после миссии
 
@@ -55,7 +59,7 @@
 
 ## Установка
 
-- На Android 7.0 или новее с 64-битным ARM скачайте `ROMA.apk`. Сверьте хеш с файлом выше. Откройте APK через «Файлы». Если Android запросит разрешение на установку из этого источника, предоставьте его только на время установки. Запустите ROMA в горизонтальной ориентации. APK собран с release-шаблоном и локальным тестовым сертификатом Godot. Он предназначен для установки вручную. Сборка использует пакет `org.gameastra.roma`, код 17. Для перехода с опубликованной 0.2.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6 или 0.9.7 откройте APK поверх неё и выберите «Обновить». Сертификат тот же, что в 0.2.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6 и 0.9.7. Установка поверх старой версии на устройстве ещё не проверена. Физический Redmi Note 12 в тестах не участвовал.
+- На Android 7.0 или новее с 64-битным ARM скачайте `ROMA.apk`. Сверьте хеш с файлом выше. Откройте APK через «Файлы». Если Android запросит разрешение на установку из этого источника, предоставьте его только на время установки. Запустите ROMA в горизонтальной ориентации. APK собран с release-шаблоном и локальным тестовым сертификатом Godot. Он предназначен для установки вручную. Сборка использует пакет `org.gameastra.roma`, код 18. Для перехода с опубликованной 0.2.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6, 0.9.7 или 0.9.8 откройте APK поверх неё и выберите «Обновить». Сертификат тот же, что в 0.2.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6, 0.9.7 и 0.9.8. Установка поверх старой версии на устройстве ещё не проверена. Физический Redmi Note 12 в тестах не участвовал.
 - На Windows x64 распакуйте ZIP и запустите `ROMA.exe`. Ресурсы встроены. Исполняемый файл без подписи издателя. На самой Windows запуск ещё не проверен.
 - При несовпадении подписи ранее установленной Android-сборки обновление невозможно. Не удаляйте приложение при ошибке подписи, так можно потерять все локальные сохранения. Для повторных экспортов используйте один и тот же ключ.
 - Сеть игре не нужна. На слабом устройстве начните с Auto или Low. Уровень производительности на телефоне предстоит измерить.
@@ -151,14 +155,14 @@ bash tests/registry96.sh build wine
 bash tests/letter96.sh build
 bash tests/repeat95.sh build
 bash tests/identity.sh build
-git show v0.9.7:dist/ROMA.apk >build/previous.apk
+git show v0.9.8:dist/ROMA.apk >build/previous.apk
 PREVIOUS_APK=build/previous.apk bash tools/verify.sh build
 # Требуются графический дисплей и FFmpeg
 export ROMA_FRAMES="$PWD/build/stills98"
 bash tests/gallery94.sh build
 bash tests/gallery94.sh build layouts
 bash tests/dock_stills.sh build
-bash tests/record98.sh build
+bash tests/roles_film.sh build
 ```
 
 Сценарий `tools/build.sh` использует `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER`, `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`. Без них он выбирает тестовый ключ из каталога Godot в Linux. Секреты и файлы ключей не входят в репозиторий. При первой настройке дождитесь создания debug.keystore в редакторе. Архивы появятся в `build/`. Для проверки задайте `ANDROID_HOME` или `BUILD_TOOLS` с путём до Build Tools 36.0.0. Проверка с PREVIOUS_APK требует сертификата предыдущего выпуска. Если собрали свой вариант другим ключом, запустите `bash tools/verify.sh build` без PREVIOUS_APK и проверяйте его на отдельном устройстве или профиле. Проверить скачанные файлы можно командой `bash tools/verify.sh dist`. Для воспроизведения промежуточного этапа есть `bash tools/phase.sh phase-c`. Для теста миграции Git должен содержать теги v0.1.0, v0.2.0, v0.9.1, v0.9.2, v0.9.3, v0.9.4, v0.9.5, v0.9.6 и v0.9.7.
