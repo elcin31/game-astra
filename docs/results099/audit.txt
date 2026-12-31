@@ -1,0 +1,32 @@
+art/regalia/caesar.glb 11086 triangles 551c2c66f0f865f7a00897008327b6455814fa0311edbf398c954031d1c05c0c
+art/lucius.glb 5696 triangles 6ad5ce96dc0672d8d71c8bd07373cbd21563d07c8305f243c656e8f2980e6a14
+STEERING 0.9.8 peak cm 29.5318
+STEERING 0.9.9-dev peak cm 0.2381
+SLEEVE 0.9.8 peak cm 10.2794
+SLEEVE 0.9.9-dev peak cm 2.88
+Pre-existing APK fixtures, files matching SHA-256 1744
+Six identities, three rotation boundaries, both chronicles on both packs OK
+INCOMPLETE wrapper tests/packaged.sh: line 78: tableaux: command not found
+INCOMPLETE wrapper tests/check93.sh: line 49: syntax error near unexpected token `then'
+packaged [('procession', 137), ('procession', 136), ('procession', 137), ('procession', 136)]
+routes [('wake', 91), ('arrears', 115), ('capitol', 12), ('wake', 91), ('arrears', 115), ('capitol', 12)]
+982 archived steps including repeats, 20 office assignments
+Sideload APK, Windows archive, diagnostic film and downloads OK
+forum 9 frames 50 peak draws
+battle 13 frames 117 peak draws
+forest 17 frames 30 peak draws
+night 9 frames 51 peak draws
+sailing 15 frames 21 peak draws
+travel 21 frames 28 peak draws
+INCOMPLETE stress stopped 19 samples 1140.209 seconds; do not aggregate
+INCOMPLETE stress stopped/retry 6 samples 360.013 seconds; do not aggregate
+enter 24 unmet assertions
+restore 8 unmet assertions
+BLOCKED section 12 enter res://art/lucius.glb
+BLOCKED section 12 idle res://art/lucius.glb
+BLOCKED section 12 walk res://art/lucius.glb
+BLOCKED section 12 run res://art/lucius.glb
+BLOCKED section 12 turn res://art/lucius.glb
+BLOCKED section 12 restore res://art/lucius.glb
+BLOCKED section 12 after_interaction res://art/lucius.glb
+End of evidence audit only. No 1.0 or device acceptance.

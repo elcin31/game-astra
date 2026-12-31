@@ -1,0 +1,108 @@
+ROMA.apk
+5fc2186fee3a440220f7809df79321c95d653fbdda8b166a6fb6a942b743515d  last
+eb3feb43ba671425e75be920914f87c282f28b889caecdbdd9d6dff821a1c000  /dev/shm/release99/ROMA.apk
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING seed 0.9.7 hist step=1 coins=39 saved=[0] old=[0]
+SOUNDING seed 0.9.7 alt step=1 coins=39 saved=[1, 2] old=[1, 2]
+SOUNDING 12 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Марк Випсаний Агриппа
+VI   /   Гавань Юлия · 37 до н. э.   ·   2/4   ·   Вехи 1/3 (640.0, 259.0)
+CLICK pause Поручения и карта (640.0, 331.0)
+CLICK tasks Хлеб ночной смене    ·    7 (640.0, 359.5)
+COLD hist take coins=39 step=1 job=1
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles ALTERNATIVA   ·   Continue   ·   Marcus Vipsanius Agrippa
+VI   /   Portus Julius · 37 BC   ·   2/4   ·   Depths 2/3 (800.0, 448.0)
+CLICK pause Commissions and map (800.0, 331.0)
+CLICK tasks Bread for the night watch    ·    7 (800.0, 359.5)
+COLD alt take coins=39 step=1 job=1
+HARBOUR_MENU 37 FAILED 0
+/dev/shm/sounding.CzTvK3/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.CzTvK3/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Марк Випсаний Агриппа
+VI   /   Гавань Юлия · 37 до н. э.   ·   2/4   ·   Вехи 1/3 (640.0, 259.0)
+COLD hist serve coins=46 step=1 job=2
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles ALTERNATIVA   ·   Continue   ·   Marcus Vipsanius Agrippa
+VI   /   Portus Julius · 37 BC   ·   2/4   ·   Depths 2/3 (800.0, 448.0)
+COLD alt serve coins=46 step=1 job=2
+HARBOUR_MENU 33 FAILED 0
+/dev/shm/sounding.CzTvK3/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.CzTvK3/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Марк Випсаний Агриппа
+VI   /   Гавань Юлия · 37 до н. э.   ·   2/4   ·   Вехи 1/3 (640.0, 259.0)
+COLD hist check coins=46 step=1 job=2
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles ALTERNATIVA   ·   Continue   ·   Marcus Vipsanius Agrippa
+VI   /   Portus Julius · 37 BC   ·   2/4   ·   Depths 2/3 (800.0, 448.0)
+COLD alt check coins=46 step=1 job=2
+HARBOUR_MENU 21 FAILED 0
+/dev/shm/sounding.CzTvK3/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.CzTvK3/data-ROMA.apk/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+ROMA-Windows-x64.zip
+fe422af94e054683b5163880f6e289a3a6f544f639b8e197537251ee6603687a  last
+e43b114309e4a3876d9627d5f242eba4422e6cddbe16b0c0623e465adf4b5bee  /dev/shm/release99/ROMA-Windows-x64.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOUNDING seed 0.9.7 hist step=1 coins=39 saved=[0] old=[0]
+SOUNDING seed 0.9.7 alt step=1 coins=39 saved=[1, 2] old=[1, 2]
+SOUNDING 12 FAILED 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Марк Випсаний Агриппа
+VI   /   Гавань Юлия · 37 до н. э.   ·   2/4   ·   Вехи 1/3 (640.0, 259.0)
+CLICK pause Поручения и карта (640.0, 331.0)
+CLICK tasks Хлеб ночной смене    ·    7 (640.0, 359.5)
+COLD hist take coins=39 step=1 job=1
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles ALTERNATIVA   ·   Continue   ·   Marcus Vipsanius Agrippa
+VI   /   Portus Julius · 37 BC   ·   2/4   ·   Depths 2/3 (800.0, 448.0)
+CLICK pause Commissions and map (800.0, 331.0)
+CLICK tasks Bread for the night watch    ·    7 (800.0, 359.5)
+COLD alt take coins=39 step=1 job=1
+HARBOUR_MENU 37 FAILED 0
+/dev/shm/sounding.CzTvK3/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.CzTvK3/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Марк Випсаний Агриппа
+VI   /   Гавань Юлия · 37 до н. э.   ·   2/4   ·   Вехи 1/3 (640.0, 259.0)
+COLD hist serve coins=46 step=1 job=2
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles ALTERNATIVA   ·   Continue   ·   Marcus Vipsanius Agrippa
+VI   /   Portus Julius · 37 BC   ·   2/4   ·   Depths 2/3 (800.0, 448.0)
+COLD alt serve coins=46 step=1 job=2
+HARBOUR_MENU 33 FAILED 0
+/dev/shm/sounding.CzTvK3/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.CzTvK3/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Продолжить   ·   Марк Випсаний Агриппа
+VI   /   Гавань Юлия · 37 до н. э.   ·   2/4   ·   Вехи 1/3 (640.0, 259.0)
+COLD hist check coins=46 step=1 job=2
+CLICK pause Главное меню (640.0, 649.0)
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles ALTERNATIVA   ·   Continue   ·   Marcus Vipsanius Agrippa
+VI   /   Portus Julius · 37 BC   ·   2/4   ·   Depths 2/3 (800.0, 448.0)
+COLD alt check coins=46 step=1 job=2
+HARBOUR_MENU 21 FAILED 0
+/dev/shm/sounding.CzTvK3/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_alternative_3: OK
+/dev/shm/sounding.CzTvK3/data-ROMA-Windows-x64.zip/godot/app_userdata/ROMA - Fall of the Republic/roma_history_3: OK

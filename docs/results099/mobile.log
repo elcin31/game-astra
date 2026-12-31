@@ -1,0 +1,55 @@
+eb3feb43ba671425e75be920914f87c282f28b889caecdbdd9d6dff821a1c000  /dev/shm/release99/ROMA.apk
+SCENE forum
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+{"actors":28,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":0.435129072336727,"frames":9,"low_1":0.119362010056249,"max_draws":50,"max_ms":8377.875,"nodes":710,"os":"Linux","p95_ms":8377.875,"p99_ms":8377.875,"rendered_max":50,"renderer":"mobile","rounds":0,"scene":"","seconds":20.683518,"setup_ms":4700,"static_peak_MB":54.760748,"version":"0.9.9-dev"}
+SCENE battle
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":0.645717825383297,"frames":13,"low_1":0.402996845743688,"max_draws":117,"max_ms":2481.409,"nodes":783,"os":"Linux","p95_ms":2481.409,"p99_ms":2481.409,"rendered_max":117,"renderer":"mobile","rounds":1,"scene":"res://game/diagnostics/battle.tscn","seconds":20.132633,"setup_ms":886,"static_peak_MB":55.261013,"version":"0.9.9-dev"}
+SCENE forest
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+{"actors":0,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":0.820137363359688,"frames":17,"low_1":0.716560794809234,"max_draws":30,"max_ms":1395.555,"nodes":82,"os":"Linux","p95_ms":1395.555,"p99_ms":1395.555,"rendered_max":30,"renderer":"mobile","rounds":0,"scene":"","seconds":20.728235,"setup_ms":564,"static_peak_MB":50.279723,"version":"0.9.9-dev"}
+SCENE night
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+{"actors":28,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":0.436886396090624,"frames":9,"low_1":0.116857541775403,"max_draws":51,"max_ms":8557.428,"nodes":710,"os":"Linux","p95_ms":8557.428,"p99_ms":8557.428,"rendered_max":51,"renderer":"mobile","rounds":0,"scene":"","seconds":20.600321,"setup_ms":2118,"static_peak_MB":55.42218,"version":"0.9.9-dev"}
+SCENE sailing
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+{"actors":0,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":0.74409622890543,"frames":15,"low_1":0.328823843148396,"max_draws":21,"max_ms":3041.142,"nodes":74,"os":"Linux","p95_ms":3041.142,"p99_ms":3041.142,"rendered_max":21,"renderer":"mobile","rounds":0,"scene":"","seconds":20.158683,"setup_ms":1100,"static_peak_MB":49.557027,"version":"0.9.9-dev"}
+SCENE travel
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _validate_texture_format (servers/rendering/renderer_rd/storage_rd/texture_storage.cpp:2855)
+{"actors":0,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":false,"fps":1.01971294497906,"frames":21,"low_1":0.804164284329974,"max_draws":28,"max_ms":1243.527,"nodes":143,"os":"Linux","p95_ms":1195.358,"p99_ms":1243.527,"rendered_max":28,"renderer":"mobile","rounds":0,"scene":"","seconds":20.594031,"setup_ms":573,"static_peak_MB":50.549915,"version":"0.9.9-dev"}

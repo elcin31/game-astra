@@ -1,0 +1,36 @@
+00c4:err:ntoskrnl:ZwLoadDriver failed to create driver L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\winebth": c00000e5
+003c:fixme:service:scmdatabase_autostart_services Auto-start service L"winebth" failed to start: 1359
+0024:fixme:win:DisableProcessWindowsGhosting : stub
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+0024:fixme:powermgnt:PowerCreateRequest (00007FFFFE8FF2C0): stub
+0024:fixme:powermgnt:PowerSetRequest (00000000000000EC, 1): stub
+0024:fixme:powermgnt:PowerSetRequest (00000000000000EC, 0): stub
+0024:fixme:shcore:SetCurrentProcessExplicitAppUserModelID L"Godot.RomaFallOfTheRepublic.0.9.9-dev": stub
+0024:fixme:dwmapi:DwmSetWindowAttribute (0000000000010072, 21, 00007FFFFE8FE5A0, 4) stub
+0024:fixme:win:RegisterTouchWindow hwnd 0000000000010072, flags 0 stub!
+0024:fixme:shell:SHGetPropertyStoreForWindow (0000000000010072 0000000145EDE290 00007FFFFE8FF220) stub!
+0024:fixme:shell:window_prop_store_SetValue 00007FA4C3CD8E10, {{9f4c2855-9f79-4b39-a8d0-e1d42de1d5f3},5}, 00007FFFFE8FF270
+0024:fixme:setupapi:CM_Get_Device_Interface_List_SizeW 00007FFFFE8FEF84 00007FFFFE8FEFA0 (null) 0x00000000: stub
+0024:fixme:avrt:AvSetMmThreadCharacteristicsW (L"Games",00007FFFFE8FF480): stub
+0024:fixme:avrt:AvSetMmThreadPriority (0000000012345678)->(2) stub
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+0024:fixme:system:NtUserDisplayConfigGetDeviceInfo Unimplemented packet type 11.
+WARNING: Failed to get SDR white level for adapterId: 0x00000000000003F2, id: 0
+   at: _get_sdr_white_level_for_hmonitor (platform/windows/display_server_windows.cpp:1740)
+0024:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":true,"fps":2.23111463856626,"frames":134,"low_1":0.95294727533315,"max_draws":126,"max_ms":1111.188,"nodes":783,"os":"Windows","p95_ms":799.371,"p99_ms":987.564,"rendered_max":126,"renderer":"gl_compatibility","rounds":1,"scene":"res://game/diagnostics/battle.tscn","seconds":60.059666,"setup_ms":50,"static_peak_MB":0.0,"version":"0.9.9-dev"}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":74925,"finished":1,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":true,"fps":2.4581001620488,"frames":295,"low_1":0.973908346134818,"max_draws":126,"max_ms":1111.188,"nodes":783,"os":"Windows","p95_ms":744.065,"p99_ms":981.62,"rendered_max":126,"renderer":"gl_compatibility","rounds":2,"scene":"res://game/diagnostics/battle.tscn","seconds":120.011383,"setup_ms":50,"static_peak_MB":0.0,"version":"0.9.9-dev"}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":128841,"finished":2,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":177302,"finished":3,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":true,"fps":2.73540572960969,"frames":493,"low_1":1.02761404460667,"max_draws":126,"max_ms":1111.188,"nodes":783,"os":"Windows","p95_ms":678.537,"p99_ms":883.653,"rendered_max":126,"renderer":"gl_compatibility","rounds":4,"scene":"res://game/diagnostics/battle.tscn","seconds":180.229205,"setup_ms":50,"static_peak_MB":0.0,"version":"0.9.9-dev"}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":232343,"finished":4,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":true,"fps":2.75478577760031,"frames":662,"low_1":0.986718209066982,"max_draws":126,"max_ms":1319.976,"nodes":783,"os":"Windows","p95_ms":662.943,"p99_ms":883.653,"rendered_max":126,"renderer":"gl_compatibility","rounds":5,"scene":"res://game/diagnostics/battle.tscn","seconds":240.309067,"setup_ms":50,"static_peak_MB":0.0,"version":"0.9.9-dev"}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":287523,"finished":5,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":true,"fps":2.81180160440933,"frames":844,"low_1":1.01309241845535,"max_draws":126,"max_ms":1319.976,"nodes":783,"os":"Windows","p95_ms":659.934,"p99_ms":881.824,"rendered_max":126,"renderer":"gl_compatibility","rounds":6,"scene":"res://game/diagnostics/battle.tscn","seconds":300.163425,"setup_ms":50,"static_peak_MB":0.0,"version":"0.9.9-dev"}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":332049,"finished":6,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+{"actors":20,"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","exported":true,"fps":2.88323053014699,"frames":1038,"low_1":1.04420816650526,"max_draws":126,"max_ms":1319.976,"nodes":783,"os":"Windows","p95_ms":628.282,"p99_ms":815.488,"rendered_max":126,"renderer":"gl_compatibility","rounds":7,"scene":"res://game/diagnostics/battle.tscn","seconds":360.012836,"setup_ms":50,"static_peak_MB":0.0,"version":"0.9.9-dev"}
+ROUND {"buffer_bytes":24827272,"elapsed_ms":380331,"finished":7,"nodes":143,"objects":2440,"orphans":0,"resources":757}
+X connection to :134 broken (explicit kill or server shutdown).
+X connection to :134 broken (explicit kill or server shutdown).
