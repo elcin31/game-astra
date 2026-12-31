@@ -1,0 +1,29 @@
+3e1eac633ec0540a98e19b5784a4dfd4c24a851a6f0b06e47c54769c6337b66f  ROMA.exe
+cdb76f780a113a3ac3f31df7fed46076ee86fee0b70f0db4ac13d534b246d1eb  /workspace/game-astra/docs/results099/wine/init/roma_history_1
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Загрузить (640.0, 296.5)
+CLICK slots Слот 1   ·   Гай Юлий Цезарь
+II   /   Печати царской гавани   ·   1/4   ·   Посты 0/2 (640.0, 327.0)
+BODY enter {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+BODY idle {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+INPUT idle metres=0.0 camera_delta=0.0 joint_delta=0.0
+BODY walk {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+INPUT walk metres=1.02699422836304 camera_delta=0.0 joint_delta=0.0
+BODY run {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+INPUT run metres=1.66751861572266 camera_delta=-0.272 joint_delta=0.0
+BODY turn {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+INPUT turn metres=0.29800036549568 camera_delta=0.272 joint_delta=0.0
+CLICK pause Сохранить (640.0, 437.0)
+CLICK save Слот 2   ·   Пусто (640.0, 364.5)
+ACCEPTANCE enter discrepancies=["enter:third_person","enter:visible","enter:camera_distance","enter:distinct_body","idle:joint_changes","idle:third_person","idle:visible","idle:camera_distance","idle:distinct_body","walk:joint_changes","walk:third_person","walk:visible","walk:camera_distance","walk:distinct_body","run:joint_changes","run:third_person","run:visible","run:camera_distance","run:distinct_body","turn:joint_changes","turn:third_person","turn:visible","turn:camera_distance","turn:distinct_body"] input_errors=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CLICK title HISTORICA   /   ALTERNATIVA (291.0, 374.3)
+CLICK chronicles HISTORICA   ·   Загрузить (640.0, 259.0)
+CLICK slots Слот 2   ·   Гай Юлий Цезарь
+II   /   Печати царской гавани   ·   1/4   ·   Посты 1/2 (640.0, 402.0)
+BODY restore {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+BODY after_interaction {"asset":"res://art/lucius.glb","bones":15,"distance_m":0.0,"role":"caesar","same_mesh_as_lucius":true,"subjective":true,"visible":false}
+ACCEPTANCE restore discrepancies=["restore:third_person","restore:visible","restore:camera_distance","restore:distinct_body","after_interaction:third_person","after_interaction:visible","after_interaction:camera_distance","after_interaction:distinct_body"] input_errors=0

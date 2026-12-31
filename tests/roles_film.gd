@@ -1,5 +1,6 @@
 extends "res://tests/harbour_menu.gd"
 
+# Archive of the existing first-person and service paths only. See hero_acceptance.sh for the independent release criterion.
 
 # Two earlier starts in a disposable profile only. From the first title screen
 # through the last interaction all movement and saving use game controls.
